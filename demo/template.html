@@ -176,7 +176,7 @@ body{background:var(--bg)}
   <div class="pickers"><label class="pick"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><select id="langsel" aria-label="Language"></select></label><label class="pick"><select id="cursel" aria-label="Currency"></select></label></div>
 </div></header>
 <main id="app"><p>Loading…</p></main>
-<footer><div class="in"><div id="fxline" style="margin-bottom:6px;font-weight:600"></div><div class="credit">Photos: Leon Campbell, Andrzj Brown, Josue Isai Ramos Figueroa, Virginia Johnson and Rock Staar on Unsplash; Chukwuka Prosper and AJ Collins Artistry on Pexels.</div>Programme terms come from public DBJ, MIIC, EXIM, TAJ, JSEZA, JAMPRO and JBDC sources, checked 2 December 2026; terms marked indicative must be confirmed with the lender. This demo mirrors the open-source app's screens and rules in your browser. The repo app stores data in a database with real accounts and carries the bank's colours.</div></footer>
+<footer><div class="in"><div id="fxline" style="margin-bottom:6px;font-weight:600"></div><div class="credit">Photos: Leon Campbell, Andrzj Brown, Josue Isai Ramos Figueroa, Virginia Johnson and Rock Staar on Unsplash; Chukwuka Prosper, AJ Collins Artistry and Kampus Production on Pexels.</div>Programme terms come from public DBJ, MIIC, EXIM, TAJ, JSEZA, JAMPRO and JBDC sources, checked 2 December 2026; terms marked indicative must be confirmed with the lender. This demo mirrors the open-source app's screens and rules in your browser. The repo app stores data in a database with real accounts and carries the bank's colours.</div></footer>
 <nav class="tabbar" id="tabs" aria-label="Main"></nav>
 <div id="toast" class="toast" hidden></div>
 <script>
@@ -354,7 +354,7 @@ V.home = () => `
 ${D.photos.fisher?`<figure><img src="${D.photos.fisher}" alt="" width="240" height="200"><figcaption>${esc(t("illus_fisher"))}</figcaption></figure>`:""}
 ${D.photos.market?`<figure><img src="${D.photos.market}" alt="" width="240" height="200"><figcaption>${esc(t("illus_market"))}</figcaption></figure>`:""}
 ${["vendor","butcher"].filter(k=>D.photos[k]).map(k=>`<figure><img src="${D.photos[k]}" alt="" width="240" height="200"><figcaption>${esc(t("illus_"+k))}</figcaption></figure>`).join("")}
-<figure><img src="${D.illus.officer}" alt="" width="240" height="200"><figcaption>${esc(t("illus_support"))}</figcaption></figure></div>
+<figure><img src="${D.photos.support||D.illus.officer}" alt="" width="240" height="200"><figcaption>${esc(t("illus_support"))}</figcaption></figure></div>
 <h3>${esc(t("story_title"))}</h3><p class="muted" style="margin:0">${esc(t("story_body"))}</p>
 <div class="chips2"><span>🍲 Cook shop · Portmore</span><span>🥭 Farmer · St. Elizabeth</span><span>🧺 Craft · Ocho Rios</span><span>💈 Barber · May Pen</span><span>🐟 Fisher · Old Harbour</span></div></div>
 <div class="grid"><div class="card"><p class="eyebrow">How it works</p><ol class="steps"><li>${esc(t("step1"))}</li><li>${esc(t("step2"))}</li><li>${esc(t("step3"))}</li><li>${esc(t("step4"))}</li></ol></div>

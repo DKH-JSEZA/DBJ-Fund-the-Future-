@@ -31,5 +31,6 @@ From [Unsplash](https://unsplash.com/license) and [Pexels](https://www.pexels.co
 | `market.jpg` | Rock Staar (street market) | cropped to leave out a passer-by and clothing brands |
 | `vendor.jpg` | Chukwuka Prosper on Pexels (fruit stand) | cropped to leave out a passer-by's branded cap and shop sign |
 | `butcher.jpg` | AJ Collins Artistry on Pexels (meat stall) | cropped below a banner with partial text |
+| `support.jpg` | Kampus Production on Pexels (call centre) | cropped wide for the support tile |
 
 `support.jpg` is not set yet, so the drawn officer illustration is used. Use a photo of DBJ's own staff for it.
