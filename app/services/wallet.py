@@ -44,11 +44,20 @@ def send_out(db: Session, wallet: Wallet, amount_cents: int, kind: str, bank: st
     # on the wallet row (PostgreSQL) to serialise concurrent payouts.
     if balance_cents(db, wallet) < amount_cents:
         raise InsufficientFunds("That is more than your available balance.")
-    result = registry.payments().transfer_out(account, bank, amount_cents, memo)
+    rail = registry.payments()
+    if kind == "prepaid_card":
+        result = rail.load_prepaid_card(bank, account, payee, amount_cents)
+        desc, party = memo or "Prepaid card to pick up", f"{payee} · {bank}, {account}"
+    elif kind == "jamdex":
+        result = rail.jamdex_transfer(account, bank, amount_cents, memo)
+        desc, party = memo or "JAM-DEX digital wallet", f"{payee} · {bank} ••••{account[-4:]}"
+    else:
+        result = rail.transfer_out(account, bank, amount_cents, memo)
+        desc = memo or ("Supplier payment" if kind == "supplier_payment" else "Transfer to bank")
+        party = f"{payee} · {bank} ••••{account[-4:]}"
     if not result.success:
         raise PaymentFailed(result.message)
     e = WalletEntry(wallet_id=wallet.id, kind=kind, amount_cents=-amount_cents,
-                    description=memo or ("Supplier payment" if kind == "supplier_payment" else "Transfer to bank"),
-                    counterparty=f"{payee} · {bank} ••••{account[-4:]}", external_ref=result.reference)
+                    description=desc[:255], counterparty=party[:200], external_ref=result.reference)
     db.add(e)
     return e

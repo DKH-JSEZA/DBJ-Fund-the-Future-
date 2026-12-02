@@ -147,6 +147,8 @@ body{background:var(--bg)}
 .tiles.many .tile:last-child{grid-column:span 2}.tiles.many .tile:last-child img{aspect-ratio:12/5}.tiles .tile:last-child .cap{background:var(--pri);color:#fff}
 .sec-head{text-align:center;max-width:760px;margin:22px auto 12px}.sec-head h2{font-size:clamp(22px,4vw,30px);margin:0 0 6px}.sec-head p{margin:0 0 8px}.sec-head .chips2{justify-content:center}
 @media (max-width:560px){.tiles .tile{background:var(--card)}.tiles .cap{position:static;border-radius:0;padding:8px;font-size:12.5px;gap:5px}.tiles .cap svg{width:15px;height:15px}.tiles .cap svg:last-child{display:none}}
+.sendway{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0 0 12px}.sendway legend{grid-column:1/-1}.choice.way{margin:0;align-items:flex-start}.choice.way span{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.choice.way small{flex-basis:100%;color:var(--muted);font-weight:400;font-size:12.5px}.choice.way svg{width:20px;height:20px}
+@media (max-width:480px){.sendway{grid-template-columns:1fr}}
 .notice.picked{display:flex;gap:8px;align-items:center;background:light-dark(#e4f2f2,#14352a);border:1px solid light-dark(#bfdede,#2c6b52);color:light-dark(inherit,#a8e8c6);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chips2 span{background:var(--card);border:1px solid #efdcb4;border-radius:999px;padding:4px 10px;font-size:13px}
 .locbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px}.locbox .ic{color:#C2552F}
@@ -513,13 +515,17 @@ ${a.status==="disbursed"?`<div class="card dark pop"><p class="eyebrow">Approved
 <div class="card"><p class="eyebrow">Checks</p><table><tbody><tr><td>Identity</td><td>Passed (simulated)</td></tr><tr><td>Credit bureau score</td><td>${a.checks.bureau}</td></tr><tr><td>Fit grade</td><td>${a.checks.grade} (${a.checks.score}/100)</td></tr><tr><td>Cash-flow cover</td><td>${a.checks.dscr}× (estimated ${J(a.checks.pay)} a month)</td></tr></tbody></table></div></div>
 ${sch.length?`<details class="card"><summary>Repayment schedule (${sch.length} months)</summary><table><thead><tr><th>Month</th><th class="num">Payment</th><th class="num">Interest</th><th class="num">Balance</th></tr></thead><tbody>${sch.map(r=>`<tr><td>${r.m}</td><td class="num">${J(r.pay)}</td><td class="num">${J(r.i)}</td><td class="num">${J(r.bal)}</td></tr>`).join("")}</tbody></table></details>`:""}`; };
 
+const BANKS = ["JN Bank","NCB","Scotiabank Jamaica","Sagicor Bank","First Global Bank","JMMB Bank","CIBC Caribbean","Credit union"];
 V.wallet = () => { const loans = S.apps.filter(a => a.status === "disbursed");
   return `${track("wallet")}${jhead("wallet", t("nav_wallet"))}<div class="card dark"><p class="eyebrow">${esc(t("wallet_balance"))}</p><p class="bal">${J(balance())}</p><p class="small" style="opacity:.85;margin:0">Held by your lender on your behalf. Move it to your bank or pay suppliers directly.</p></div>
 <div class="grid"><form class="card" id="sendform"><p class="eyebrow">Send money</p><div id="serr"></div>
-${fld("kind","Type",`<select id="kind" name="kind"><option value="bank">${esc(t("transfer"))}</option><option value="supplier">${esc(t("pay_supplier"))}</option></select>`)}
-${fld("payee","Pay to",`<input type="text" id="payee" name="payee" value="Oven Supplies Ltd">`,"name on the account")}
-<div class="grid">${fld("bank","Bank",sel("bank",["JN Bank","NCB","Scotiabank Jamaica","Sagicor Bank","First Global Bank","JMMB Bank","CIBC Caribbean","Credit union"],"NCB"))}${fld("acct","Account number",`<input type="text" inputmode="numeric" id="acct" name="acct" value="0012345678">`)}</div>
-<div class="grid">${fld("amt","Amount (J$)",`<input type="text" inputmode="numeric" id="amt" name="amt" value="400000">`)}${fld("memo","Note",`<input type="text" id="memo" name="memo" value="Deck oven deposit">`)}</div>
+<fieldset class="choices sendway"><legend>${esc(t("send_how"))}</legend>${[["bank","store","transfer","send_bank_sub"],["supplier","send","pay_supplier","send_supplier_sub"],["prepaid","wallet","send_prepaid","send_prepaid_sub"],["jamdex","phone","send_jamdex","send_jamdex_sub"]].map(([k,i,l,sub])=>`<label class="choice way"><input type="radio" name="kind" value="${k}" ${(S.sendKind||"supplier")===k?"checked":""}> <span>${ic(i)} <b>${esc(t(l))}</b><small>${esc(t(sub))}</small></span></label>`).join("")}</fieldset>
+${fld("payee",esc(t("pay_to")),`<input type="text" id="payee" name="payee" value="${(S.sendKind||"supplier")==="supplier"?"Oven Supplies Ltd":esc(S.account?.name||"Marcia Thompson")}">`,esc(t("pay_to_hint")))}
+${["bank","supplier"].includes(S.sendKind||"supplier")?`<div class="grid">${fld("bank","Bank",sel("bank",BANKS,"NCB"))}${fld("acct","Account number",`<input type="text" inputmode="numeric" id="acct" name="acct" value="0012345678">`)}</div>`:""}
+${S.sendKind==="prepaid"?`<div class="grid">${fld("pbank",esc(t("pickup_bank")),sel("pbank",BANKS.filter(b=>b!=="Credit union"),"JN Bank"))}${fld("pickup",esc(t("pickup_where")),`<input type="text" id="pickup" name="pickup" value="Santa Cruz">`)}</div>
+<p style="margin:-4px 0 10px"><a class="btn ghost" id="nearme" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("bank near "+(S.biz.location_lat?S.biz.location_lat+","+S.biz.location_lng:S.biz.parish+", Jamaica"))}" target="_blank" rel="noopener">${ic("pin")} ${esc(t("find_bank_near"))}</a></p><p class="small muted">${esc(t("prepaid_note"))}</p>`:""}
+${S.sendKind==="jamdex"?`<div class="grid">${fld("phone",esc(t("jamdex_phone")),`<input type="tel" id="phone" name="phone" value="876 555 0123">`)}${fld("wprov",esc(t("jamdex_provider")),sel("wprov",["Lynk","Another JAM-DEX wallet"],"Lynk"))}</div><p class="small muted" style="margin-top:0">${esc(t("jamdex_note"))}</p>`:""}
+<div class="grid">${fld("amt",`Amount (${SYM()})`,`<input type="text" inputmode="numeric" id="amt" name="amt" value="${Math.round(fromJMD(400000))}">`)}${fld("memo","Note",`<input type="text" id="memo" name="memo" value="${(S.sendKind||"supplier")==="supplier"?"Deck oven deposit":""}">`)}</div>
 <button class="btn block" type="submit">${esc(t("send"))}</button></form>
 <div>${loans.map(a => { const s = schedule(a); return `<div class="card sand"><p class="eyebrow">Repayments · ${a.ref}</p><p style="margin:0">${esc(a.name)}, ${J(a.amount)} from ${esc(a.lender)}</p>${a.moratorium?`<p class="small">First ${a.moratorium} months: about <b>${J(s[0].pay)}</b> a month (interest only).</p>`:""}<p class="small">Then about <b>${J(s[a.moratorium]?.pay)}</b> a month.</p><a class="small" href="#app-${S.apps.indexOf(a)}">Full schedule</a></div>`; }).join("") || `<div class="card sand"><p class="muted" style="margin:0">Approved financing will appear here with its repayment plan.</p></div>`}</div></div>
 <div class="card"><p class="eyebrow">Activity</p>${S.ledger.length?`<table><thead><tr><th>Details</th><th class="num">Amount</th></tr></thead><tbody>${S.ledger.map(e=>`<tr><td><b>${esc(e.kind)}</b><br><span class="small muted">${esc(e.desc)} · ${esc(e.at)} · ${esc(e.ref)}</span></td><td class="num ${e.amount>0?"in":""}">${e.amount>0?"+":"−"}${J(Math.abs(e.amount))}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No activity yet. Approved financing will appear here.</p>`}</div>`; };
@@ -642,6 +648,7 @@ function readFit(f) { const fd = new FormData(f), b = S.biz;
 
 document.addEventListener("change", e => {
   if (e.target.id === "langsel") { S.cfg.lang = e.target.value; save(); render(true); }
+  if (e.target.name === "kind" && e.target.closest("#sendform")) { S.sendKind = e.target.value; render(true); return; }
   if (e.target.id === "cursel") { if (location.hash === "#business" && $("#bizform")) readFit($("#bizform")); S.cfg.cur = e.target.value; save(); render(true); toast(fxLine()); }
 });
 document.addEventListener("submit", e => { e.preventDefault(); const f = e.target, fd = new FormData(f);
@@ -660,11 +667,17 @@ document.addEventListener("submit", e => { e.preventDefault(); const f = e.targe
     if (errs.length) { $("#aerr").innerHTML = `<div class="errs">${errs.map(esc).join("<br>")}</div>`; return; }
     const p = profile(S.biz), a = {ref:rid("DBJ-"), id:g.id, name:g.name, lender:fd.get("lender"), amount:amt, tenor:Math.min(+fd.get("tenor")||60, g.tenor_max_months||60), moratorium:g.moratorium_months||0, rate:g.rate_pct||9, guarantee:g.guarantee_pct||0, at:now()};
     decide(a, p, assess(p)); S.apps.unshift(a); save(); location.hash = "app-0"; toast(a.status === "disbursed" ? `Approved. ${J(a.amount)} is in your wallet.` : `Sent to a facilitation officer. Decision ${(a.tierLabel||"").toLowerCase()}.`); }
-  if (f.id === "sendform") { const amt = Math.round(toJMD(numOf(fd.get("amt")))), acct = String(fd.get("acct"));
-    const err = !(amt > 0) ? "Enter an amount above zero." : amt > balance() ? "That is more than your available balance." : !/^\d{6,20}$/.test(acct) ? "Account number must be 6 to 20 digits." : "";
+  if (f.id === "sendform") { const k = String(fd.get("kind")), amt = Math.round(toJMD(numOf(fd.get("amt")))), acct = String(fd.get("acct")||""), ph = String(fd.get("phone")||"").replace(/\D/g,""), pk = String(fd.get("pickup")||"").trim();
+    const err = !(amt > 0) ? "Enter an amount above zero." : amt > balance() ? "That is more than your available balance."
+      : (k === "bank" || k === "supplier") && !/^\d{6,20}$/.test(acct) ? "Account number must be 6 to 20 digits."
+      : k === "prepaid" && pk.length < 3 ? "Choose the branch or town where you will pick up the card."
+      : k === "jamdex" && !/^1?(876|658)\d{7}$/.test(ph.length === 7 ? "876"+ph : ph) ? "Enter the Jamaican mobile number linked to the JAM-DEX wallet." : "";
     if (err) { $("#serr").innerHTML = `<div class="errs">${esc(err)}</div>`; return; }
-    const r = rid("SIM-TRF-");
-    S.ledger.unshift({kind:fd.get("kind")==="supplier"?"Paid supplier":"Sent to bank", amount:-amt, desc:`${fd.get("memo")||"Transfer"} · ${fd.get("payee")} · ${fd.get("bank")} ••••${acct.slice(-4)}`, ref:r, at:now()}); save(); render(); toast(`Sent. Reference ${r}`); }
+    const r = rid({prepaid:"SIM-PPC-", jamdex:"SIM-JMD-"}[k] || "SIM-TRF-"), who = fd.get("payee");
+    const line = {bank:["Sent to bank", `${fd.get("bank")} ••••${acct.slice(-4)}`], supplier:["Paid supplier", `${fd.get("bank")} ••••${acct.slice(-4)}`],
+      prepaid:["Prepaid card", `pick up at ${fd.get("pbank")}, ${pk}`], jamdex:["JAM-DEX wallet", `${fd.get("wprov")} ••••${ph.slice(-4)}`]}[k];
+    S.ledger.unshift({kind:line[0], amount:-amt, desc:`${fd.get("memo")||line[0]} · ${who} · ${line[1]}`, ref:r, at:now()}); save(); render();
+    toast(k === "prepaid" ? `Your prepaid card is being loaded. Pick it up at ${fd.get("pbank")}, ${pk} from the next business day with your photo ID.` : k === "jamdex" ? `Sent to the JAM-DEX wallet. Reference ${r}` : `Sent. Reference ${r}`); }
   if (f.id === "askform") ask(fd.get("q"));
   if (f.id === "offform") { const x = $("#oq").value.trim(); if (S.esc === "open") { S.esc = "assigned"; S.chat.push({role:"system", text:"Simone Reid, DBJ facilitation officer, has joined the conversation."}); } if (x) S.chat.push({role:"officer", text:x}); save(); render(); }
 });

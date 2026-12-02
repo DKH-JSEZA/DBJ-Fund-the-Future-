@@ -1,5 +1,6 @@
 """Client journey: business profile (Fit) -> matches -> assistant -> apply -> wallet."""
 import json
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
@@ -264,6 +265,9 @@ def application_detail(app_id: str, request: Request, db: Session = Depends(get_
 
 
 # ------------------------------------------------------------------ Wallet
+BANKS = ["JN Bank", "NCB", "Scotiabank Jamaica", "Sagicor Bank", "First Global Bank", "JMMB Bank", "CIBC Caribbean",
+         "Credit union"]
+
 @router.get("/wallet")
 def wallet_page(request: Request, db: Session = Depends(get_db), user: User = Depends(_client), msg: str | None = None,
                 err: str | None = None):
@@ -276,17 +280,26 @@ def wallet_page(request: Request, db: Session = Depends(get_db), user: User = De
         sched = repayment_schedule(from_cents(a.amount_cents), a.rate_pct, a.tenor_months, a.moratorium_months)
         next_payments.append({"app": a, "first": sched[0] if sched else None,
                               "after_moratorium": sched[a.moratorium_months] if len(sched) > a.moratorium_months else None})
+    biz = _business(db, user)
+    where = f"{biz.location_lat},{biz.location_lng}" if biz and biz.location_lat else (f"{biz.parish}, Jamaica" if biz else "Jamaica")
+    near_url = "https://www.google.com/maps/search/?api=1&query=" + quote(f"bank near {where}")
     return render(request, "client/wallet.html", balance=walletsvc.balance_cents(db, w), entries=entries,
-                  next_payments=next_payments, msg=msg, err=err)
+                  next_payments=next_payments, msg=msg, err=err, banks=BANKS, near_url=near_url,
+                  pickup_default=(biz.parish if biz else ""))
 
 
 @router.post("/wallet/send", dependencies=[Depends(verify_csrf)])
 def wallet_send(request: Request, db: Session = Depends(get_db), user: User = Depends(_client),
-                kind: str = Form("transfer_out"), amount: str = Form(...), bank: str = Form(...),
-                account: str = Form(...), payee: str = Form(""), memo: str = Form("")):
+                kind: str = Form("transfer_out"), amount: str = Form(...), bank: str = Form(""),
+                account: str = Form(""), payee: str = Form(""), memo: str = Form(""),
+                pickup_bank: str = Form(""), pickup: str = Form(""), phone: str = Form(""), wallet_provider: str = Form("")):
     w = walletsvc.get_or_create_wallet(db, user)
-    if kind not in ("transfer_out", "supplier_payment"):
+    if kind not in ("transfer_out", "supplier_payment", "prepaid_card", "jamdex"):
         kind = "transfer_out"
+    if kind == "prepaid_card":   # account carries the pickup branch or town
+        bank, account = pickup_bank or "JN Bank", pickup
+    elif kind == "jamdex":       # account carries the wallet's mobile number
+        bank, account = wallet_provider or "Lynk", phone
     try:
         amt = fx.parse_to_jmd_cents(amount)
         e = walletsvc.send_out(db, w, amt, kind, bank.strip()[:80], account.strip(),
@@ -298,7 +311,10 @@ def wallet_send(request: Request, db: Session = Depends(get_db), user: User = De
         return RedirectResponse("/wallet?err=Enter a valid amount.", status_code=303)
     audit(db, user, "wallet." + kind, "wallet", w.id, request=request, amount_cents=amt, ref=e.external_ref)
     db.commit()
-    return RedirectResponse(f"/wallet?msg=Sent. Reference {e.external_ref}", status_code=303)
+    done = {"prepaid_card": f"Your prepaid card is being loaded. Pick it up at {bank}, {account} from the next business day with "
+                            f"your photo ID. Reference {e.external_ref}",
+            "jamdex": f"Sent to the JAM-DEX wallet. Reference {e.external_ref}"}.get(kind, f"Sent. Reference {e.external_ref}")
+    return RedirectResponse(f"/wallet?msg={done}", status_code=303)
 
 
 # ------------------------------------------------------------------ Step 3: assistant + officer escalation

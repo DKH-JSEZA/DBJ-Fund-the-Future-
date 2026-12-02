@@ -43,6 +43,19 @@ def test_full_same_day_journey(client):
                                           "csrf_token": csrf(page.text)})
     assert "Sent. Reference MOCK-TRF" in r.text
     assert client.get("/api/v1/me/wallet").json()["balance_cents"] == 10_000_00
+    # Prepaid card for pick-up at a branch, and JAM-DEX to a phone wallet
+    page = client.get("/wallet")
+    assert "Find a bank near me" in page.text and "JAM-DEX" in page.text
+    r = client.post("/wallet/send", data={"kind": "prepaid_card", "amount": "4000", "pickup_bank": "JN Bank",
+                                          "pickup": "Santa Cruz", "payee": "Marcia Thompson", "csrf_token": csrf(page.text)})
+    assert "Pick it up at JN Bank, Santa Cruz" in r.text
+    r = client.post("/wallet/send", data={"kind": "jamdex", "amount": "3000", "phone": "876 555 0123",
+                                          "wallet_provider": "Lynk", "csrf_token": csrf(r.text)})
+    assert "Sent to the JAM-DEX wallet" in r.text
+    r = client.post("/wallet/send", data={"kind": "jamdex", "amount": "1", "phone": "12",
+                                          "csrf_token": csrf(r.text)})
+    assert "mobile number linked" in r.text
+    assert client.get("/api/v1/me/wallet").json()["balance_cents"] == 3_000_00
     # Overdraw is refused
     r = client.post("/wallet/send", data={"amount": "99999999", "bank": "NCB", "account": "0012345678",
                                           "csrf_token": csrf(r.text)})

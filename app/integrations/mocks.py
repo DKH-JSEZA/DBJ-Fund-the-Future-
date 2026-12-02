@@ -64,3 +64,18 @@ class MockPaymentRail:
         if not re.fullmatch(r"\d{6,20}", destination_account or ""):
             return PaymentResult(success=False, reference="", message="Account number must be 6 to 20 digits.")
         return PaymentResult(success=True, reference=_ref("TRF"), message=f"Sent to {bank} (mock)")
+
+    def load_prepaid_card(self, bank, pickup, holder, amount_cents):
+        """A prepaid debit card in the holder's name, ready next business day at the chosen branch."""
+        if len((pickup or "").strip()) < 3:
+            return PaymentResult(success=False, reference="", message="Choose the branch or town where you will pick up the card.")
+        return PaymentResult(success=True, reference=_ref("PPC"), message=f"Prepaid card at {bank}, {pickup} (mock)")
+
+    def jamdex_transfer(self, phone, provider, amount_cents, memo):
+        """JAM-DEX (Bank of Jamaica digital currency) to a wallet linked to a Jamaican mobile number."""
+        digits = re.sub(r"\D", "", phone or "")
+        if len(digits) == 7:
+            digits = "876" + digits
+        if not re.fullmatch(r"1?(876|658)\d{7}", digits):
+            return PaymentResult(success=False, reference="", message="Enter the Jamaican mobile number linked to the JAM-DEX wallet.")
+        return PaymentResult(success=True, reference=_ref("JMD"), message=f"JAM-DEX sent via {provider} (mock)")

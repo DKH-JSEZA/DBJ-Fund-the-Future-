@@ -183,3 +183,33 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 });
+
+// Wallet: show only the fields for the chosen way to send; "Find a bank near me" uses the phone's location if allowed.
+(function () {
+  var way = document.querySelector("[data-sendway]");
+  if (!way) return;
+  var form = way.closest("form");
+  var sync = function () {
+    var k = (form.querySelector('input[name="kind"]:checked') || {}).value || "transfer_out";
+    form.querySelectorAll("[data-for]").forEach(function (box) {
+      var on = box.dataset.for.split(" ").indexOf(k) >= 0;
+      box.hidden = !on;
+      box.querySelectorAll("input,select").forEach(function (el) { el.disabled = !on; });
+    });
+    var acct = form.querySelector("#account"); if (acct) acct.required = (k === "transfer_out" || k === "supplier_payment");
+    var ph = form.querySelector("#phone"); if (ph) ph.required = (k === "jamdex");
+    var pk = form.querySelector("#pickup"); if (pk) pk.required = (k === "prepaid_card");
+  };
+  way.addEventListener("change", sync); sync();
+  var near = document.querySelector("[data-nearme]");
+  if (near && navigator.geolocation) near.addEventListener("click", function (ev) {
+    ev.preventDefault();
+    var fallback = near.href, done = false, tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    var go = function (url) { if (done) return; done = true; if (tab) tab.location.href = url; else location.href = url; };
+    navigator.geolocation.getCurrentPosition(function (p) {
+      go("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("bank near " + p.coords.latitude.toFixed(4) + "," + p.coords.longitude.toFixed(4)));
+    }, function () { go(fallback); }, { timeout: 6000, maximumAge: 600000 });
+    setTimeout(function () { go(fallback); }, 7000);
+  });
+})();

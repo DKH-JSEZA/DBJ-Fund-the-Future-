@@ -262,3 +262,9 @@ html[data-theme=dark] .jhead .jstep{color:color-mix(in srgb,var(--j) 45%,#fff)}
 html[data-theme=dark] .notice{background:#14352a;border-color:#2c6b52;color:#a8e8c6}
 html[data-theme=dark] .picker summary{background:var(--sand);color:var(--ink)}
 html[data-theme=dark] .hero .btn.ghost{background:transparent;color:#fff;border:1.5px solid #fff}
+.sendway{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sendway legend{grid-column:1/-1}
+.choice.way{margin:0;align-items:flex-start}.choice.way span{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.choice.way small{flex-basis:100%;color:var(--muted);font-weight:400;font-size:.8rem}
+.choice.way svg{width:20px;height:20px;color:var(--navy)}
+@media (max-width:480px){.sendway{grid-template-columns:1fr}}
+[hidden]{display:none!important}
