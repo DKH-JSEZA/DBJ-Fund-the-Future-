@@ -1,9 +1,12 @@
 """Template rendering helpers shared by routers."""
+from datetime import timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
+from app.config import get_settings
 from app.i18n import LOCALES, translator
 from app.integrations.registry import using_mocks
 from app.rules.engine import get_rules
@@ -14,7 +17,18 @@ templates.env.filters["money"] = fmt
 templates.env.filters["money_short"] = lambda c: fmt(c, short=True)
 templates.env.filters["jmd"] = lambda v: fmt(int(round((v or 0) * 100)))
 templates.env.filters["jmd_short"] = lambda v: fmt(int(round((v or 0) * 100)), short=True)
-templates.env.filters["dt"] = lambda d: d.strftime("%d %b %Y, %I:%M %p") if d else ""
+_TZ = ZoneInfo(get_settings().timezone)
+
+
+def _local(d):
+    if not d:
+        return ""
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.astimezone(_TZ).strftime("%d %b %Y, %I:%M %p")
+
+
+templates.env.filters["dt"] = _local
 
 
 def locale_for(request: Request) -> str:

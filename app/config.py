@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     app_base_url: str = "http://localhost:8000"
     country_code: str = "jm"
+    timezone: str = "America/Jamaica"
     database_url: str = f"sqlite:///{BASE_DIR / 'dev.db'}"
 
     secret_key: str = "dev-only-secret-change-me"

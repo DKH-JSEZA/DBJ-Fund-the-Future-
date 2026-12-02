@@ -4,7 +4,7 @@
 <h1>{{ client.full_name }}</h1>
 <p>{% if biz %}{{ biz.name }} · {{ biz.parish }} · {% endif %}{% if fit %}Fit {{ fit.readiness_score }} (grade {{ fit.risk_grade }}) · {% endif %}<a href="/officer/clients/{{ client.id }}">Client file</a> · <span class="pill">{{ esc.status }}</span></p>
 <div class="card">
-  <div class="chat">{% for m in msgs %}<div class="msg {{ 'user' if m.role == 'user' else m.role }}">{% if m.role != 'system' %}<span class="who">{{ {'user':client.full_name,'assistant':'Assistant','officer':'Officer'}[m.role] }}</span>{% endif %}{{ m.content }}</div>{% endfor %}<span id="bottom"></span></div>
+  <div class="chat">{% for m in msgs %}<div class="msg {{ 'user' if m.role == 'user' else m.role }}">{% if m.role != 'system' %}<span class="who">{{ {'user':client.full_name,'assistant':'Assistant','officer':'Officer'}[m.role] }}</span>{% endif %}<div class="body">{{ m.content }}</div></div>{% endfor %}<span id="bottom"></span></div>
   {% if esc.status != 'resolved' %}
   <form method="post" action="/officer/escalations/{{ esc.id }}" style="margin-top:12px">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
