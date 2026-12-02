@@ -406,8 +406,7 @@ V.home = () => `
     <path d="M4 22 h88 v8 h-88z" fill="#F2B544"/><path d="M4 22 l11 8 l11 -8 l11 8 l11 -8 l11 8 l11 -8 l11 8 l11 -8" stroke="#C2552F" stroke-width="2" fill="none"/>
     <rect x="12" y="34" width="22" height="22" fill="#293780"/><rect x="44" y="34" width="40" height="14" rx="2" fill="#1F8A8A" opacity=".7"/></g>
 </svg></section>
-<header class="sec-head"><h2>${esc(t("story_title"))}</h2><p class="muted">${esc(t("story_body"))}</p>
-<div class="chips2"><span>🍲 Cook shop · Portmore</span><span>🥭 Farmer · St. Elizabeth</span><span>🧺 Craft · Ocho Rios</span><span>💈 Barber · May Pen</span><span>🐟 Fisher · Old Harbour</span></div></header>
+<header class="sec-head"><h2>${esc(t("story_title"))}</h2><p class="muted">${esc(t("story_body"))}</p></header>
 <div class="card story"><p class="eyebrow">${esc(t("tiles_title"))}</p><div class="illus tiles many">${TILES().map(([img,cap,i,href])=>`<a class="tile" href="#${href}"><img src="${img}" alt="" width="240" height="200"><span class="cap">${ic(i)} ${esc(t(cap))} ${ic("arrow")}</span></a>`).join("")}</div></div>
 <div class="grid"><div class="card"><p class="eyebrow">How it works</p><ol class="steps"><li>${esc(t("step1"))}</li><li>${esc(t("step2"))}</li><li>${esc(t("step3"))}</li><li>${esc(t("step4"))}</li></ol></div>
 <div class="card sand"><p class="eyebrow">Test bench</p><h3>Walk Marcia's path, then change the rules</h3><p class="muted">Marcia, a baker in Santa Cruz, St. Elizabeth, lost her roof and her biggest oven to Hurricane Melissa. Her answers are pre-filled. Open <a href="#tweaks">⚙ Tweaks</a> to change approval rules, scoring and ranking weights, colours, language and currency, and watch the journey change.</p>

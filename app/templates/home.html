@@ -36,8 +36,7 @@
   ('butcher', 'photos/butcher.jpg', 'tile_cash', 'coins', start ~ '?for=working_capital'),
   ('support', 'photos/support.jpg' if photos.support else 'illus/officer.svg', 'tile_talk', 'headset', '/assistant' if user else '/login?next=/assistant'),
 ] %}
-<header class="sec-head"><h2>{{ t('story_title') }}</h2><p class="muted">{{ t('story_body') }}</p>
-  <div class="chips"><span>🍲 Cook shop · Portmore</span><span>🥭 Farmer · St. Elizabeth</span><span>🧺 Craft · Ocho Rios</span><span>💈 Barber · May Pen</span><span>🐟 Fisher · Old Harbour</span></div></header>
+<header class="sec-head"><h2>{{ t('story_title') }}</h2><p class="muted">{{ t('story_body') }}</p></header>
 <div class="card story"><p class="eyebrow">{{ t('tiles_title') }}</p><div class="illus tiles{{ ' many' if photos.fisher or photos.market }}">
 {% for key, img, cap, ic, href in tiles %}{% if key in ('owner', 'rebuild', 'support') or photos[key] %}
   <a class="tile" href="{{ href }}"><img src="/static/img/{{ img }}" alt="" width="240" height="200" loading="lazy"><span class="cap">{{ icon(ic) }} {{ t(cap) }} {{ icon('arrow') }}</span></a>

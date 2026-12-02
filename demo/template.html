@@ -364,8 +364,7 @@ V.home = () => `
 <section class="hero${D.photos.hero?" has-photo":""}" ${D.photos.hero?`style="--heroimg:url(${D.photos.hero})"`:""}><div><p class="eyebrow">Development Bank of Jamaica</p><h1>${esc(t("hero_title"))}</h1><p>${esc(t("hero_body"))}</p>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="#${S.account?"business":"account"}">${esc(t("cta_start"))} ${ic("arrow")}</a>${S.account?"":`<a class="btn ghost onhero" href="#account">${esc(t("cta_login"))}</a>`}</div></div>
 <!--SCENE--></section>
-<header class="sec-head"><h2>${esc(t("story_title"))}</h2><p class="muted">${esc(t("story_body"))}</p>
-<div class="chips2"><span>🍲 Cook shop · Portmore</span><span>🥭 Farmer · St. Elizabeth</span><span>🧺 Craft · Ocho Rios</span><span>💈 Barber · May Pen</span><span>🐟 Fisher · Old Harbour</span></div></header>
+<header class="sec-head"><h2>${esc(t("story_title"))}</h2><p class="muted">${esc(t("story_body"))}</p></header>
 <div class="card story"><p class="eyebrow">${esc(t("tiles_title"))}</p><div class="illus tiles many">${TILES().map(([img,cap,i,href])=>`<a class="tile" href="#${href}"><img src="${img}" alt="" width="240" height="200"><span class="cap">${ic(i)} ${esc(t(cap))} ${ic("arrow")}</span></a>`).join("")}</div></div>
 <div class="grid"><div class="card"><p class="eyebrow">How it works</p><ol class="steps"><li>${esc(t("step1"))}</li><li>${esc(t("step2"))}</li><li>${esc(t("step3"))}</li><li>${esc(t("step4"))}</li></ol></div>
 <div class="card sand"><p class="eyebrow">Test bench</p><h3>Walk Marcia's path, then change the rules</h3><p class="muted">Marcia, a baker in Santa Cruz, St. Elizabeth, lost her roof and her biggest oven to Hurricane Melissa. Her answers are pre-filled. Open <a href="#tweaks">⚙ Tweaks</a> to change approval rules, scoring and ranking weights, colours, language and currency, and watch the journey change.</p>
