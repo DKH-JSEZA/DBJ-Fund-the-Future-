@@ -1,0 +1,677 @@
+# =====================================================================================
+# Jamaica rule pack: financing programmes and government incentives
+# -------------------------------------------------------------------------------------
+# "Rules as settings, not code." DBJ staff can add, retire or edit programmes here
+# without a developer. Another country plugs in by adding config/countries/<code>/.
+#
+# Every entry cites its public source and the date it was last checked. Terms marked in
+# `indicative:` were not published at the time of research; the platform shows them as
+# "indicative, confirm with lender". Verify all terms with DBJ before go-live.
+#
+# Amounts are whole Jamaican dollars (JMD). Condition operators: eq, ne, in, not_in,
+# lt, lte, gt, gte, is_true, is_false, any_in (list fields such as funding_purposes). `hard: false` conditions lower the match to
+# "likely" instead of excluding it.
+# =====================================================================================
+version: "jm-2026-12-02"
+currency: JMD
+
+programmes:
+
+  # ---------------------------------------------------------------- DBJ: recovery
+  - id: dbj-m5-rebuild
+    name: "M5 Business Recovery: R3 Rebuild"
+    provider: Development Bank of Jamaica
+    agency: DBJ
+    kind: loan
+    summary: >-
+      Hurricane Melissa recovery loan to repair or replace major assets, equipment and
+      buildings. Backed by 80 to 90% collateral support from DBJ's Credit Enhancement Facility.
+    amount_max: 50000000
+    rate_pct: 8.0
+    tenor_max_months: 120
+    moratorium_months: 6
+    guarantee_pct: 90
+    indicative: [moratorium_months]
+    purposes: [equipment, rebuild, premises]
+    priority_sectors: [agriculture, fisheries, agro_processing, manufacturing, tourism, creative, distribution]
+    delivered_by: [JN Bank, First Global Bank, Sagicor Bank, EXIM Bank]
+    same_day_capable: true
+    conditions:
+      - {field: hurricane_affected, op: is_true, reason: "For businesses that suffered Hurricane Melissa losses or disruption"}
+      - {field: annual_revenue, op: lte, value: 425000000, reason: "MSME annual revenue of J$425M or less"}
+      - {field: credit_history, op: ne, value: adverse, hard: false, reason: "Lender will review adverse credit history"}
+    documents: [Photo ID, TRN, Business registration, Damage photos or assessment, Simple recovery plan]
+    sources:
+      - https://opm.gov.jm/dbj-launches-j10-billion-m5-business-recovery-programme-to-support-enterprises-affected-by-hurricane-melissa/
+      - https://www.jnbank.com/jn-among-afis-partnering-with-the-dbj-to-hasten-msme-recovery-from-melissa/
+    last_verified: "2026-12-02"
+
+  - id: dbj-m5-reboot
+    name: "M5 Business Recovery: R2 Reboot"
+    provider: Development Bank of Jamaica
+    agency: DBJ
+    kind: loan
+    summary: >-
+      Short-term working capital to restart operations after Hurricane Melissa: restocking,
+      payroll and reopening costs.
+    amount_max: 10000000
+    rate_pct: 8.0
+    tenor_max_months: 36
+    moratorium_months: 3
+    guarantee_pct: 90
+    indicative: [amount_max, tenor_max_months, moratorium_months, rate_pct]
+    purposes: [working_capital, restock, payroll]
+    priority_sectors: [agriculture, fisheries, agro_processing, manufacturing, tourism, creative, distribution]
+    delivered_by: [JN Bank, First Global Bank, Sagicor Bank, EXIM Bank]
+    same_day_capable: true
+    conditions:
+      - {field: hurricane_affected, op: is_true, reason: "For businesses that suffered Hurricane Melissa losses or disruption"}
+      - {field: annual_revenue, op: lte, value: 425000000, reason: "MSME annual revenue of J$425M or less"}
+    documents: [Photo ID, TRN, Business registration, Last 3 months of sales or bank records]
+    sources:
+      - https://opm.gov.jm/dbj-launches-j10-billion-m5-business-recovery-programme-to-support-enterprises-affected-by-hurricane-melissa/
+    last_verified: "2026-12-02"
+
+  - id: dbj-m5-refinance
+    name: "M5 Business Recovery: R1 Refinance"
+    provider: Development Bank of Jamaica
+    agency: DBJ
+    kind: loan
+    summary: >-
+      Restructures or refinances existing business debt to ease cash-flow pressure after
+      Hurricane Melissa.
+    amount_max: 25000000
+    rate_pct: 8.0
+    tenor_max_months: 84
+    moratorium_months: 6
+    guarantee_pct: 80
+    indicative: [amount_max, tenor_max_months, moratorium_months, rate_pct]
+    purposes: [refinance]
+    delivered_by: [JN Bank, First Global Bank, Sagicor Bank, EXIM Bank]
+    same_day_capable: false
+    conditions:
+      - {field: hurricane_affected, op: is_true, reason: "For businesses that suffered Hurricane Melissa losses or disruption"}
+      - {field: has_existing_debt, op: is_true, reason: "Only applies if you already have business loans to refinance"}
+    documents: [Photo ID, TRN, Current loan statements, Business registration]
+    sources:
+      - https://opm.gov.jm/dbj-launches-j10-billion-m5-business-recovery-programme-to-support-enterprises-affected-by-hurricane-melissa/
+    last_verified: "2026-12-02"
+
+  # ---------------------------------------------------------------- DBJ: growth
+  - id: dbj-orbit
+    name: "ORBIT Loan"
+    provider: Development Bank of Jamaica
+    agency: DBJ
+    kind: loan
+    summary: >-
+      Up to J$30M, collateral-free with a DBJ guarantee, for equipment and productivity in
+      priority growth sectors. 8% fixed for the first five years.
+    amount_max: 30000000
+    rate_pct: 8.0
+    tenor_max_months: 120
+    moratorium_months: 12
+    guarantee_pct: 90
+    purposes: [equipment, expansion, digitisation, energy]
+    priority_sectors: [agriculture, agro_processing, manufacturing, health_wellness, creative]
+    delivered_by: [JN Bank, JMMB Bank, First Global Bank]
+    same_day_capable: true
+    conditions:
+      - {field: sector, op: in, value: [agriculture, agro_processing, manufacturing, health_wellness, creative], reason: "Agriculture and agro-processing, manufacturing, health and wellness, or creative industries"}
+      - {field: annual_revenue, op: lt, value: 425000000, reason: "Annual revenue under J$425M"}
+      - {field: funding_purposes, op: any_in, value: [equipment, expansion, digitisation, energy, rebuild], reason: "At least 60% of the loan must go to equipment or machinery"}
+    documents: [Photo ID, TRN, Business registration, Equipment quotation, Tax Compliance Letter]
+    sources:
+      - https://dbankjm.com/orbit/
+      - https://jis.gov.jm/dbj-unveils-2b-orbit-loan-facility-to-boost-msmes-in-key-growth-sectors/
+    last_verified: "2026-12-02"
+
+  - id: dbj-msme-onlending
+    name: "DBJ MSME Loan (through your bank or credit union)"
+    provider: Development Bank of Jamaica
+    agency: DBJ
+    kind: loan
+    summary: >-
+      DBJ funds lent through Approved Financial Institutions for equipment, construction,
+      working capital and energy projects. Up to 90% of project cost, up to 10 years, with a
+      moratorium of up to 24 months.
+    amount_max: 50000000
+    rate_pct: 9.5
+    tenor_max_months: 120
+    moratorium_months: 24
+    guarantee_pct: 0
+    indicative: [rate_pct, amount_max]
+    purposes: [equipment, working_capital, premises, energy, expansion, restock, rebuild, digitisation]
+    delivered_by: [JN Bank, First Global Bank, Sagicor Bank, JMMB Bank, NCB, Scotiabank Jamaica, credit unions]
+    same_day_capable: true
+    conditions:
+      - {field: registered, op: is_true, reason: "Business must be registered in Jamaica"}
+      - {field: tax_compliant, op: is_true, hard: false, reason: "A valid Tax Compliance Letter is required before disbursement"}
+    documents: [Photo ID, TRN, Business registration, Tax Compliance Letter, Financial statements or cash-flow records]
+    sources:
+      - https://dobusinessjamaica.com/wp-content/uploads/2021/01/DBJProduct.pdf
+    last_verified: "2026-12-02"
+
+  - id: dbj-microfinance
+    name: "DBJ Microfinance Loan (through accredited MFIs)"
+    provider: Development Bank of Jamaica
+    agency: DBJ
+    kind: loan
+    summary: >-
+      Small loans for micro businesses through DBJ-accredited microfinance institutions.
+      DBJ's MFI partners financed over 8,700 microbusinesses in 2024.
+    amount_max: 3000000
+    rate_pct: 24.0
+    tenor_max_months: 36
+    moratorium_months: 0
+    guarantee_pct: 0
+    indicative: [amount_max, rate_pct, tenor_max_months]
+    purposes: [working_capital, restock, equipment, rebuild]
+    delivered_by: [DBJ-accredited microfinance institutions, Dolla Financial]
+    same_day_capable: true
+    conditions:
+      - {field: size_class, op: in, value: [micro, small], reason: "For micro and small businesses"}
+    documents: [Photo ID, TRN, Proof of address, Evidence of business activity]
+    sources:
+      - https://our.today/dolla-gets-dbjs-micro-finance-accreditation
+      - https://www.jamaicaobserver.com/2025/02/21/boj-dbj-defend-microfinance-stability-amid-lending-concerns/
+    last_verified: "2026-12-02"
+
+  - id: dbj-cef
+    name: "Credit Enhancement Facility (loan guarantee)"
+    provider: Development Bank of Jamaica
+    agency: DBJ
+    kind: guarantee
+    summary: >-
+      A DBJ guarantee that covers the collateral gap on your loan: 90% on small loans up to
+      J$10M, 80% on general MSME loans up to J$30M, 80% on start-up loans up to J$5M. Fee of
+      2% a year plus GCT on the guaranteed amount. Your lender applies for it on your behalf.
+    amount_max: 30000000
+    guarantee_pct: 80
+    purposes: [any]
+    delivered_by: [Participating approved financial institutions]
+    same_day_capable: true
+    conditions:
+      - {field: annual_revenue, op: lte, value: 425000000, reason: "Annual turnover of J$425M or less"}
+      - {field: years_operating, op: gte, value: 1, reason: "Operating more than 12 months (start-up track) or 24 months (general track)"}
+      - {field: credit_history, op: ne, value: adverse, reason: "Satisfactory credit history"}
+      - {field: has_collateral_gap, op: is_true, hard: false, reason: "Most useful when you lack enough collateral"}
+    documents: [Applied for through your lender]
+    sources:
+      - https://dbankjm.com/cef/
+    last_verified: "2026-12-02"
+
+  - id: dbj-gemini
+    name: "GEMINI Capacity-Building Grant (DBJ and JBDC)"
+    provider: Development Bank of Jamaica
+    agency: DBJ / JBDC
+    kind: grant
+    summary: >-
+      Covers 80% of the cost of business development support (business plans, financial
+      statements, websites, digital and marketing plans, mentorship), up to J$800,000.
+    amount_max: 800000
+    purposes: [training, any]
+    delivered_by: [JBDC Small Business Development Centres]
+    same_day_capable: false
+    conditions:
+      - {field: registered, op: is_true, reason: "Registered business in Jamaica"}
+      - {field: jamaican_owned_pct, op: gte, value: 51, reason: "At least 51% owned by a Jamaican entrepreneur"}
+      - {field: years_operating, op: gte, value: 1, reason: "Operating for at least one year"}
+    documents: [Business registration, Commitment letter to join the JBDC network]
+    sources:
+      - https://jis.gov.jm/capacity-building-support-now-available-for-msmes-under-gemini-programme/
+    last_verified: "2026-12-02"
+
+  - id: dbj-energy-audit-grant
+    name: "DBJ Energy Audit Grant"
+    provider: Development Bank of Jamaica
+    agency: DBJ
+    kind: grant
+    summary: >-
+      Up to J$200,000 for an energy audit by a DBJ-approved Certified Energy Manager. Helps
+      you plan energy savings and strengthens an ORBIT or solar loan application.
+    amount_max: 200000
+    purposes: [energy, equipment, any]
+    delivered_by: [DBJ-approved Certified Energy Managers]
+    same_day_capable: false
+    conditions:
+      - {field: size_class, op: in, value: [micro, small, medium], reason: "For MSMEs"}
+    documents: [Business registration, Recent electricity bills]
+    sources:
+      - https://dobusinessjamaica.com/wp-content/uploads/2021/01/DBJProduct.pdf
+      - https://dbankjm.com/orbit/
+    last_verified: "2026-12-02"
+
+  # ---------------------------------------------------------------- MIIC grants
+  - id: miic-tools-of-trade
+    name: "Tools of Trade Grant (MSME Restoration Grant Programme)"
+    provider: Ministry of Industry, Investment and Commerce
+    agency: MIIC
+    kind: grant
+    summary: >-
+      Up to J$100,000 for self-employed tradespeople whose tools, equipment or stock were damaged
+      or lost in Hurricane Melissa. Part of MIIC's J$500M MSME Restoration Grant Programme. Apply online,
+      or at RADA or JBDC offices; MIIC pays approved suppliers for you.
+    amount_max: 100000
+    purposes: [rebuild, equipment, restock]
+    apply_url: https://melissabizrelief.miic.gov.jm/?page_id=200
+    delivered_by: [MIIC via payout.gov.jm]
+    same_day_capable: false
+    conditions:
+      - {field: hurricane_affected, op: is_true, reason: "Tools, equipment or stock damaged by Hurricane Melissa"}
+      - {field: registration_type, op: in, value: [sole_trader, unregistered], reason: "For self-employed individuals"}
+    documents: [Photo ID, TRN, Photos of damage]
+    sources:
+      - https://melissabizrelief.miic.gov.jm/
+      - https://jis.gov.jm/restoration-grant-programme-launched-to-assist-msmes-affected-by-hurricane-melissa/
+    last_verified: "2026-12-02"
+
+  - id: miic-fasst-biz
+    name: "Fasst Biz Grant (MSME Restoration Grant Programme)"
+    provider: Ministry of Industry, Investment and Commerce
+    agency: MIIC
+    kind: grant
+    summary: >-
+      Up to J$350,000, depending on size and sector, to repair premises or replace damaged tools and
+      equipment after Hurricane Melissa. For registered or semi-formal micro and small businesses.
+      Part of MIIC's J$500M MSME Restoration Grant Programme; MIIC pays approved suppliers for you.
+    amount_max: 350000
+    purposes: [rebuild, equipment, premises]
+    apply_url: https://melissabizrelief.miic.gov.jm/?page_id=200
+    delivered_by: [MIIC via payout.gov.jm]
+    same_day_capable: false
+    conditions:
+      - {field: hurricane_affected, op: is_true, reason: "Affected by Hurricane Melissa"}
+      - {field: employees, op: lte, value: 20, reason: "Up to 20 employees"}
+      - {field: annual_revenue, op: lte, value: 75000000, reason: "Annual turnover up to J$75M"}
+    documents: [Photo ID, TRN, Business registration, Photos of damage]
+    sources:
+      - https://melissabizrelief.miic.gov.jm/
+      - https://jis.gov.jm/restoration-grant-programme-launched-to-assist-msmes-affected-by-hurricane-melissa/
+    last_verified: "2026-12-02"
+
+  # ---------------------------------------------------------------- EXIM Bank
+  - id: exim-ecommerce-funder
+    name: "EXIM E-Commerce Funder"
+    provider: Export-Import Bank of Jamaica
+    agency: EXIM Bank
+    kind: loan
+    summary: "J$1M to J$5M at 5% fixed over 5 years to build or upgrade online selling."
+    amount_min: 1000000
+    amount_max: 5000000
+    rate_pct: 5.0
+    tenor_max_months: 60
+    purposes: [digitisation, expansion]
+    delivered_by: [EXIM Bank]
+    same_day_capable: true
+    conditions:
+      - {field: funding_purposes, op: any_in, value: [digitisation, expansion], reason: "For e-commerce and digital sales infrastructure"}
+    documents: [Photo ID, TRN, Business registration, Quotation for the e-commerce work]
+    sources:
+      - https://jis.gov.jm/smes-affected-by-hurricane-urged-to-take-advantage-of-exim-banks-loan-facilities/
+    last_verified: "2026-12-02"
+
+  - id: exim-express
+    name: "EXIM Express (receivables financing)"
+    provider: Export-Import Bank of Jamaica
+    agency: EXIM Bank
+    kind: loan
+    summary: >-
+      J$2M to J$25M against up to 75% of your unpaid invoices, for up to 90 days. No
+      collateral or financial statements required.
+    amount_min: 2000000
+    amount_max: 25000000
+    tenor_max_months: 3
+    purposes: [receivables, working_capital]
+    delivered_by: [EXIM Bank]
+    same_day_capable: true
+    conditions:
+      - {field: business_model, op: in, value: [b2b, mixed, export], reason: "You need invoices owed by business customers"}
+    documents: [Photo ID, TRN, Unpaid invoices]
+    sources:
+      - https://jis.gov.jm/smes-affected-by-hurricane-urged-to-take-advantage-of-exim-banks-loan-facilities/
+    last_verified: "2026-12-02"
+
+  - id: exim-solar
+    name: "EXIM Solar Energy Loan"
+    provider: Export-Import Bank of Jamaica
+    agency: EXIM Bank
+    kind: loan
+    summary: "J$5M to J$50M, up to 85% financing, 7.5% fixed for up to 7 years, to cut energy costs."
+    amount_min: 5000000
+    amount_max: 50000000
+    rate_pct: 7.5
+    tenor_max_months: 84
+    purposes: [energy]
+    delivered_by: [EXIM Bank]
+    same_day_capable: true
+    conditions:
+      - {field: funding_purposes, op: any_in, value: [energy], reason: "For solar and energy-efficiency investments"}
+    documents: [Photo ID, TRN, Business registration, Solar installer quotation]
+    sources:
+      - https://jis.gov.jm/smes-affected-by-hurricane-urged-to-take-advantage-of-exim-banks-loan-facilities/
+    last_verified: "2026-12-02"
+
+  - id: exim-modernisation
+    name: "EXIM Modernisation Fund"
+    provider: Export-Import Bank of Jamaica
+    agency: EXIM Bank
+    kind: loan
+    summary: "J$5M to J$90M over up to 5 years for exporters to retool and upgrade facilities and equipment."
+    amount_min: 5000000
+    amount_max: 90000000
+    tenor_max_months: 60
+    purposes: [equipment, expansion, premises, rebuild]
+    delivered_by: [EXIM Bank]
+    same_day_capable: false
+    conditions:
+      - {field: exporter, op: is_true, reason: "For exporters"}
+    documents: [Photo ID, TRN, Business registration, Financial statements, Export records]
+    sources:
+      - https://jis.gov.jm/smes-affected-by-hurricane-urged-to-take-advantage-of-exim-banks-loan-facilities/
+    last_verified: "2026-12-02"
+
+  # ---------------------------------------------------------------- Tax and trade incentives
+  - id: taj-msme-tax-credit
+    name: "MSME Income Tax Credit"
+    provider: Tax Administration Jamaica
+    agency: TAJ
+    kind: incentive
+    summary: "A J$375,000 non-refundable income tax credit each year for companies with revenue of J$500M or less. Use it in the year granted."
+    amount_max: 375000
+    purposes: [any]
+    delivered_by: [TAJ (claimed on your annual return)]
+    same_day_capable: false
+    conditions:
+      - {field: registration_type, op: eq, value: company, reason: "For companies"}
+      - {field: annual_revenue, op: lte, value: 500000000, reason: "Annual revenue of J$500M or less"}
+    sources:
+      - https://taxsummaries.pwc.com/Jamaica/Corporate/Tax-credits-and-incentives
+    last_verified: "2026-12-02"
+
+  - id: taj-employment-tax-credit
+    name: "Employment Tax Credit"
+    provider: Tax Administration Jamaica
+    agency: TAJ
+    kind: incentive
+    summary: "Reduces income tax by the payroll taxes you file and pay on time (capped). Can bring the effective company rate to about 17.5%."
+    purposes: [any]
+    delivered_by: [TAJ (claimed on your annual return)]
+    same_day_capable: false
+    conditions:
+      - {field: registration_type, op: eq, value: company, reason: "For companies paying corporate income tax"}
+      - {field: employees, op: gte, value: 2, reason: "You must have staff on payroll"}
+      - {field: tax_compliant, op: is_true, hard: false, reason: "Payroll taxes must be filed and paid on time"}
+    sources:
+      - https://taxsummaries.pwc.com/Jamaica/Corporate/Tax-credits-and-incentives
+    last_verified: "2026-12-02"
+
+  - id: customs-productive-inputs-relief
+    name: "Productive Inputs Relief (customs duty)"
+    provider: Jamaica Customs Agency / Ministry of Finance
+    agency: Customs
+    kind: incentive
+    summary: >-
+      No import customs duty, additional stamp duty or standard compliance fee on inputs you import to produce:
+      for approved farmers, manufacturers, hotels, resort cottages and attractions, film, music and recording,
+      and healthcare. Only for inputs not available locally or from CARICOM. Jamaica Customs decides after a visit.
+    purposes: [any]
+    delivered_by: [Jamaica Customs Agency]
+    same_day_capable: false
+    conditions:
+      - {field: sector, op: in, value: [agriculture, fisheries, agro_processing, manufacturing, tourism, creative, health_wellness], reason: "For productive sectors"}
+    sources:
+      - https://jca.gov.jm/wp-content/uploads/2026/04/Incentives-_-Productive-Sector-03-251.x34093.pdf
+      - https://taxsummaries.pwc.com/Jamaica/Corporate/Tax-credits-and-incentives
+    last_verified: "2026-12-02"
+
+  - id: jseza-sez
+    name: "Special Economic Zone status"
+    provider: Jamaica Special Economic Zone Authority
+    agency: JSEZA
+    kind: incentive
+    summary: >-
+      Zone developers and occupants can get a reduced income tax rate and relief from property tax, transfer tax,
+      GCT and customs duty. Not for tourism services, financial services, construction, real estate, mining,
+      telecoms or utilities. Apply to JSEZA.
+    apply_url: https://www.jseza.com
+    purposes: [any]
+    delivered_by: [JSEZA]
+    same_day_capable: false
+    conditions:
+      - {field: sector, op: in, value: [manufacturing, agro_processing, ict_bpo, logistics], reason: "Manufacturing, logistics and global services"}
+      - {field: exporter, op: is_true, hard: false, reason: "Designed for export-oriented businesses"}
+    sources:
+      - https://taxsummaries.pwc.com/Jamaica/Corporate/Tax-credits-and-incentives
+    last_verified: "2026-12-02"
+
+  - id: jca-gct-deferment-manufacturers
+    name: "GCT deferment and duty relief for manufacturers"
+    provider: Jamaica Customs Agency / Ministry of Industry, Investment and Commerce
+    agency: Customs / MIIC
+    kind: incentive
+    summary: >-
+      Manufacturers can defer GCT on eligible imports instead of paying it at the port, with no import customs duty,
+      additional stamp duty or standard compliance fee, and 50% off the customs administrative fee on raw materials,
+      intermediate goods and packaging. Apply to MIIC's Industry Division; Customs confirms after a joint visit.
+    purposes: [equipment, restock, working_capital, expansion]
+    delivered_by: [MIIC Industry Division, Jamaica Customs Agency]
+    same_day_capable: false
+    indicative: [GCT deferment period]
+    conditions:
+      - {field: sector, op: in, value: [manufacturing, agro_processing], reason: "For manufacturers"}
+      - {field: tax_compliant, op: is_true, hard: false, reason: "You need to be a registered, compliant taxpayer"}
+    documents: [MIIC application form, TRN, Tax Compliance Certificate, Business registration]
+    sources:
+      - https://jca.gov.jm/wp-content/uploads/2026/04/Incentives-_-Productive-Sector-03-251.x34093.pdf
+    last_verified: "2026-12-02"
+
+  - id: rada-approved-farmer
+    name: "Approved Farmer incentives (RADA)"
+    provider: Rural Agricultural Development Authority / Ministry of Agriculture, Fisheries and Mining
+    agency: RADA
+    kind: incentive
+    summary: >-
+      Register with RADA to unlock duty and tax waivers on farm inputs (crops, livestock, bees, forestry,
+      horticulture, aquaculture), zero-rated GCT for primary producers, a 20% duty concession, and a duty concession
+      on a farm pickup if your farm earns at least J$250,000 a year. Apply at your RADA parish office.
+    purposes: [equipment, restock, working_capital, rebuild]
+    delivered_by: [RADA parish office, Jamaica Customs Agency]
+    same_day_capable: false
+    conditions:
+      - {field: sector, op: in, value: [agriculture, fisheries], reason: "For farmers and fish farmers"}
+      - {field: tax_compliant, op: is_true, hard: false, reason: "A Tax Compliance Certificate is needed for input waivers"}
+    documents: [RADA farmer registration, TRN, Tax Compliance Certificate, Proforma invoice (recommended)]
+    apply_url: https://rada.gov.jm/incentive-farmers
+    sources:
+      - https://rada.gov.jm/incentive-farmers
+      - https://jca.gov.jm/wp-content/uploads/2026/04/Incentives-_-Productive-Sector-03-251.x34093.pdf
+    last_verified: "2026-12-02"
+
+  - id: jse-junior-market
+    name: "Junior Stock Exchange tax holiday"
+    provider: Jamaica Stock Exchange / Tax Administration Jamaica
+    agency: JSE
+    kind: incentive
+    summary: >-
+      Companies that list on the JSE Junior Market pay no income tax on profits for their first 5 years,
+      then half for the next 5 years, subject to conditions. Suits growing companies ready to raise capital.
+    purposes: [expansion]
+    delivered_by: [Jamaica Stock Exchange, a JSE-approved mentor]
+    same_day_capable: false
+    conditions:
+      - {field: registration_type, op: eq, value: company, reason: "For limited companies"}
+      - {field: years_operating, op: gte, value: 2, hard: false, reason: "Usually needs a few years of audited accounts"}
+      - {field: annual_revenue, op: gte, value: 50000000, hard: false, reason: "Usually for larger small and medium businesses"}
+    sources:
+      - https://taxsummaries.pwc.com/Jamaica/Corporate/Tax-credits-and-incentives
+    last_verified: "2026-12-02"
+
+  - id: tef-exim-smte-loan
+    name: "Tourism Enhancement Fund loan for small tourism businesses (via EXIM Bank)"
+    provider: Tourism Enhancement Fund / Export-Import Bank of Jamaica
+    agency: TEF / EXIM Bank
+    kind: loan
+    summary: >-
+      Up to J$25M at a low fixed rate over 5 years for small and medium tourism businesses: small hotels and
+      short-term rentals, attractions, restaurants and gastronomy, spa and wellness, craft and shopping, and
+      suppliers to the tourism sector.
+    amount_max: 25000000
+    rate_pct: 4.5
+    tenor_max_months: 60
+    indicative: [rate_pct, amount_max]
+    purposes: [rebuild, equipment, expansion, premises, working_capital]
+    delivered_by: [EXIM Bank]
+    same_day_capable: false
+    priority_sectors: [tourism]
+    conditions:
+      - {field: sector, op: in, value: [tourism, health_wellness, creative, agro_processing, manufacturing], reason: "Tourism businesses and their suppliers"}
+    documents: [Photo ID, TRN, Business registration, TPDCo licence (if required), Financial statements]
+    apply_url: https://www.eximbankja.com
+    sources:
+      - https://jis.gov.jm/exim-bank-disburses-loans-valued-at-1-89-billion-to-smte-sector/
+      - https://jis.gov.jm/tef-provides-additional-350m-exim-bank-loan-facility/
+    last_verified: "2026-12-02"
+
+  - id: tef-tourism-innovation-incubator
+    name: "TEF Tourism Innovation Incubator"
+    provider: Tourism Enhancement Fund
+    agency: TEF
+    kind: support
+    summary: >-
+      Free incubation for new tourism-linked business ideas (hotels, attractions, food, transport, wellness, sport):
+      a boot camp, help with product, marketing and financial models, links to EXIM, JIPO and TPDCo, and a pitch day
+      with investors. Intake is yearly; watch for the next call.
+    purposes: [expansion, training]
+    delivered_by: [Tourism Enhancement Fund]
+    same_day_capable: false
+    conditions:
+      - {field: sector, op: in, value: [tourism, health_wellness, creative, agro_processing, logistics, ict_bpo], reason: "Ideas linked to tourism"}
+    apply_url: https://tef.gov.jm/incubator
+    sources:
+      - https://jis.gov.jm/june-17-deadline-for-tef-tourism-innovation-incubator-applications
+    last_verified: "2026-12-02"
+
+  - id: jampro-export-facilitation
+    name: "JAMPRO export and incentive facilitation"
+    provider: JAMPRO
+    agency: JAMPRO
+    kind: support
+    summary: "Free help to become export-ready, find buyers and apply for the Omnibus fiscal incentives your business qualifies for."
+    purposes: [any]
+    delivered_by: [JAMPRO]
+    same_day_capable: false
+    conditions:
+      - {field: export_interest, op: is_true, reason: "For exporters or businesses that want to export"}
+    sources:
+      - https://dobusinessjamaica.com/?p=12272
+    last_verified: "2026-12-02"
+
+  - id: jbdc-build-back-stronger
+    name: "JBDC Build Back Stronger"
+    provider: Jamaica Business Development Corporation
+    agency: JBDC
+    kind: support
+    summary: "Business coaching, product development, digital support and resilience planning for hurricane-affected MSMEs."
+    purposes: [training, any]
+    delivered_by: [JBDC regional offices]
+    same_day_capable: false
+    conditions:
+      - {field: hurricane_affected, op: is_true, reason: "For hurricane-affected businesses"}
+    sources:
+      - https://www.miic.gov.jm/commerce-ministry-ramps-up-msme-recovery-support/
+    last_verified: "2026-12-02"
+
+  # ---------------------------------------------------------------- Training, skills and community programmes
+  - id: heart-msme-programme
+    name: "HEART/NSTA Trust MSME Programme"
+    provider: HEART/NSTA Trust
+    agency: HEART/NSTA
+    kind: grant
+    summary: >-
+      Business development workshops (entrepreneurship, tax, financial management, marketing),
+      plus grant support for equipment and digital tools. One 2024 participant received J$1M,
+      equipment and a booking website. Intake is by cohort.
+    amount_max: 1000000
+    indicative: [amount_max, intake_dates]
+    purposes: [training, equipment, digitisation]
+    delivered_by: [HEART/NSTA Trust]
+    same_day_capable: false
+    conditions:
+      - {field: size_class, op: in, value: [micro, small, medium], reason: "For micro, small and medium enterprises"}
+      - {field: funding_purposes, op: any_in, value: [training, equipment, digitisation, expansion], reason: "For training, equipment or growth", hard: false}
+    documents: [Photo ID, TRN, Business registration]
+    sources:
+      - https://jis.gov.jm/features/entrepreneur-builds-thriving-beauty-business-with-heart-nsta-trust-msme-support/
+      - https://www.miic.gov.jm/heartnsta-trust-providing-millions-grant-assistance-msmes/
+    last_verified: "2026-12-02"
+
+  - id: heart-trainee-business-grant
+    name: "HEART/NSTA trainee business and tool grants"
+    provider: HEART/NSTA Trust
+    agency: HEART/NSTA
+    kind: grant
+    summary: >-
+      For HEART/NSTA-certified graduates: up to J$100,000 for a registered trade or business
+      running more than a year, and J$50,000 (J$75,000 for PATH beneficiaries) for level 4 trade
+      graduates to buy tools. Needs a HEART/NSTA certificate.
+    amount_max: 100000
+    indicative: [amount_max]
+    purposes: [training, equipment]
+    delivered_by: [HEART/NSTA Trust]
+    same_day_capable: false
+    conditions:
+      - {field: years_operating, op: gte, value: 1, reason: "Business running for more than a year (business grant)", hard: false}
+      - {field: registered, op: is_true, reason: "Registered trade or business (business grant)", hard: false}
+      - {field: size_class, op: eq, value: micro, reason: "For trainee start-ups and micro businesses"}
+    documents: [HEART/NSTA certificate, Photo ID, TRN]
+    sources:
+      - https://www.pressreader.com/jamaica/jamaica-gleaner/20240326/281685439845752
+      - https://www.miic.gov.jm/trainee-start-ups-receive-67-million-heartnsta-trust/
+    last_verified: "2026-12-02"
+
+  - id: pioj-reap
+    name: "REAP Entrepreneurship Programme (PIOJ Community Renewal)"
+    provider: Planning Institute of Jamaica
+    agency: PIOJ
+    kind: support
+    summary: >-
+      14 months of training in business management, marketing and accounting, with coaching and
+      mentorship, J$100,000 to build out the business, and equipment grants for those ready to grow.
+      For people in vulnerable communities. Intake is by cohort.
+    amount_max: 100000
+    indicative: [intake_dates]
+    purposes: [training, equipment]
+    delivered_by: [PIOJ Community Renewal Programme, YWOP/YMOP]
+    same_day_capable: false
+    conditions:
+      - {field: size_class, op: eq, value: micro, reason: "For micro and start-up entrepreneurs"}
+      - {field: funding_purposes, op: any_in, value: [training], reason: "For people who want training and mentoring", hard: false}
+    documents: [Photo ID, TRN]
+    sources:
+      - https://jis.gov.jm/50-entrepreneurs-to-receive-business-support-under-reap/
+    last_verified: "2026-12-02"
+
+  - id: jsif-community-enterprise-grants
+    name: "JSIF community enterprise grants"
+    provider: Jamaica Social Investment Fund
+    agency: JSIF
+    kind: grant
+    summary: >-
+      JSIF funds micro-enterprise grants of up to J$100,000 in targeted communities through its
+      community development projects, alongside training. Its J$27B National Recovery and
+      Resilience Project (2026) focuses on schools, resilience hubs and farm roads; ask JSIF or your
+      SDC parish office about current calls for businesses.
+    amount_max: 100000
+    indicative: [amount_max, open_calls]
+    purposes: [rebuild, equipment, training]
+    delivered_by: [JSIF, Social Development Commission parish offices]
+    same_day_capable: false
+    conditions:
+      - {field: size_class, op: eq, value: micro, reason: "For micro enterprises"}
+      - {field: annual_revenue, op: lte, value: 15000000, reason: "Micro enterprises in targeted communities", hard: false}
+    documents: [Photo ID, TRN]
+    sources:
+      - https://www.jsif.org/jsif-providing-j100000-grants-micro-enterprises
+      - https://jamaicanow.substack.com/p/jsif-unveils-j27-billion-recovery
+    last_verified: "2026-12-02"
+

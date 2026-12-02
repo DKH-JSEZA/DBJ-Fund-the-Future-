@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="eyebrow"><a href="/officer">Desk</a> · Client file (access is logged)</p>
+<h1>{{ client.full_name }}</h1>
+<p class="small muted">{{ client.email }}{% if client.phone %} · {{ client.phone }}{% endif %} · joined {{ client.created_at|dt }}</p>
+{% if biz %}<div class="card"><p class="eyebrow">{{ biz.name }}</p>
+<p class="small">{{ ref.sectors[biz.sector] }} · {{ biz.parish }} · {{ ref.registration_types[biz.registration_type] }} · {{ biz.years_operating }} yrs · {{ biz.employees }} people · TRN {{ trn_masked or 'not given' }}</p>
+<p class="small">{{ biz.description }}</p>
+<p class="small">Sales {{ biz.annual_revenue_cents|money }} a year · need {{ biz.funding_need_cents|money }} for {{ ref.purposes[biz.funding_purpose] }}{% if biz.hurricane_affected %} · hurricane damage {{ biz.damage_estimate_cents|money }}{% endif %}</p></div>{% endif %}
+<div class="card"><p class="eyebrow">Applications</p><table><tbody>{% for a in apps %}<tr><td><a href="/officer/applications/{{ a.id }}">{{ a.reference }}</a></td><td>{{ a.programme_name }}</td><td class="num">{{ a.amount_cents|money }}</td><td><span class="pill">{{ a.status }}</span></td></tr>{% else %}<tr><td class="muted">None</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><p class="eyebrow">Fit history</p><table><tbody>{% for f in fits %}<tr><td class="small">{{ f.created_at|dt }}</td><td>{{ f.readiness_score }} / grade {{ f.risk_grade }}</td><td class="small muted">{{ f.rules_version }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

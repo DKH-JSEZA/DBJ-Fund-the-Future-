@@ -1,0 +1,29 @@
+# Exchange rates for display and entry. USD is the base: every rate is units of that currency per 1 US dollar.
+# Loans, grants and the wallet ledger stay in Jamaican dollars (JMD); other currencies are shown for comparison.
+#
+# Live source: Bank of Jamaica (BOJ) daily counter rates, fetched by app/services/fx.py when FX_PROVIDER=boj
+# and cached for FX_CACHE_HOURS. If BOJ can't be reached, the app falls back to this snapshot and says so.
+base: USD
+default: JMD   # what people see first; USD stays the base for conversion
+snapshot:
+  as_of: "2026-12-01"
+  source: "Bank of Jamaica daily FX trading summary (USD, GBP); ECCB fixed peg (XCD); CBTT indicative (TTD)"
+  source_url: https://boj.org.jm/market/foreign-exchange/counter-rates/
+  per_usd:
+    USD: 1.0
+    JMD: 159.11      # BOJ, 1 Dec 2026: J$159.11 per US$1
+    GBP: 0.7661      # from BOJ, 1 Dec 2026: J$207.70 per GBP1
+    XCD: 2.70        # Eastern Caribbean dollar, fixed peg
+    TTD: 6.78        # Trinidad and Tobago dollar, indicative
+currencies:
+  USD: {symbol: "US$", name: US dollar}
+  JMD: {symbol: "J$", name: Jamaican dollar}
+  XCD: {symbol: "EC$", name: Eastern Caribbean dollar}
+  TTD: {symbol: "TT$", name: Trinidad and Tobago dollar}
+  GBP: {symbol: "£", name: British pound}
+# Names BOJ uses on its counter-rates page, for the live fetch.
+boj_names:
+  USD: U.S. Dollar
+  GBP: Great Britain Pound
+  TTD: T&T Dollar
+  XCD: E.C. Dollar

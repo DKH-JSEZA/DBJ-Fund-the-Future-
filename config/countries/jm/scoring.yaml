@@ -1,0 +1,55 @@
+# Fit and risk scoring. All weights and thresholds are settings, reviewed by DBJ credit risk.
+version: "jm-scoring-2026-12-02"
+
+# Jamaica MSME & Entrepreneurship Policy (2017) size definitions. A business is classed by
+# the larger of the two classes from employees and annual sales.
+size_classes:
+  - {name: micro,  max_employees: 5,  max_revenue: 15000000}
+  - {name: small,  max_employees: 20, max_revenue: 75000000}
+  - {name: medium, max_employees: 50, max_revenue: 425000000}
+  - {name: large,  max_employees: 999999, max_revenue: 999999999999}
+
+# Relative sector risk (0 low .. 1 high). Includes climate exposure.
+sector_risk:
+  agriculture: 0.7
+  fisheries: 0.7
+  agro_processing: 0.45
+  manufacturing: 0.4
+  tourism: 0.55
+  creative: 0.5
+  health_wellness: 0.3
+  distribution: 0.35
+  ict_bpo: 0.3
+  logistics: 0.4
+  construction: 0.5
+  services: 0.4
+
+# Factor weights; they add to 100. Each factor scores 0..1 before weighting.
+weights:
+  cash_flow: 30        # debt-service coverage from declared monthly inflows/outflows
+  credit_history: 20
+  track_record: 15     # years operating
+  formality: 15        # registration + tax compliance
+  collateral: 10       # collateral cover, after any DBJ guarantee
+  sector_resilience: 10
+
+# Readiness score -> risk grade
+grades:
+  - {grade: A, min_score: 80}
+  - {grade: B, min_score: 65}
+  - {grade: C, min_score: 50}
+  - {grade: D, min_score: 0}
+
+# Assumed annual rate used to estimate the repayment of the requested amount (indicative).
+assumed_rate_pct: 9.0
+assumed_tenor_months: 60
+
+# Approval timelines by loan size (JMD). The first tier whose max_jmd covers the amount applies;
+# max_jmd: null means "and above". Only tiers with auto: true can be approved automatically
+# (when every check passes); the others go to the facilitation officer queue with a due date.
+# business_days: 0 means the same day. Weekends are skipped; add public holidays in app/services/tiers.py.
+approval_tiers:
+  - {name: same_day, label: "Same day", max_jmd: 2500000, business_days: 0, auto: true}
+  - {name: two_days, label: "Within 2 business days", max_jmd: 10000000, business_days: 2, auto: false}
+  - {name: five_days, label: "Within 5 business days", max_jmd: 25000000, business_days: 5, auto: false}
+  - {name: ten_days, label: "Within 10 business days", max_jmd: null, business_days: 10, auto: false}

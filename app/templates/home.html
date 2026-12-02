@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero{{ ' has-photo' if photos.hero }}"><div class="wrap">
+  <p class="eyebrow" style="color:var(--gold-light)">Development Bank of Jamaica</p>
+  <h1>{{ t('hero_title') }}</h1>
+  <p class="lead">{{ t('hero_body') }}</p>
+  <p style="margin-top:22px"><a class="btn" href="/business">{{ t('cta_start') }}</a>
+  {% if not user %} <a class="btn ghost" style="color:#FAF6EE;border-color:#FAF6EE" href="/login">{{ t('cta_login') }}</a>{% endif %}</p>
+</div>
+<svg class="scene" viewBox="0 0 420 240" role="img" aria-label="Sunset over the Blue Mountains and the Kingston skyline, with the sea, a palm tree and a small corner shop">
+  <circle cx="300" cy="120" r="46" fill="#F2B544"/><circle cx="300" cy="120" r="64" fill="#F2B544" opacity=".18"/>
+  <path d="M0 140 C40 96 80 70 130 92 C170 110 200 66 250 74 C300 82 330 104 370 96 C395 92 410 100 420 104 V240 H0Z" fill="#5b6bb5" opacity=".55"/>
+  <path d="M0 150 C60 118 110 108 170 124 C220 138 250 112 310 116 C360 120 390 132 420 128 V240 H0Z" fill="#3a4c9a" opacity=".6"/>
+  <g fill="#1d2862" opacity=".85"><rect x="150" y="128" width="12" height="34"/><rect x="164" y="118" width="16" height="44"/><rect x="182" y="132" width="10" height="30"/><rect x="194" y="110" width="14" height="52"/><rect x="210" y="124" width="18" height="38"/><rect x="230" y="136" width="10" height="26"/><rect x="242" y="120" width="12" height="42"/></g>
+  <g fill="#F2B544" opacity=".7"><rect x="168" y="124" width="2" height="2"/><rect x="174" y="132" width="2" height="2"/><rect x="198" y="118" width="2" height="2"/><rect x="202" y="128" width="2" height="2"/><rect x="214" y="132" width="2" height="2"/><rect x="246" y="128" width="2" height="2"/></g>
+  <path d="M0 170 C80 140 140 150 200 160 C270 172 330 150 420 158 V240 H0Z" fill="#1F8A8A"/>
+  <path d="M0 190 C90 178 180 196 260 186 C330 178 380 190 420 186 V240 H0Z" fill="#17706f"/>
+  <path d="M40 196 h340" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="14 10"/>
+  <path d="M0 214 C100 206 300 206 420 214 V240 H0Z" fill="#E9D6A7"/>
+  <g transform="translate(70 120)"><path d="M10 96 C14 60 12 30 4 4" stroke="#6b4b2a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M4 4 C-20 -6 -40 6 -46 20 C-26 8 -10 8 4 4Z M4 4 C20 -16 46 -12 56 0 C36 -4 20 0 4 4Z M4 4 C-6 -22 -24 -30 -40 -26 C-22 -18 -10 -8 4 4Z M4 4 C18 4 40 16 44 34 C28 18 16 12 4 4Z" fill="#3C8D4F"/></g>
+  <g transform="translate(250 166)"><rect x="0" y="8" width="96" height="48" rx="3" fill="#FAF6EE"/>
+    <path d="M-6 10 L48 -12 L102 10Z" fill="#C2552F"/>
+    <path d="M4 22 h88 v8 h-88z" fill="#F2B544"/><path d="M4 22 l11 8 l11 -8 l11 8 l11 -8 l11 8 l11 -8 l11 8 l11 -8" stroke="#C2552F" stroke-width="2" fill="none"/>
+    <rect x="12" y="34" width="22" height="22" fill="#293780"/><rect x="44" y="34" width="40" height="14" rx="2" fill="#1F8A8A" opacity=".7"/></g>
+</svg>
+</section>
+{% if request.query_params.get('deleted') %}<div class="notice">Your account and personal data have been deleted.</div>{% endif %}
+{% set start = '/business' %}
+{% set tiles = [
+  ('owner', 'photos/owner.jpg' if photos.owner else 'illus/baker.svg', 'tile_start', 'target', start),
+  ('rebuild', 'photos/rebuild.jpg' if photos.rebuild else 'illus/builder.svg', 'tile_rebuild', 'hammer', start ~ '?for=rebuild'),
+  ('fisher', 'photos/fisher.jpg', 'tile_gear', 'calc', start ~ '?for=equipment'),
+  ('market', 'photos/market.jpg', 'tile_stock', 'store', start ~ '?for=restock'),
+  ('vendor', 'photos/vendor.jpg', 'tile_training', 'help', start ~ '?for=training'),
+  ('butcher', 'photos/butcher.jpg', 'tile_cash', 'coins', start ~ '?for=working_capital'),
+  ('support', 'photos/support.jpg' if photos.support else 'illus/officer.svg', 'tile_talk', 'headset', '/assistant' if user else '/login?next=/assistant'),
+] %}
+<header class="sec-head"><h2>{{ t('story_title') }}</h2><p class="muted">{{ t('story_body') }}</p></header>
+<div class="card story"><p class="eyebrow">{{ t('tiles_title') }}</p><div class="illus tiles{{ ' many' if photos.fisher or photos.market }}">
+{% for key, img, cap, ic, href in tiles %}{% if key in ('owner', 'rebuild', 'support') or photos[key] %}
+  {% if key == 'support' %}<div class="tile talk"><img src="/static/img/{{ img }}" alt="" width="240" height="200" loading="lazy"><div class="cap talkcap"><span class="tt">{{ icon(ic) }} {{ t(cap) }}</span><span class="opts"><a class="opt" href="{{ href }}">{{ icon('chat') }} {{ t('web_chat') }}</a><a class="opt wa" href="{{ whatsapp_url }}" target="_blank" rel="noopener">{{ icon('whatsapp') }} WhatsApp</a></span></div></div>
+  {% else %}<a class="tile" href="{{ href }}"><img src="/static/img/{{ img }}" alt="" width="240" height="200" loading="lazy"><span class="cap">{{ icon(ic) }} {{ t(cap) }} {{ icon('arrow') }}</span></a>{% endif %}
+{% endif %}{% endfor %}
+</div>
+</div>
+<section class="card howto"><h2>{{ t('how_title') }}</h2>
+<ol class="flow">
+{% for key, ic, n in [('fit','store',1),('matches','star',2),('ask','chat',3),('wallet','wallet',4)] %}
+  <li class="j-{{ key }}"><span class="bub">{{ icon(ic) }}<span class="num">{{ n }}</span></span><div><b>{{ t('step' ~ n) }}</b><span class="sub">{{ t('step' ~ n ~ '_sub') }}</span></div></li>
+{% endfor %}
+</ol></section>
+<div class="grid">
+  <div class="card sand">
+    <p class="eyebrow">One door, many programmes</p>
+    <h3>DBJ, MIIC, EXIM Bank, TAJ, JSEZA, JAMPRO and JBDC in one place</h3>
+    <p class="muted">Recovery loans for Hurricane Melissa, collateral-free ORBIT equipment loans, DBJ guarantees, restoration grants and tax credits. You tell your story once.</p>
+    <p class="small muted">Takes about 3 minutes. Light pages that work on any phone and a weak signal.</p>
+  </div>
+</div>
+<section class="helpbtns"><h2>{{ icon('headset') }} {{ t('help_title') }}</h2>
+<div class="hbrow">
+  <a class="hb" href="/business">{{ icon('id') }}<span><b>{{ t('hb_nids') }}</b><small>{{ t('hb_nids_sub') }}</small></span>{{ icon('arrow') }}</a>
+  <a class="hb" href="{{ '/assistant' if user else '/login?next=/assistant' }}">{{ icon('chat') }}<span><b>{{ t('hb_talk') }}</b><small>{{ t('hb_talk_sub') }}</small></span>{{ icon('arrow') }}</a>
+  <a class="hb" href="https://www.google.com/maps/search/?api=1&query=JBDC+or+credit+union+near+me" target="_blank" rel="noopener">{{ icon('pin') }}<span><b>{{ t('hb_office') }}</b><small>{{ t('hb_office_sub') }}</small></span>{{ icon('arrow') }}</a>
+</div></section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, journey with context %}
+{% block content %}
+<div class="askhead">{{ journey('ask', t('nav_assistant')) }}<img class="askart" src="/static/img/{{ 'photos/support.jpg' if photos.support else 'illus/officer.svg' }}" alt="" width="120" height="100"></div>
+<p class="muted">Answers come from DBJ and partner institution FAQs, with sources. {% if escalation %}<b>{{ 'An officer is in this conversation.' if escalation.status == 'assigned' else 'An officer has been asked to join.' }}</b>{% else %}You can ask for a person at any time.{% endif %}</p>
+<div class="card">
+  <div class="chat" aria-live="polite">
+    {% if not msgs %}<div class="msg assistant"><span class="who">Assistant</span>Hello! Ask me anything about DBJ loans, guarantees, grants or this app. For example: "I don't have collateral. Can I still borrow?"</div>{% endif %}
+    {% for m in msgs %}
+      <div class="msg {{ m.role }}">{% if m.role != 'system' %}<span class="who">{{ {'user':'You','assistant':'Assistant','officer':'Facilitation officer'}[m.role] }}</span>{% endif %}<div class="body">{{ m.content }}</div>      {% if m.sources %}<div class="src">Sources: {% for s in m.sources %}{% set f = faqs.get(s) %}{% if f %}{% if f.source.startswith('http') %}<a href="{{ f.source }}" target="_blank" rel="noopener">{{ f.institution }}: {{ f.q }}</a>{% else %}<span>{{ f.institution }}: {{ f.q }}</span>{% endif %}{% endif %}{% endfor %}</div>{% endif %}
+      </div>
+    {% endfor %}
+    <span id="bottom"></span>
+  </div>
+  {% if not msgs %}<div class="chips">{% for s in suggestions %}<button type="button" data-ask="{{ s }}">{{ s }}</button>{% endfor %}</div>{% endif %}
+  <form method="post" action="/assistant/ask" style="margin-top:12px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="field"><label for="question" class="hint">{{ t('ask_placeholder') }}</label><textarea id="question" name="question" rows="2" required></textarea></div>
+    <button class="btn" type="submit">{{ t('send') }}</button>
+  </form>
+  {% if not escalation %}
+  <form method="post" action="/assistant/escalate" style="margin-top:10px"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn ghost" type="submit">{{ t('talk_officer') }}</button></form>
+  {% endif %}
+</div>
+{% endblock %}

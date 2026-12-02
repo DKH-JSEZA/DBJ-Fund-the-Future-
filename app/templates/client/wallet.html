@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, journey with context %}
+{% set kinds = {'disbursement':'Loan paid in','grant':'Grant paid in','transfer_out':'Sent to bank','supplier_payment':'Paid supplier','prepaid_card':'Prepaid card','jamdex':'JAM-DEX wallet','repayment':'Repayment','fee':'Fee'} %}
+{% block content %}
+{{ journey('wallet', t('nav_wallet')) }}
+{% if msg %}<div class="notice">{{ msg }}</div>{% endif %}{% if err %}<div class="errors">{{ err }}</div>{% endif %}
+<div class="card dark"><p class="eyebrow" style="color:var(--gold-light)">{{ t('wallet_balance') }}</p><p class="balance">{{ balance|money }}</p>
+<p class="small" style="color:#c9cfea;margin:0">Held by your lender on your behalf. Move it to your bank or pay suppliers directly.</p></div>
+<form class="card split" method="post" action="/wallet/split" data-split data-balance="{{ (balance / 100)|in_cur }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <p class="eyebrow">{{ icon('coins') }} {{ t('split_title') }}</p>
+  <p class="small muted" style="margin-top:0">{{ t('split_sub') }}</p>
+  <div class="srow"><div class="sh">{{ icon('send') }} <b>{{ t('pay_supplier') }}</b></div>
+    <div class="sf"><input type="text" inputmode="decimal" name="sup_amount" placeholder="{{ cur_symbol }} 0" aria-label="{{ t('pay_supplier') }}" data-amt>
+    <input type="text" name="sup_payee" placeholder="{{ t('supplier_name') }}"><select name="sup_bank">{% for b in banks %}<option>{{ b }}</option>{% endfor %}</select><input type="text" inputmode="numeric" name="sup_account" placeholder="Account number"></div></div>
+  <div class="srow"><div class="sh">{{ icon('wallet') }} <b>{{ t('send_prepaid') }}</b></div>
+    <div class="sf"><input type="text" inputmode="decimal" name="card_amount" placeholder="{{ cur_symbol }} 0" aria-label="{{ t('send_prepaid') }}" data-amt>
+    <select name="card_bank">{% for b in banks if b != 'Credit union' %}<option>{{ b }}</option>{% endfor %}</select><input type="text" name="card_pickup" value="{{ pickup_default }}" placeholder="{{ t('pickup_where') }}"><a class="small" href="{{ near_url }}" target="_blank" rel="noopener">{{ icon('pin') }} {{ t('find_bank_near') }}</a></div></div>
+  <div class="srow"><div class="sh">{{ icon('phone') }} <b>{{ t('send_jamdex') }}</b></div>
+    <div class="sf"><input type="text" inputmode="decimal" name="jd_amount" placeholder="{{ cur_symbol }} 0" aria-label="{{ t('send_jamdex') }}" data-amt>
+    <input type="tel" name="jd_phone" value="{{ user.phone or '' }}" placeholder="876 555 0123"><select name="jd_provider"><option>Lynk</option><option>Another JAM-DEX wallet</option></select></div></div>
+  <div class="srow"><div class="sh">{{ icon('store') }} <b>{{ t('transfer') }}</b> <label class="chk small"><input type="checkbox" name="bank_rest" value="1" data-rest> {{ t('send_rest') }}</label></div>
+    <div class="sf"><input type="text" inputmode="decimal" name="bank_amount" placeholder="{{ cur_symbol }} 0" aria-label="{{ t('transfer') }}" data-amt data-bankamt>
+    <select name="bank_bank">{% for b in banks %}<option>{{ b }}</option>{% endfor %}</select><input type="text" inputmode="numeric" name="bank_account" placeholder="Account number"></div></div>
+  <div class="stotal"><span>{{ t('split_allocated') }} <b data-alloc>{{ cur_symbol }}0</b></span><span>{{ t('split_left') }} <b data-left>{{ balance|money }}</b></span></div>
+  <div class="sbar"><i data-sbar style="width:0"></i></div>
+  <button class="btn block" type="submit">{{ icon('send') }} {{ t('split_send') }}</button>
+</form>
+<details class="card sendone" style="margin-bottom:16px"><summary><b>{{ t('send_one') }}</b></summary>
+<p class="small muted">{{ t('send_one_sub') }}</p>
+<form class="sendone-form" method="post" action="/wallet/send">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <p class="eyebrow">Send money</p>
+  <fieldset class="choices sendway" data-sendway><legend>{{ t('send_how') }}</legend>
+  {% for k, ic, lab, sub in [('transfer_out','store',t('transfer'),t('send_bank_sub')),('supplier_payment','send',t('pay_supplier'),t('send_supplier_sub')),('prepaid_card','wallet',t('send_prepaid'),t('send_prepaid_sub')),('jamdex','phone',t('send_jamdex'),t('send_jamdex_sub'))] %}
+  <label class="choice way"><input type="radio" name="kind" value="{{ k }}" {{ 'checked' if loop.first }}> <span>{{ icon(ic) }} <b>{{ lab }}</b><small>{{ sub }}</small></span></label>{% endfor %}
+  </fieldset>
+  <div class="field"><label for="payee">{{ t('pay_to') }} <span class="hint">{{ t('pay_to_hint') }}</span></label><input id="payee" type="text" name="payee" value="{{ user.full_name if user else '' }}"></div>
+  <div class="grid g2" data-for="transfer_out supplier_payment">
+    <div class="field"><label for="bank">Bank</label><select id="bank" name="bank">{% for b in banks %}<option>{{ b }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="account">Account number</label><input id="account" type="text" inputmode="numeric" name="account" autocomplete="off"></div>
+  </div>
+  <div data-for="prepaid_card" hidden>
+    <div class="grid g2">
+      <div class="field"><label for="pickup_bank">{{ t('pickup_bank') }}</label><select id="pickup_bank" name="pickup_bank">{% for b in banks if b != 'Credit union' %}<option>{{ b }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="pickup">{{ t('pickup_where') }}</label><input id="pickup" type="text" name="pickup" value="{{ pickup_default }}" placeholder="e.g. Santa Cruz"></div>
+    </div>
+    <p class="small" style="margin:-4px 0 12px"><a class="btn ghost" href="{{ near_url }}" target="_blank" rel="noopener" data-nearme>{{ icon('pin') }} {{ t('find_bank_near') }}</a></p>
+    <p class="small muted">{{ t('prepaid_note') }}</p>
+  </div>
+  <div class="grid g2" data-for="jamdex" hidden>
+    <div class="field"><label for="phone">{{ t('jamdex_phone') }}</label><input id="phone" type="tel" name="phone" inputmode="tel" placeholder="876 555 0123" value="{{ user.phone or '' if user else '' }}"></div>
+    <div class="field"><label for="wallet_provider">{{ t('jamdex_provider') }}</label><select id="wallet_provider" name="wallet_provider">{% for p in ['Lynk', 'Another JAM-DEX wallet'] %}<option>{{ p }}</option>{% endfor %}</select></div>
+    <p class="small muted" style="grid-column:1/-1;margin-top:0">{{ t('jamdex_note') }}</p>
+  </div>
+  <div class="grid g2">
+    <div class="field"><label for="amount">Amount ({{ cur_symbol }})</label><input id="amount" type="text" inputmode="numeric" name="amount" required></div>
+    <div class="field"><label for="memo">Note</label><input id="memo" type="text" name="memo" placeholder="e.g. Deck oven deposit"></div>
+  </div>
+  <button class="btn block" type="submit">Send</button>
+</form>
+</details>
+<div class="loans-full">
+<div id="loans"></div>
+{% for n in next_payments %}
+<div class="card loan">
+  <p class="eyebrow">{{ icon('doc') }} {{ t('loan_tracker') }} · {{ n.app.reference }}</p>
+  <h3 style="margin:0 0 4px">{{ n.app.programme_name }}</h3>
+  <p class="small muted" style="margin:0 0 10px">{{ n.app.amount_cents|money }} {{ t('from') }} {{ n.app.lender }} · {{ n.app.rate_pct }}% · {{ n.app.tenor_months }} {{ t('months') }}{% if n.app.moratorium_months %} · {{ n.app.moratorium_months }} {{ t('months_interest_only') }}{% endif %}</p>
+  <div class="lgrid"><div><small>{{ t('repaid') }}</small><b>{{ n.paid|jmd }}</b></div><div><small>{{ t('still_owe') }}</small><b>{{ n.remaining|jmd }}</b></div><div><small>{{ t('payments_made') }}</small><b>{{ n.months_paid }} / {{ n.schedule|length }}</b></div></div>
+  <div class="sbar lbar"><i style="width:{{ n.pct }}%"></i></div>
+  {% if n.next %}<p class="small" style="margin:8px 0">{{ t('next_payment') }}: <b>{{ n.next.still|jmd }}</b> {{ t('due') }} <b>{{ n.next.due.strftime('%d %b %Y') }}</b></p>
+  <form method="post" action="/wallet/repay" class="payrow">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="app_id" value="{{ n.app.id }}">
+    <input type="text" inputmode="decimal" name="amount" value="{{ n.next.still|in_cur }}" aria-label="{{ t('pay_amount') }}">
+    <button class="btn" type="submit">{{ icon('coins') }} {{ t('make_payment') }}</button>
+  </form>{% else %}<p class="notice" style="margin:8px 0">{{ t('loan_paid_off') }}</p>{% endif %}
+  <p class="small" style="margin:8px 0 0"><a class="btn ghost small" href="/applications/{{ n.app.id }}/schedule.csv">{{ icon('doc') }} {{ t('download_schedule') }}</a> <a class="small" href="/applications/{{ n.app.id }}">{{ t('view_schedule') }}</a></p>
+</div>
+{% endfor %}
+<div class="card calc" data-calc>
+  <p class="eyebrow">{{ icon('calc') }} {{ t('calc_title') }}</p>
+  <p class="small muted" style="margin-top:0">{{ t('calc_sub') }}</p>
+  <div class="grid g2">
+    <div class="field"><label>{{ t('calc_amount') }} ({{ cur_symbol }})</label><input type="text" inputmode="decimal" data-c="amt" value="{{ 2500000|in_cur }}"></div>
+    <div class="field"><label>{{ t('calc_rate') }}</label><input type="number" step="0.1" min="0" max="40" data-c="rate" value="7"></div>
+    <div class="field"><label>{{ t('calc_months') }}</label><input type="number" min="1" max="240" data-c="months" value="60"></div>
+    <div class="field"><label>{{ t('calc_moratorium') }}</label><input type="number" min="0" max="24" data-c="mor" value="0"></div>
+  </div>
+  <div class="lgrid"><div><small>{{ t('calc_monthly') }}</small><b data-o="monthly"></b></div><div><small>{{ t('calc_total') }}</small><b data-o="total"></b></div><div><small>{{ t('calc_interest') }}</small><b data-o="interest"></b></div></div>
+  <p class="small muted" data-o="mornote" style="margin:6px 0"></p>
+  <a class="btn ghost small" href="#" data-o="csv" download="repayment-schedule.csv">{{ icon('doc') }} {{ t('download_schedule') }}</a>
+</div>
+</div>
+<div class="card"><p class="eyebrow">Activity</p>
+{% if not entries %}<p class="muted">No activity yet. Approved financing will appear here.</p>{% else %}
+<table><thead><tr><th>Date</th><th>Details</th><th class="num">Amount</th></tr></thead><tbody>
+{% for e in entries %}<tr><td class="small">{{ e.created_at|dt }}</td><td><b>{{ kinds.get(e.kind, e.kind) }}</b><br><span class="small muted">{{ e.description }}{% if e.counterparty %} · {{ e.counterparty }}{% endif %}<br>{{ e.external_ref }}</span></td>
+<td class="num {{ 'amt-in' if e.amount_cents > 0 else 'amt-out' }}">{{ '+' if e.amount_cents > 0 else '−' }}{{ (e.amount_cents|abs)|money }}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+</div>
+{% endblock %}

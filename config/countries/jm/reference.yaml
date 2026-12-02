@@ -1,0 +1,68 @@
+# Reference lists used by forms. Labels are English; translations live in app/locales/.
+sectors:
+  agriculture: Agriculture (crops, livestock)
+  fisheries: Fisheries
+  agro_processing: Agro-processing and food & beverage
+  manufacturing: Manufacturing
+  tourism: Tourism, craft and hospitality
+  creative: Creative industries and entertainment
+  health_wellness: Health and wellness
+  distribution: Retail and wholesale distribution
+  ict_bpo: ICT and global services (BPO)
+  logistics: Logistics and transport
+  construction: Construction
+  services: Personal and professional services
+parishes: [Kingston, St. Andrew, St. Thomas, Portland, St. Mary, St. Ann, Trelawny, St. James, Hanover, Westmoreland, St. Elizabeth, Manchester, Clarendon, St. Catherine]
+registration_types:
+  sole_trader: Sole trader (registered)
+  partnership: Partnership
+  company: Limited company
+  cooperative: Co-operative
+  unregistered: Not yet registered
+business_models:
+  b2c: I sell to the public (shop, market, services)
+  b2b: I sell to other businesses
+  mixed: Both the public and businesses
+  export: I sell mostly overseas
+  social_enterprise: Social enterprise
+purposes:
+  rebuild: Rebuilding or recovery
+  equipment: Equipment or tools
+  training: Training and skills
+  receivables: Receivables or invoice financing
+  working_capital: Working capital (day-to-day costs)
+  restock: Inventory or stock
+  expansion: Expansion or new markets
+  refinance: Refinancing existing loans
+  premises: Premises (buy, build or fit out)
+  digitisation: Going digital or selling online
+  energy: Solar or energy efficiency
+  payroll: Paying staff
+  other: Something else
+credit_history:
+  good: I have repaid loans or credit on time
+  limited: I have little borrowing history
+  none: I have never borrowed formally
+  adverse: I have missed payments or defaulted
+# National Identification System (NIDS). A verified NIDS ID (number typed in, or a photo of the card)
+# replaces every other document at application time. Confirm the number format with NIRA before go-live.
+nids:
+  nin_pattern: '^[0-9]{9,12}$'
+  waives_documents: true
+  covers: [Photo ID, TRN, Proof of address]
+# Parish capitals (lat, lng), used to suggest the parish from a map pin.
+parish_points:
+  Kingston: [17.971, -76.793]
+  St. Andrew: [18.012, -76.797]
+  St. Thomas: [17.876, -76.410]
+  Portland: [18.176, -76.450]
+  St. Mary: [18.368, -76.896]
+  St. Ann: [18.436, -77.200]
+  Trelawny: [18.492, -77.655]
+  St. James: [18.476, -77.893]
+  Hanover: [18.450, -78.170]
+  Westmoreland: [18.218, -78.133]
+  St. Elizabeth: [18.032, -77.854]
+  Manchester: [18.042, -77.505]
+  Clarendon: [17.958, -77.243]
+  St. Catherine: [17.991, -76.957]

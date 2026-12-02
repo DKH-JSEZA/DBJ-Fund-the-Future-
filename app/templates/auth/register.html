@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:520px;margin:0 auto">
+  <p class="eyebrow">{{ "Last step before you apply" if has_guest else "Step 1 of 4" }}</p>
+  <h1>{{ t('nav_register') }}</h1>
+  {% if has_guest %}<div class="notice guest">✓ {{ t('guest_carry') }}</div>{% endif %}
+  <p class="muted">Your account keeps your business profile, applications and wallet in one place.</p>
+  {% if errors %}<div class="errors">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+  <form method="post" action="/register">
+    {% if form.get('next') %}<input type="hidden" name="next" value="{{ form['next'] }}">{% endif %}
+    {% if form.get('for') %}<input type="hidden" name="for" value="{{ form['for'] }}">{% endif %}
+    <div class="field"><label for="full_name">{{ t('full_name') }}</label><input id="full_name" type="text" name="full_name" value="{{ form.full_name or '' }}" autocomplete="name" required></div>
+    <div class="field"><label for="email">{{ t('email') }}</label><input id="email" type="email" name="email" value="{{ form.email or '' }}" autocomplete="email" required></div>
+    <div class="field"><label for="phone">{{ t('phone') }} <span class="hint">(optional, for SMS updates)</span></label><input id="phone" type="tel" name="phone" value="{{ form.phone or '' }}" autocomplete="tel"></div>
+    <div class="field"><label for="password">{{ t('password') }} <span class="hint">10+ characters, upper and lower case, and a number</span></label><input id="password" type="password" name="password" autocomplete="new-password" required minlength="10"></div>
+    <label class="check"><input type="checkbox" name="consent_account" value="true" required> <span>I agree that DBJ may store and use my information to check my fit and manage my account, as described in the privacy notice (Data Protection Act, 2020).</span></label>
+    <label class="check"><input type="checkbox" name="consent_share" value="true"> <span>I agree that my business profile can be shared with the lender I choose when I apply. <span class="hint">(You can also agree later.)</span></span></label>
+    <button class="btn block" type="submit">{{ t('nav_register') }}</button>
+  </form>
+</div>
+{% endblock %}

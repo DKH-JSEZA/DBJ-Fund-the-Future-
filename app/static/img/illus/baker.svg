@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Illustration: a smiling baker behind her counter with fresh bread">
+  <title>Baker</title>
+  <rect width="240" height="200" rx="18" fill="#FFF3DC"/>
+  <circle cx="190" cy="40" r="22" fill="#F2B544" opacity=".55"/>
+  <rect x="20" y="30" width="80" height="54" rx="6" fill="#F7E2B5"/><path d="M28 46h64M28 60h64M28 74h64" stroke="#E2C58A" stroke-width="3"/>
+  <path d="M94 196c0-38 16-62 46-62s46 24 46 62z" fill="#C2552F"/>
+  <path d="M118 150h44v46h-44z" fill="#fff" opacity=".9"/>
+  <path d="M130 136h20v18c-6 4-14 4-20 0z" fill="#6B4226"/>
+  <ellipse cx="140" cy="104" rx="27" ry="31" fill="#7A4A2A"/>
+  <path d="M112 96c0-22 12-34 28-34s28 12 28 34c-6-10-16-14-28-14s-22 4-28 14z" fill="#2A1A12"/>
+  <path d="M114 72c4-16 18-24 26-24s22 8 26 24c-8-6-16-8-26-8s-18 2-26 8z" fill="#fff"/>
+  <rect x="113" y="64" width="54" height="12" rx="6" fill="#fff"/>
+  <circle cx="130" cy="104" r="3" fill="#2A1A12"/><circle cx="150" cy="104" r="3" fill="#2A1A12"/>
+  <path d="M128 117c7 7 17 7 24 0" stroke="#2A1A12" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="123" cy="113" r="4" fill="#C2552F" opacity=".35"/><circle cx="157" cy="113" r="4" fill="#C2552F" opacity=".35"/>
+  <rect x="0" y="168" width="240" height="32" fill="#8D6E26"/><rect x="0" y="164" width="240" height="8" fill="#B08C3A"/>
+  <ellipse cx="54" cy="160" rx="24" ry="10" fill="#D9963F"/><path d="M38 157l6-4M50 158l6-5M62 158l6-4" stroke="#F7D08A" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="206" cy="158" rx="20" ry="12" fill="#C98232"/><ellipse cx="206" cy="154" rx="12" ry="5" fill="#E5AE5E"/>
+</svg>

@@ -1,0 +1,10 @@
+# Partner lenders that are connected to the platform for same-day digital decisions.
+# In this prototype every connection is the mock adapter (app/integrations/core_banking.py).
+# When a real lender API is connected, set its adapter here.
+lenders:
+  - {name: JN Bank, adapter: mock, same_day: true}
+  - {name: First Global Bank, adapter: mock, same_day: true}
+  - {name: Sagicor Bank, adapter: mock, same_day: true}
+  - {name: JMMB Bank, adapter: mock, same_day: true}
+  - {name: EXIM Bank, adapter: mock, same_day: true}
+  - {name: Dolla Financial, adapter: mock, same_day: true}

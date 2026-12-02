@@ -1,0 +1,20 @@
+# One-click live demo on Render's free plan. Nothing to fill in: no API keys, no database, no disk.
+# The app runs with demo accounts (password Demo-Pass-2026) and demo data is re-created on each start.
+# Optional extras (Google Maps, WhatsApp, Claude answers) can be added later in Render > Environment;
+# see .env.example. For a pilot, use PostgreSQL and APP_ENV=production (docs/HANDOVER.md).
+services:
+  - type: web
+    name: dbj-finance-finder
+    runtime: docker
+    plan: free
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: SEED_DEMO
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:////tmp/dbj.db
+      - key: UPLOAD_DIR
+        value: /tmp/uploads
