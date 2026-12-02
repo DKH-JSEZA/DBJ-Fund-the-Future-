@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, journey with context %}
 {% set labels = {'under_review':'Checking','referred':'With an officer','approved':'Approved','disbursed':'Paid to wallet','declined':'Not approved'} %}
 {% set cls = {'referred':'warn','approved':'ok','disbursed':'ok','declined':'bad'} %}
 {% block content %}
-<h1>{{ t('nav_applications') }}</h1>
+{{ journey('apply', t('nav_applications')) }}
 {% if not apps %}<div class="card">No applications yet. <a href="/matches">See your matches</a>.</div>{% endif %}
 {% for a in apps %}
 <a class="card" href="/applications/{{ a.id }}" style="display:block;text-decoration:none;color:inherit">

@@ -22,13 +22,13 @@ document.addEventListener("DOMContentLoaded", function () {
   if (amt) {
     var tenor = document.querySelector("[data-estimate-tenor]");
     var out = document.querySelector("[data-estimate-out]"), tot = document.querySelector("[data-estimate-total]");
-    var rate = parseFloat(amt.dataset.rate || "9"), mor = parseInt(amt.dataset.moratorium || "0", 10);
+    var sym = amt.dataset.symbol || "$", rate = parseFloat(amt.dataset.rate || "9"), mor = parseInt(amt.dataset.moratorium || "0", 10);
     var calc = function () {
       var p = parseFloat((amt.value || "0").replace(/,/g, "")), n = parseInt(tenor.value || "60", 10) - mor, r = rate / 1200;
       if (!(p > 0) || !(n > 0)) { out.textContent = "—"; if (tot) tot.textContent = "—"; return; }
       var pay = r ? p * r / (1 - Math.pow(1 + r, -n)) : p / n;
-      if (tot) { var total = pay * n + p * r * mor; tot.textContent = "J$" + Math.round(total).toLocaleString() + " (J$" + Math.round(total - p).toLocaleString() + " interest)"; }
-      out.textContent = "J$" + Math.round(pay).toLocaleString() + " a month" + (mor ? " after " + mor + " months of interest only" : "");
+      if (tot) { var total = pay * n + p * r * mor; tot.textContent = sym + Math.round(total).toLocaleString() + " (" + sym + Math.round(total - p).toLocaleString() + " interest)"; }
+      out.textContent = sym + Math.round(pay).toLocaleString() + " a month" + (mor ? " after " + mor + " months of interest only" : "");
     };
     amt.addEventListener("input", calc); tenor.addEventListener("input", calc); calc();
   }
@@ -92,7 +92,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!left) return;
       var inflow = num("monthly_inflow"); left.hidden = !inflow;
       var v = inflow - num("monthly_outflow") - num("existing_debt_monthly");
-      leftOut.textContent = (v < 0 ? "-J$" : "J$") + Math.abs(Math.round(v)).toLocaleString();
+      var s = (wiz.querySelector("[data-money]") || {}).placeholder || "$"; leftOut.textContent = (v < 0 ? "-" : "") + s + Math.abs(Math.round(v)).toLocaleString();
     };
     wiz.addEventListener("input", calcLeft); calcLeft();
 
@@ -113,5 +113,67 @@ document.addEventListener("DOMContentLoaded", function () {
         }).catch(function () {});
       });
     }
+  }
+
+  // Business location: built-in Jamaica map (no network), "use my location", or Google Maps when a key is set.
+  var loc = document.querySelector("[data-location]");
+  if (loc) {
+    var B = { w0: -78.45, w1: -76.10, n0: 18.60, n1: 17.65, W: 470, H: 199 };
+    var form = loc.closest("form"), latIn = form.querySelector("[name=location_lat]"), lngIn = form.querySelector("[name=location_lng]");
+    var status = loc.querySelector("[data-loc-status]"), jmap = loc.querySelector("[data-jmap]"), pinG = loc.querySelector("[data-pin]");
+    var parishes = {}; try { parishes = JSON.parse(loc.dataset.parishes || "{}"); } catch (e) {}
+    var NS = "http://www.w3.org/2000/svg", gmarker = null;
+    var toXY = function (lat, lng) { return [(lng - B.w0) / (B.w1 - B.w0) * B.W, (B.n0 - lat) / (B.n0 - B.n1) * B.H]; };
+    var inJamaica = function (lat, lng) { return lat >= 17.5 && lat <= 18.7 && lng >= -78.6 && lng <= -76.0; };
+    var towns = loc.querySelector("[data-towns]");
+    Object.keys(parishes).forEach(function (name) {
+      var p = toXY(parishes[name][0], parishes[name][1]), c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", p[0]); c.setAttribute("cy", p[1]); c.setAttribute("r", 2.5); c.setAttribute("fill", "#3C8D4F"); towns.appendChild(c);
+    });
+    var nearestParish = function (lat, lng) {
+      var best = null, bd = 1e9;
+      Object.keys(parishes).forEach(function (n) { var d = Math.pow(parishes[n][0] - lat, 2) + Math.pow((parishes[n][1] - lng) * 0.95, 2); if (d < bd) { bd = d; best = n; } });
+      return best;
+    };
+    var setPin = function (lat, lng, from) {
+      if (!inJamaica(lat, lng)) { status.textContent = loc.dataset.outside || "That spot is outside Jamaica."; return; }
+      latIn.value = lat.toFixed(6); lngIn.value = lng.toFixed(6);
+      var p = toXY(lat, lng);
+      pinG.innerHTML = '<g transform="translate(' + p[0] + " " + p[1] + ')"><path d="M0 0 C-9 -12 -9 -22 0 -26 C9 -22 9 -12 0 0Z" fill="#C2552F" stroke="#fff" stroke-width="2"/><circle cy="-17" r="3.5" fill="#fff"/></g>';
+      var parish = nearestParish(lat, lng), sel = form.querySelector("[name=parish]");
+      if (parish && sel && from !== "load") sel.value = parish;
+      status.textContent = "📍 " + lat.toFixed(4) + ", " + lng.toFixed(4) + (parish ? " · " + parish : "");
+      if (gmarker) gmarker.setPosition({ lat: lat, lng: lng });
+      form.dispatchEvent(new Event("change"));
+    };
+    if (latIn.value && lngIn.value) setPin(parseFloat(latIn.value), parseFloat(lngIn.value), "load");
+    jmap.addEventListener("click", function (ev) {
+      var r = jmap.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * B.W, y = (ev.clientY - r.top) / r.height * B.H;
+      setPin(B.n0 - y / B.H * (B.n0 - B.n1), B.w0 + x / B.W * (B.w1 - B.w0));
+    });
+    var locate = loc.querySelector("[data-locate]");
+    if (locate) locate.addEventListener("click", function () {
+      if (!navigator.geolocation) { status.textContent = loc.dataset.denied; return; }
+      locate.disabled = true;
+      navigator.geolocation.getCurrentPosition(function (p) { locate.disabled = false; setPin(p.coords.latitude, p.coords.longitude); },
+        function () { locate.disabled = false; status.textContent = loc.dataset.denied || "Couldn't get your location. Tap the map instead."; },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+    });
+    // Google Maps loads only when asked, so the page stays light on a weak signal.
+    var gbtn = loc.querySelector("[data-gmap-open]"), gdiv = loc.querySelector("[data-gmap]");
+    if (gbtn && loc.dataset.mapsKey) gbtn.addEventListener("click", function () {
+      gbtn.disabled = true; gdiv.hidden = false; jmap.style.display = "none";
+      window.__ffMapReady = function () {
+        var start = latIn.value ? { lat: +latIn.value, lng: +lngIn.value } : { lat: 18.11, lng: -77.30 };
+        var map = new google.maps.Map(gdiv, { center: start, zoom: latIn.value ? 15 : 8, mapTypeControl: false, streetViewControl: false });
+        gmarker = new google.maps.Marker({ position: start, map: map, draggable: true });
+        map.addListener("click", function (e) { setPin(e.latLng.lat(), e.latLng.lng()); });
+        gmarker.addListener("dragend", function (e) { setPin(e.latLng.lat(), e.latLng.lng()); });
+      };
+      var sc = document.createElement("script");
+      sc.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(loc.dataset.mapsKey) + "&callback=__ffMapReady&loading=async";
+      sc.async = true; sc.onerror = function () { gdiv.hidden = true; jmap.style.display = ""; status.textContent = "Google Maps didn't load. Use the map below."; };
+      document.head.appendChild(sc);
+    });
   }
 });

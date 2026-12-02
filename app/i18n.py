@@ -4,7 +4,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-LOCALES = {"en": "English", "es": "Español", "fr": "Français", "ht": "Kreyòl"}
+LOCALES = {"en": "English", "jam": "Patwa (Jamaican)", "es": "Español", "fr": "Français", "ht": "Kreyòl"}
 _DIR = Path(__file__).parent / "locales"
 
 

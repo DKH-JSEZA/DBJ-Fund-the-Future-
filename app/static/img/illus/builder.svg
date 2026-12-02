@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Illustration: a builder in a hard hat checking a spirit level, rebuilding after the hurricane">
+  <title>Builder</title>
+  <rect width="240" height="200" rx="18" fill="#E3F1F1"/>
+  <path d="M150 190V60h70v130" fill="#D9D4C7"/><path d="M150 90h70M150 120h70M150 150h70M172 60v130M198 60v130" stroke="#BDB6A5" stroke-width="3"/>
+  <path d="M206 20v170" stroke="#F2B544" stroke-width="6"/><path d="M196 30h20M196 60h20M196 90h20" stroke="#F2B544" stroke-width="3"/>
+  <path d="M40 200c0-40 22-60 58-60s58 20 58 60z" fill="#7E8A97"/>
+  <path d="M88 130h20v16c-6 4-14 4-20 0z" fill="#4A2C1A"/>
+  <ellipse cx="98" cy="100" rx="26" ry="30" fill="#4A2C1A"/>
+  <path d="M68 92c2-22 14-34 30-34s28 12 30 34z" fill="#F2B544"/><rect x="62" y="88" width="72" height="9" rx="4" fill="#E0A22F"/>
+  <circle cx="89" cy="104" r="3" fill="#1A0F09"/><circle cx="108" cy="104" r="3" fill="#1A0F09"/>
+  <path d="M88 116c6 5 14 5 20 0" stroke="#1A0F09" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="100" y="160" width="110" height="14" rx="3" fill="#C9CED6" stroke="#8A919C" stroke-width="2"/><rect x="146" y="162" width="18" height="10" rx="2" fill="#7FC15B"/>
+  <path d="M120 176c-10 0-14-8-14-16" stroke="#4A2C1A" stroke-width="12" stroke-linecap="round" fill="none"/>
+</svg>

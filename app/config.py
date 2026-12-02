@@ -30,6 +30,12 @@ class Settings(BaseSettings):
     kyc_provider: str = "mock"
     nids_provider: str = "mock"
     upload_dir: str = "data/uploads"
+    # Google Maps JavaScript API key for pinning a business location. Restrict it to your domain
+    # (HTTP referrer) in Google Cloud. Without a key the Fit form uses a built-in Jamaica map instead.
+    google_maps_api_key: str = ""
+    fx_provider: str = "boj"  # boj (live, with snapshot fallback) | snapshot
+    fx_source_url: str = "https://boj.org.jm/market/foreign-exchange/counter-rates/"
+    fx_cache_hours: float = 6
     upload_max_bytes: int = 3_000_000
     credit_bureau_provider: str = "mock"
     core_banking_provider: str = "mock"

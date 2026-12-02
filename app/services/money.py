@@ -12,14 +12,20 @@ def from_cents(cents: int | None) -> float:
     return (cents or 0) / 100
 
 
-def fmt(cents: int | None, short: bool = False) -> str:
-    v = from_cents(cents)
+def fmt(cents: int | None, short: bool = False, currency: str | None = None) -> str:
+    """Formats JMD cents in the person's chosen currency (see app/services/fx.py)."""
+    from app.services import fx
+    code = currency or fx.current()
+    v = fx.from_jmd(from_cents(cents), code)
+    sym = fx.symbol(code)
+    sign = "-" if v < 0 else ""
+    v = abs(v)
     if short:
         for div, suf in ((1e9, "B"), (1e6, "M"), (1e3, "K")):
-            if abs(v) >= div:
+            if v >= div:
                 n = v / div
-                return f"J${n:,.1f}{suf}".replace(".0" + suf, suf)
-    return f"J${v:,.0f}"
+                return f"{sign}{sym}{n:,.1f}{suf}".replace(".0" + suf, suf)
+    return f"{sign}{sym}{v:,.0f}"
 
 
 def monthly_payment(principal: float, annual_rate_pct: float, months: int) -> float:

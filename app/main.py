@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.services import fx
 from app.config import get_settings
 from app.routers import api, auth, client, officer, pages
 from app.rules.engine import get_rules
@@ -28,14 +29,23 @@ app = FastAPI(
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
+    fx.use(request.cookies.get("cur"))  # the person's chosen display currency, for this request
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    # geolocation=(self) lets people tap "use my location" on the Fit form; nothing else may ask for it
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(self)"
     if not request.url.path.startswith("/api/docs"):
+        maps = bool(settings.google_maps_api_key)
+        g_script = " https://maps.googleapis.com" if maps else ""
+        g_img = " https://*.googleapis.com https://*.gstatic.com https://*.google.com" if maps else ""
+        g_style = " https://fonts.googleapis.com" if maps else ""
+        g_font = " https://fonts.gstatic.com" if maps else ""
+        g_connect = " https://maps.googleapis.com" if maps else ""
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
+            f"default-src 'self'; img-src 'self' data: blob:{g_img}; style-src 'self' 'unsafe-inline'{g_style}; "
+            f"font-src 'self'{g_font}; script-src 'self'{g_script}; connect-src 'self'{g_connect}; "
             "form-action 'self'; frame-ancestors 'none'; base-uri 'self'")
     if settings.is_production:
         response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"

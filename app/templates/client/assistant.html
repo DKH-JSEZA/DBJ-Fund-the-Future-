@@ -1,7 +1,7 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, journey with context %}
 {% block content %}
-<p class="eyebrow">Step 3 · Questions</p>
-<h1>{{ t('nav_assistant') }}</h1>
+<div class="askhead">{{ journey('ask', t('nav_assistant')) }}<img class="askart" src="/static/img/{{ 'photos/support.jpg' if photos.support else 'illus/officer.svg' }}" alt="" width="120" height="100"></div>
 <p class="muted">Answers come from DBJ and partner institution FAQs, with sources. {% if escalation %}<b>{{ 'An officer is in this conversation.' if escalation.status == 'assigned' else 'An officer has been asked to join.' }}</b>{% else %}You can ask for a person at any time.{% endif %}</p>
 <div class="card">
   <div class="chat" aria-live="polite">

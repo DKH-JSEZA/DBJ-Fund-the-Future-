@@ -6,7 +6,7 @@ application to a facilitation officer and suggests capacity-building support.
 """
 from app.models import Business
 from app.rules.engine import RulePack
-from app.services.money import from_cents, monthly_payment
+from app.services.money import fmt, from_cents, monthly_payment
 
 
 def build_profile(b: Business, rules: RulePack) -> dict:
@@ -83,7 +83,7 @@ def assess(p: dict, rules: RulePack) -> dict:
     else:
         s = max(0.0, 0.5 * dscr)
     factors.append(_f("cash_flow", "Cash flow can cover repayments", s,
-                      f"Your free monthly cash covers an estimated repayment of J${payment:,.0f} about {min(dscr, 9.9):.1f} times."
+                      f"Your free monthly cash covers an estimated repayment of {fmt(int(payment * 100))} about {min(dscr, 9.9):.1f} times."
                       if payment else "You did not request a loan amount, so we looked at your monthly surplus only.",
                       None if s >= 0.7 else "Lenders look for at least 1.25 times cover. A smaller amount or longer term helps."))
 

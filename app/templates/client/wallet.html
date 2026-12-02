@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, journey with context %}
 {% set kinds = {'disbursement':'Loan paid in','grant':'Grant paid in','transfer_out':'Sent to bank','supplier_payment':'Paid supplier','repayment':'Repayment','fee':'Fee'} %}
 {% block content %}
-<p class="eyebrow">{{ t('nav_wallet') }}</p>
+{{ journey('wallet', t('nav_wallet')) }}
 {% if msg %}<div class="notice">{{ msg }}</div>{% endif %}{% if err %}<div class="errors">{{ err }}</div>{% endif %}
 <div class="card dark"><p class="eyebrow" style="color:var(--gold-light)">{{ t('wallet_balance') }}</p><p class="balance">{{ balance|money }}</p>
 <p class="small" style="color:#c9cfea;margin:0">Held by your lender on your behalf. Move it to your bank or pay suppliers directly.</p></div>
@@ -16,7 +17,7 @@
     <div class="field"><label for="account">Account number</label><input id="account" type="text" inputmode="numeric" name="account" autocomplete="off" required></div>
   </div>
   <div class="grid g2">
-    <div class="field"><label for="amount">Amount (J$)</label><input id="amount" type="text" inputmode="numeric" name="amount" required></div>
+    <div class="field"><label for="amount">Amount ({{ cur_symbol }})</label><input id="amount" type="text" inputmode="numeric" name="amount" required></div>
     <div class="field"><label for="memo">Note</label><input id="memo" type="text" name="memo" placeholder="e.g. Deck oven deposit"></div>
   </div>
   <button class="btn block" type="submit">Send</button>

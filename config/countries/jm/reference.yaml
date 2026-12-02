@@ -47,3 +47,19 @@ nids:
   nin_pattern: '^[0-9]{9,12}$'
   waives_documents: true
   covers: [Photo ID, TRN, Proof of address]
+# Parish capitals (lat, lng), used to suggest the parish from a map pin.
+parish_points:
+  Kingston: [17.971, -76.793]
+  St. Andrew: [18.012, -76.797]
+  St. Thomas: [17.876, -76.410]
+  Portland: [18.176, -76.450]
+  St. Mary: [18.368, -76.896]
+  St. Ann: [18.436, -77.200]
+  Trelawny: [18.492, -77.655]
+  St. James: [18.476, -77.893]
+  Hanover: [18.450, -78.170]
+  Westmoreland: [18.218, -78.133]
+  St. Elizabeth: [18.032, -77.854]
+  Manchester: [18.042, -77.505]
+  Clarendon: [17.958, -77.243]
+  St. Catherine: [17.991, -76.957]

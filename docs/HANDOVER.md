@@ -72,6 +72,21 @@ so the Fit step tackles all three together:
 Next steps worth funding: USSD/WhatsApp entry for the first questions, zero-rating with telcos, and
 officer-assisted applications made on behalf of a walk-in client.
 
+## Languages, currencies, location and imagery
+
+- **Languages:** English, Jamaican Patwa, Spanish, French and Haitian Kreyòl (`app/locales/*.json`; missing keys fall back
+  to English). The Patwa and Kreyòl strings were drafted for the prototype: have native speakers review them before launch.
+- **Currencies:** USD is the base for rates; people can view and type amounts in USD, JMD, XCD, TTD or GBP.
+  Storage, loans and the wallet stay in JMD. Rates come from the Bank of Jamaica daily counter rates (`FX_PROVIDER=boj`,
+  cached `FX_CACHE_HOURS`), falling back to the dated snapshot in `config/countries/jm/fx.yaml`, and the page footer
+  shows the rate and its date. The BOJ page is HTML, so `app/services/fx.py::parse_boj` should be pointed at a BOJ data
+  feed if one is agreed.
+- **Location:** the Fit form can pin the business on a map. With `GOOGLE_MAPS_API_KEY` set (restrict it by HTTP referrer)
+  people can open Google Maps; otherwise a built-in Jamaica map and "use my location" work with no extra data.
+  A landmark-style directions field covers addresses that don't have a street number. The pin suggests the parish.
+- **Imagery:** the illustrations in `app/static/img/illus/` were drawn for this project and are free to use. To use
+  photos instead, add licensed files to `app/static/img/photos/` (see the README there).
+
 ## Decisions DBJ needs to make
 
 1. Final programme terms where the catalogue says *indicative* (M5 Reboot and Refinance limits, MFI terms).

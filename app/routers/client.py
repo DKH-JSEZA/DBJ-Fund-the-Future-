@@ -17,7 +17,8 @@ from app.services import fit as fitsvc
 from app.services import matching
 from app.services import nids as nidssvc
 from app.services import wallet as walletsvc
-from app.services.money import from_cents, repayment_schedule, to_cents
+from app.services import fx
+from app.services.money import fmt, from_cents, repayment_schedule, to_cents
 from app.config import get_settings
 from app.web import render
 
@@ -75,12 +76,20 @@ async def business_save(request: Request, db: Session = Depends(get_db), user: U
     else:
         biz.parish = parish
     biz.description = (form.get("description") or "").strip()[:2000]
+    biz.location_note = (form.get("location_note") or "").strip()[:300]
+    try:
+        lat, lng = float(form.get("location_lat") or "nan"), float(form.get("location_lng") or "nan")
+        # keep only pins inside Jamaica's bounding box (with a little sea around it)
+        ok = 17.5 <= lat <= 18.7 and -78.6 <= lng <= -76.0
+        biz.location_lat, biz.location_lng = (round(lat, 6), round(lng, 6)) if ok else (biz.location_lat, biz.location_lng)
+    except ValueError:
+        pass
     try:
         biz.years_operating = max(0.0, float(form.get("years_operating") or 0))
         biz.employees = max(0, int(form.get("employees") or 0))
         biz.jamaican_owned_pct = min(100, max(0, int(form.get("jamaican_owned_pct") or 100)))
         for f in MONEY_FIELDS:
-            setattr(biz, f + "_cents", max(0, to_cents(form.get(f))))
+            setattr(biz, f + "_cents", max(0, fx.parse_to_jmd_cents(form.get(f))))
     except ValueError:
         errors.append("Numbers only, please, in the amount and count fields.")
     if not biz.annual_revenue_cents and biz.monthly_inflow_cents:
@@ -178,13 +187,21 @@ def apply_submit(programme_id: str, request: Request, db: Session = Depends(get_
     if not biz or not prog or prog["kind"] != "loan":
         raise HTTPException(404, "That programme isn't available to apply for here.")
     errors = []
-    amt = to_cents(amount) if amount.replace(",", "").replace(".", "").isdigit() else 0
+    try:
+        amt = fx.parse_to_jmd_cents(amount)
+    except ValueError:
+        amt = 0
+    # amounts typed in another currency can land a few cents past a limit after conversion
+    if prog.get("amount_max") and prog["amount_max"] * 100 < amt <= prog["amount_max"] * 100.5:
+        amt = prog["amount_max"] * 100
+    if prog.get("amount_min") and prog["amount_min"] * 99.5 <= amt < prog["amount_min"] * 100:
+        amt = prog["amount_min"] * 100
     if amt <= 0:
         errors.append("Enter the amount you want to borrow.")
     if prog.get("amount_max") and amt > prog["amount_max"] * 100:
-        errors.append(f"The most this programme lends is J${prog['amount_max']:,}.")
+        errors.append(f"The most this programme lends is {fmt(prog['amount_max'] * 100)}.")
     if prog.get("amount_min") and amt < prog["amount_min"] * 100:
-        errors.append(f"The least this programme lends is J${prog['amount_min']:,}.")
+        errors.append(f"The least this programme lends is {fmt(prog['amount_min'] * 100)}.")
     max_tenor = prog.get("tenor_max_months") or 60
     tenor_months = max(1, min(tenor_months, max_tenor))
     if lender not in prog.get("delivered_by", []):
@@ -255,7 +272,7 @@ def wallet_send(request: Request, db: Session = Depends(get_db), user: User = De
     if kind not in ("transfer_out", "supplier_payment"):
         kind = "transfer_out"
     try:
-        amt = to_cents(amount)
+        amt = fx.parse_to_jmd_cents(amount)
         e = walletsvc.send_out(db, w, amt, kind, bank.strip()[:80], account.strip(),
                                (payee.strip() or user.full_name)[:120], memo.strip()[:120])
     except (walletsvc.InsufficientFunds, walletsvc.PaymentFailed) as ex:

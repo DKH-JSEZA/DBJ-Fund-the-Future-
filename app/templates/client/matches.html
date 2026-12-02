@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, journey with context %}
 {% macro terms(m) %}
 <div class="terms">
   {% if m.amount_max %}<span>Up to <b>{{ m.amount_max|jmd_short }}</b>{% if m.amount_min %} (from {{ m.amount_min|jmd_short }}){% endif %}</span>{% endif %}
@@ -7,7 +8,7 @@
   {% if m.moratorium_months %}<span><b>{{ m.moratorium_months }} mo</b> payment break</span>{% endif %}
   {% if m.guarantee_pct %}<span>DBJ guarantee up to <b>{{ m.guarantee_pct }}%</b></span>{% endif %}
 </div>
-{% if m.cost %}<p class="cost">Borrow <b>{{ m.suggested_amount|jmd_short }}</b> over {{ (m.cost.months/12)|round(1)|replace('.0','') }} years: about <b>J${{ '{:,}'.format(m.cost.monthly) }} a month</b>{% if m.cost.moratorium_months %} after {{ m.cost.moratorium_months }} months of interest only{% endif %}. You pay back <b>J${{ '{:,}'.format(m.cost.total) }} in total</b>, of which J${{ '{:,}'.format(m.cost.interest) }} is interest.</p>{% endif %}
+{% if m.cost %}<p class="cost">Borrow <b>{{ m.suggested_amount|jmd_short }}</b> over {{ (m.cost.months/12)|round(1)|replace('.0','') }} years: about <b>{{ m.cost.monthly|jmd }} {{ t('a_month') }}</b>{% if m.cost.moratorium_months %} after {{ m.cost.moratorium_months }} months of interest only{% endif %}. {{ t('pay_back_total') }} <b>{{ m.cost.total|jmd }} {{ t('in_total') }}</b>, of which {{ m.cost.interest|jmd }} is interest.</p>{% endif %}
 {% if m.indicative %}<p class="small muted">Some terms are indicative ({{ m.indicative|join(', ')|replace('_',' ') }}). Confirm with the lender.</p>{% endif %}
 {% endmacro %}
 {% macro why(m) %}
@@ -21,8 +22,7 @@
 </details>
 {% endmacro %}
 {% block content %}
-<p class="eyebrow">Step 2 · Your matches</p>
-<h1>{{ biz.name }}</h1>
+{{ journey('matches', t(greeting) ~ (', ' ~ user.full_name.split()[0] if user.full_name else ''), biz.name) }}
 <div class="grid g2">
   <div class="card dark">
     <p class="eyebrow" style="color:var(--gold-light)">{{ t('readiness') }}</p>
@@ -32,7 +32,7 @@
     {% else %}<p class="small" style="color:#f3d6c6">A facilitation officer will review your application the same day and help you strengthen it.</p>{% endif %}
   </div>
   <div class="card">
-    <p class="eyebrow">What lenders will look at</p>
+    <p class="eyebrow">{{ t('what_lenders_look_at') }}</p>
     {% for f in fit.factors %}
       <div class="factor"><div class="top"><span>{{ f.label }}</span><span>{{ f.points|round|int }}/{{ f.weight }}</span></div>
       <div class="bar"><i style="width:{{ (f.score*100)|round|int }}%"></i></div>
@@ -41,11 +41,11 @@
   </div>
 </div>
 
-<div class="card"><p class="eyebrow">Ready to apply? Your checklist</p>
+<div class="card"><p class="eyebrow">{{ icon('shield') }} {{ t('checklist_title') }}</p>
 <ul class="checklist">{% for c in checklist %}<li class="{{ 'ok' if c.ok }}"><span class="mk">{{ '✓' if c.ok else loop.index }}</span><div><b>{{ c.label }}</b>{% if not c.ok %}<div class="small muted">{{ c.help }}</div>{% endif %}</div></li>{% endfor %}</ul>
-<p class="small muted" style="margin:8px 0 0">None of these stop you applying. Each one you tick makes approval faster. <a href="/business">Update my answers</a></p></div>
+<p class="small muted" style="margin:8px 0 0">{{ t('checklist_foot') }} <a href="/business">{{ t('edit_answers') }}</a></p></div>
 
-<h2 style="margin-top:12px">{{ t('financing') }}, best fit first</h2>
+<h2 style="margin-top:12px">{{ t('financing') }}, {{ t('best_fit_first') }}</h2>
 {% if not financing %}<div class="card">No loans match yet. Look at the support below, or <a href="/assistant">ask an officer</a> what would help.</div>{% endif %}
 {% for m in financing %}
 <div class="card">
@@ -55,7 +55,7 @@
     <p class="muted" style="margin:0">{{ m.summary }}</p>
     {{ terms(m) }}
     {{ why(m) }}
-    <p style="margin:12px 0 0">{% if m.can_apply_here %}<a class="btn" href="/apply/{{ m.id }}">{{ t('apply_now') }}{% if m.suggested_amount %} for {{ m.suggested_amount|jmd_short }}{% endif %}</a>{% else %}<a class="btn ghost" href="{{ m.sources[0] }}" target="_blank" rel="noopener">{{ t('how_to_apply') }}</a>{% endif %}</p>
+    <p style="margin:12px 0 0">{% if m.can_apply_here %}<a class="btn primary" href="/apply/{{ m.id }}">{{ t('apply_now') }}{% if m.suggested_amount %} · {{ m.suggested_amount|jmd_short }}{% endif %} {{ icon('arrow') }}</a>{% else %}<a class="btn ghost" href="{{ m.sources[0] }}" target="_blank" rel="noopener">{{ t('how_to_apply') }}</a>{% endif %}</p>
   </div></div>
 </div>
 {% endfor %}

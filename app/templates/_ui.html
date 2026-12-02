@@ -1,0 +1,7 @@
+{% macro icon(name, cls='') %}<svg class="ic {{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+{# Each part of the journey has its own colour and icon, so people always know where they are. #}
+{% macro journey(key, title, sub='') %}
+{% set J = {'fit': ('store', 1), 'matches': ('star', 2), 'ask': ('chat', 3), 'apply': ('doc', 4), 'wallet': ('wallet', 5)} %}
+<div class="jhead j-{{ key }}"><span class="jicon">{{ icon(J[key][0]) }}</span>
+<div><p class="jstep">{{ t('step_of')|replace('{n}', J[key][1]|string)|replace('{total}', '5') }}</p><h1>{{ title }}</h1>{% if sub %}<p class="muted jsub">{{ sub }}</p>{% endif %}</div></div>
+{% endmacro %}

@@ -2,8 +2,8 @@
 :root{
   /* DBJ brand palette (sampled from the DBJ logo): navy #293780, gold #8D6E26 */
   --navy:#293780; --navy-dark:#1d2862; --gold:#8D6E26; --gold-light:#D8BE73;
-  --cream:#F4F5F9; --sand:#ECEEF6; --card:#FFFFFF; --ink:#1B2140; --muted:#525a78;
-  --clay:#293780; --clay-dark:#1d2862; --green:#2F6B4F; --amber:#9a6414; --red:#A8322B; --line:#DDE1EE;
+  --cream:#FAF6EE; --sand:#F3ECDD; --card:#FFFFFF; --ink:#1B2140; --muted:#525a78;
+  --clay:#293780; --clay-dark:#1d2862; --green:#2F6B4F; --amber:#9a6414; --red:#A8322B; --line:#E6DFD0; --sea:#1F8A8A; --sun:#F2B544; --leaf:#3C8D4F;
   --radius:12px; --serif: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --sans: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
@@ -122,3 +122,77 @@ footer.foot{background:var(--navy);color:#c9cfea;border-top:4px solid var(--gold
 .checklist .ok .mk{background:#dff1e6;color:#1d6b3f}
 .cost{background:#f6f4ee;border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:.92rem}
 .cost b{color:var(--navy)}
+
+/* Language and currency pickers (work without JavaScript) */
+.pickers{display:flex;gap:8px;align-items:center}
+.picker{position:relative}
+.picker summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:1.5px solid var(--line,#dde1ea);border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:600;color:var(--navy);background:#fff;min-height:36px}
+.picker summary::-webkit-details-marker{display:none}
+.picker summary::after{content:"▾";font-size:.7rem;color:var(--muted)}
+.picker .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line,#dde1ea);border-radius:12px;box-shadow:0 10px 30px #0002;padding:6px;min-width:220px;z-index:50}
+.picker .menu a{display:block;padding:9px 10px;border-radius:8px;color:var(--ink,#1b2233);text-decoration:none}
+.picker .menu a:hover,.picker .menu a.on{background:#f3efe4;color:var(--navy);font-weight:600}
+.foot .fx{margin-top:6px;opacity:.85;font-size:.8rem}
+@media (max-width:760px){ .pickers{width:100%;padding-bottom:8px} .picker .menu{left:0;right:auto} .picker:last-child .menu{left:auto;right:0} }
+
+/* Warm, local hero: sun over the sea, the Blue Mountains, a palm and a corner shop */
+.hero{position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+.hero .scene{position:absolute;right:-10px;bottom:0;width:min(46%,420px);height:auto;opacity:.95;z-index:0}
+@media (max-width:760px){ .hero .scene{position:static;display:block;width:100%;max-width:420px;margin:18px auto -28px} }
+.card.story{background:linear-gradient(180deg,#fff 0%,#fff7e6 100%);border-color:#efdcb4}
+.card.story h3{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.chips span{background:#fff;border:1px solid #efdcb4;border-radius:999px;padding:4px 10px;font-size:.82rem}
+
+/* ---------- Friendlier controls: icons, highlighted buttons, colour-coded journey ---------- */
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+:root{--j-fit:#1F8A8A;--j-matches:#8D6E26;--j-ask:#6B4FA0;--j-apply:#293780;--j-wallet:#2F6B4F}
+.j-fit{--j:var(--j-fit)} .j-matches{--j:var(--j-matches)} .j-ask{--j:var(--j-ask)} .j-apply{--j:var(--j-apply)} .j-wallet{--j:var(--j-wallet)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 0 #0002,0 6px 14px -6px #0004;transition:transform .08s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 3px 0 #0002,0 10px 18px -8px #0005}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 #0002}
+.btn:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun,#F2B544);outline-offset:2px}
+.btn.ghost{box-shadow:none;background:#fff}
+.btn.ghost:hover{background:#f3efe4}
+.btn.primary,.stepnav .btn[type=submit],form .btn.block[type=submit]{background:var(--gold);color:#fff}
+.btn.primary:hover,.stepnav .btn[type=submit]:hover,form .btn.block[type=submit]:hover{background:#735a1f}
+.btn .ic{width:1.2em;height:1.2em}
+.btn.block{display:flex}
+/* Step tracker: where am I, what's done, what's next */
+.stepper{display:flex;gap:4px;margin:4px 0 16px;counter-reset:s;overflow-x:auto;padding:2px}
+.stepper .s{flex:1;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--muted);font-size:.78rem;font-weight:600;position:relative;padding:4px 2px}
+.stepper .s:not(:last-child)::after{content:"";position:absolute;top:22px;left:calc(50% + 22px);right:calc(-50% + 22px);height:3px;border-radius:3px;background:var(--line)}
+.stepper .s.done:not(:last-child)::after{background:var(--j)}
+.stepper .dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid var(--line);color:var(--muted)}
+.stepper .done .dot{background:var(--j);border-color:var(--j);color:#fff}
+.stepper .on .dot{background:#fff;border-color:var(--j);color:var(--j);box-shadow:0 0 0 5px color-mix(in srgb,var(--j) 18%,transparent)}
+.stepper .on{color:var(--j)}
+.stepper .ic{width:20px;height:20px}
+/* Page banner: each journey has its own colour and icon */
+.jhead{display:flex;gap:14px;align-items:center;margin:0 0 14px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--j) 9%,#fff);border-left:6px solid var(--j)}
+.jhead h1{margin:0;font-size:clamp(1.4rem,4.5vw,2.1rem)}
+.jhead .jstep{margin:0 0 2px;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--j)}
+.jhead .jsub{margin:4px 0 0}
+.jicon{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--j);color:#fff;box-shadow:0 6px 14px -6px var(--j)}
+.jicon .ic{width:28px;height:28px}
+.card h2 .ic,.card h3 .ic,.eyebrow .ic{color:var(--j,var(--gold));margin-right:4px}
+.idbox .ic{color:var(--gold)}
+.photo{width:100%;height:auto;border-radius:14px;display:block;object-fit:cover}
+
+/* Location picker */
+.locbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px;background:#fbfdfc}
+.loc-head{margin:0 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.loc-head .ic{color:#C2552F}
+.loc-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.jmap{width:100%;height:auto;display:block;cursor:crosshair;border-radius:12px;touch-action:manipulation}
+.gmap{width:100%;height:280px;border-radius:12px;overflow:hidden}
+
+/* Illustrations (licence-free, drawn for this project) or DBJ's own photos */
+.illus{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}
+.illus figure{margin:0}.illus img{width:100%;height:auto;border-radius:14px;display:block;object-fit:cover;aspect-ratio:6/5}
+.illus figcaption{font-size:.8rem;font-weight:600;color:var(--muted);text-align:center;margin-top:4px}
+.hero.has-photo{background:linear-gradient(90deg,rgba(29,40,98,.92) 0%,rgba(29,40,98,.75) 50%,rgba(29,40,98,.2) 100%),url(/static/img/photos/hero.jpg) center/cover}
+.hero.has-photo .scene{display:none}
+.askhead{display:flex;gap:12px;align-items:stretch}.askhead .jhead{flex:1}.askart{width:120px;height:auto;border-radius:14px;object-fit:cover}
+@media (max-width:520px){.askart{display:none}}
+.hero .btn.ghost{background:transparent} .hero .btn.ghost:hover{background:rgba(255,255,255,.12)}

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% macro why(text) %}<p class="why">Why we ask: {{ text }}</p>{% endmacro %}
+{% from "_ui.html" import icon, journey with context %}
+{% macro why(text) %}<p class="why">{{ t('why_we_ask') }}: {{ text }}</p>{% endmacro %}
 {% macro sel(name, options, current, label, hint='') %}
 <div class="field"><label for="{{ name }}">{{ label }}{% if hint %} <span class="hint">{{ hint }}</span>{% endif %}</label>
 <select id="{{ name }}" name="{{ name }}" required>{% if options is mapping %}{% for k, v in options.items() %}<option value="{{ k }}" {{ 'selected' if k == current }}>{{ v }}</option>{% endfor %}{% else %}{% for v in options %}<option value="{{ v }}" {{ 'selected' if v == current }}>{{ v }}</option>{% endfor %}{% endif %}</select></div>
@@ -11,78 +12,92 @@
 {% endmacro %}
 {% macro money(name, label, hint='') %}
 <div class="field"><label for="{{ name }}">{{ label }}{% if hint %} <span class="hint">{{ hint }}</span>{% endif %}</label>
-<input id="{{ name }}" type="text" inputmode="numeric" name="{{ name }}" placeholder="J$" data-money value="{{ '{:,.0f}'.format((biz[name ~ '_cents'] or 0) / 100) if biz and biz[name ~ '_cents'] else '' }}"></div>
+<input id="{{ name }}" type="text" inputmode="numeric" name="{{ name }}" placeholder="{{ cur_symbol }}" data-money value="{{ ((biz[name ~ '_cents'] or 0) / 100)|in_cur if biz else '' }}"></div>
 {% endmacro %}
 {% macro tick(name, label) %}<label class="check"><input type="checkbox" name="{{ name }}" {{ 'checked' if biz and biz[name] }}> <span>{{ label }}</span></label>{% endmacro %}
 {% block content %}
-<p class="eyebrow">Fit · about 3 minutes</p>
-<h1>{{ t('step1') }}</h1>
-<p class="muted">Three short steps. Rough figures are fine, and you can leave and come back: your answers stay on this phone until you send them (your ID numbers are never kept on the phone).</p>
+{{ journey('fit', t('step1'), t('fit_intro')) }}
 {% if errors %}<div class="errors" role="alert">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
 {% if notes %}<div class="errors" role="alert">{% for n in notes %}<div>{{ n }}</div>{% endfor %}<div>Your other answers are saved. <a href="/matches">See your matches</a> or try the ID again.</div></div>{% endif %}
 <div class="offline" data-offline hidden>You're offline. Keep going: your answers are saved on this phone and you can send them when you're back online.</div>
 
-<ol class="progress" data-progress aria-label="Progress"><li class="on">1. Your business</li><li>2. Your money</li><li>3. What you need</li></ol>
+<ol class="progress" data-progress aria-label="Progress"><li class="on">1. {{ t('fit_s1') }}</li><li>2. {{ t('fit_s2') }}</li><li>3. {{ t('fit_s3') }}</li></ol>
 
 <form method="post" action="/business" enctype="multipart/form-data" data-wizard data-draft="fit-draft">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
-<section class="card step" data-step="1"><h2>1. Your business</h2>
-  <div class="field"><label for="name">Business name</label><input id="name" type="text" name="name" value="{{ biz.name if biz else '' }}" required autocomplete="organization"></div>
+<section class="card step" data-step="1"><h2>{{ icon('store') }} 1. {{ t('fit_s1') }}</h2>
+  <div class="field"><label for="name">{{ t('q_name') }}</label><input id="name" type="text" name="name" placeholder="{{ t('q_name_eg') }}" value="{{ biz.name if biz else '' }}" required autocomplete="organization"></div>
   <div class="grid g2">
-    {{ sel('sector', ref.sectors, biz.sector if biz else 'agro_processing', 'What kind of business?') }}
-    {{ sel('parish', ref.parishes, biz.parish if biz else 'St. Elizabeth', 'Parish') }}
+    {{ sel('sector', ref.sectors, biz.sector if biz else 'agro_processing', t('q_sector')) }}
+    {{ sel('parish', ref.parishes, biz.parish if biz else 'St. Elizabeth', t('q_parish')) }}
+  </div>
+  <div class="locbox" data-location data-maps-key="{{ maps_key }}" data-parishes='{{ ref.parish_points|tojson }}' data-denied="{{ t('loc_denied') }}" data-outside="{{ t('loc_outside') }}">
+    <p class="loc-head"><b>{{ icon('pin') }} {{ t('loc_title') }}</b> <span class="hint">{{ t('optional') }}</span></p>
+    <p class="small muted" style="margin:0 0 8px">{{ t('loc_body') }}</p>
+    <div class="loc-actions"><button class="btn ghost small" type="button" data-locate>{{ icon('target') }} {{ t('loc_use_mine') }}</button>
+      {% if maps_key %}<button class="btn ghost small" type="button" data-gmap-open>{{ icon('map') }} {{ t('loc_open_map') }}</button>{% endif %}</div>
+    <div class="gmap" data-gmap hidden></div>
+    <svg class="jmap" data-jmap viewBox="0 0 470 199" role="img" aria-label="{{ t('loc_map_label') }}">
+      <rect width="470" height="199" rx="12" fill="#dff1f1"/>
+      <path d="M16 69 L22 31 L60 29 L90 27 L106 17 L160 21 L210 29 L270 38 L310 46 L350 69 L400 88 L430 109 L452 140 L420 153 L370 149 L330 140 L300 155 L260 159 L240 184 L200 168 L150 157 L120 147 L110 121 L80 105 L50 86 L16 69Z" fill="#cfe6c4" stroke="#3C8D4F" stroke-width="2" stroke-linejoin="round"/>
+      <g data-towns></g><g data-pin></g>
+    </svg>
+    <p class="small" data-loc-status>{% if biz and biz.location_lat %}{{ t('loc_pinned') }} ({{ '%.4f'|format(biz.location_lat) }}, {{ '%.4f'|format(biz.location_lng) }}){% endif %}</p>
+    <input type="hidden" name="location_lat" value="{{ biz.location_lat if biz and biz.location_lat else '' }}">
+    <input type="hidden" name="location_lng" value="{{ biz.location_lng if biz and biz.location_lng else '' }}">
+    <div class="field"><label for="location_note">{{ t('loc_note') }} <span class="hint">{{ t('loc_note_hint') }}</span></label><input id="location_note" type="text" name="location_note" maxlength="300" value="{{ biz.location_note if biz else '' }}" placeholder="{{ t('loc_note_eg') }}"></div>
   </div>
   <div class="grid g2">
-    <div class="field"><label for="years_operating">Years in business <span class="hint">0 if just starting</span></label><input id="years_operating" type="number" step="0.5" min="0" inputmode="decimal" name="years_operating" value="{{ biz.years_operating if biz else '' }}" required></div>
-    <div class="field"><label for="employees">People working, including you</label><input id="employees" type="number" min="0" inputmode="numeric" name="employees" value="{{ biz.employees if biz else '' }}" required></div>
+    <div class="field"><label for="years_operating">{{ t('q_years') }} <span class="hint">{{ t('q_years_hint') }}</span></label><input id="years_operating" type="number" step="0.5" min="0" inputmode="decimal" name="years_operating" value="{{ biz.years_operating if biz else '' }}" required></div>
+    <div class="field"><label for="employees">{{ t('q_people') }}</label><input id="employees" type="number" min="0" inputmode="numeric" name="employees" value="{{ biz.employees if biz else '' }}" required></div>
   </div>
-  {{ sel('registration_type', ref.registration_types, biz.registration_type if biz else 'sole_trader', 'Is it registered?', 'not yet is fine') }}
+  {{ sel('registration_type', ref.registration_types, biz.registration_type if biz else 'sole_trader', t('q_registered'), t('q_registered_hint')) }}
 
   <div class="idbox">
-    <p class="idhead"><b>National ID (NIDS)</b> <span class="pill ok">Saves paperwork</span></p>
+    <p class="idhead"><b>{{ icon('id') }} {{ t('nids_title') }}</b> <span class="pill ok">{{ t('nids_badge') }}</span></p>
     {% if biz and biz.nids_status == 'verified' %}
-      <p class="small"><b>✓ Verified</b> ({{ 'number ' ~ nin_masked if biz.nids_method == 'number' else 'card photo' }}). You don't need to send any other documents. Add it again only if something changed.</p>
+      <p class="small"><b>✓</b> {{ t('nids_verified') }} ({{ nin_masked if biz.nids_method == 'number' else '📷' }})</p>
     {% else %}
-      <p class="small">Add your NIDS number <b>or</b> a photo of your card. Once it's confirmed, you won't need to send an ID, proof of address, TRN or any other documents to apply.</p>
+      <p class="small">{{ t('nids_body') }}</p>
     {% endif %}
     <div class="grid g2">
-      <div class="field"><label for="nin">Type your NIDS number <span class="hint">on the front of the card</span></label><input id="nin" type="text" inputmode="numeric" name="nin" autocomplete="off" maxlength="16" placeholder="e.g. 123 456 789"></div>
-      <div class="field"><label for="nids_card">Or upload a photo of the card <span class="hint">we shrink it to save data</span></label><input id="nids_card" type="file" name="nids_card" accept="image/*,application/pdf" capture="environment" data-shrink></div>
+      <div class="field"><label for="nin">{{ t('nids_number') }} <span class="hint">{{ t('nids_number_hint') }}</span></label><input id="nin" type="text" inputmode="numeric" name="nin" autocomplete="off" maxlength="16" placeholder="e.g. 123 456 789"></div>
+      <div class="field"><label for="nids_card">{{ t('nids_upload') }} <span class="hint">{{ t('nids_upload_hint') }}</span></label><input id="nids_card" type="file" name="nids_card" accept="image/*,application/pdf" capture="environment" data-shrink></div>
     </div>
-    {{ why("NIDS confirms who you are in one step, so the lender doesn't need copies of your papers. Stored encrypted, shared only with the lender you choose.") }}
+    {{ why(t('why_nids')) }}
   </div>
-  <div class="stepnav"><span></span><button class="btn" type="button" data-next>Next: your money</button></div>
+  <div class="stepnav"><span></span><button class="btn" type="button" data-next>{{ t('next_money') }} {{ icon('arrow') }}</button></div>
 </section>
 
-<section class="card step" data-step="2"><h2>2. Your money</h2>
-  <p class="small muted">A normal month. Guess if you don't keep records: a lender will help you firm it up.</p>
+<section class="card step" data-step="2"><h2>{{ icon('coins') }} 2. {{ t('fit_s2') }}</h2>
+  <p class="small muted">{{ t('money_intro') }}</p>
   <div class="grid g3">
-    {{ money('monthly_inflow', 'Money in', 'sales in a normal month') }}
-    {{ money('monthly_outflow', 'Money out', 'stock, rent, wages, bills') }}
-    {{ money('existing_debt_monthly', 'Loan payments', 'each month, 0 if none') }}
+    {{ money('monthly_inflow', t('money_in'), t('money_in_hint')) }}
+    {{ money('monthly_outflow', t('money_out'), t('money_out_hint')) }}
+    {{ money('existing_debt_monthly', t('loan_payments'), t('loan_payments_hint')) }}
   </div>
-  <p class="small" data-left hidden>Left over each month: <b data-left-out></b></p>
-  {{ why("lenders check that a repayment fits in what is left over each month. It is the biggest part of your score.") }}
-  {{ choices('credit_history', ref.credit_history, biz.credit_history if biz else 'none', 'Have you borrowed before?') }}
-  {{ tick('tax_compliant', 'My taxes are up to date (or I have a Tax Compliance Letter)') }}
-  {{ tick('digital_payments', 'Customers can pay me by card, bank transfer or mobile money') }}
-  <div class="stepnav"><button class="btn ghost" type="button" data-back>Back</button><button class="btn" type="button" data-next>Next: what you need</button></div>
+  <p class="small" data-left hidden>{{ t('left_over') }}: <b data-left-out></b></p>
+  {{ why(t('why_money')) }}
+  {{ choices('credit_history', ref.credit_history, biz.credit_history if biz else 'none', t('q_borrowed')) }}
+  {{ tick('tax_compliant', t('q_tax')) }}
+  {{ tick('digital_payments', t('q_digital')) }}
+  <div class="stepnav"><button class="btn ghost" type="button" data-back>{{ icon('back') }} {{ t('back') }}</button><button class="btn" type="button" data-next>{{ t('next_need') }} {{ icon('arrow') }}</button></div>
 </section>
 
-<section class="card step" data-step="3"><h2>3. What you need</h2>
+<section class="card step" data-step="3"><h2>{{ icon('hammer') }} 3. {{ t('fit_s3') }}</h2>
   <div class="grid g2">
-    {{ money('funding_need', 'How much do you need?', 'J$') }}
-    {{ sel('funding_purpose', ref.purposes, biz.funding_purpose if biz else 'rebuild', 'What is it for?') }}
+    {{ money('funding_need', t('q_need'), currency) }}
+    {{ sel('funding_purpose', ref.purposes, biz.funding_purpose if biz else 'rebuild', t('q_for')) }}
   </div>
-  {{ tick('hurricane_affected', 'Hurricane Melissa damaged or disrupted my business') }}
-  <div data-show-if="hurricane_affected">{{ money('damage_estimate', 'Rough cost of the damage', '') }}</div>
-  <p class="small"><b>Tick any that apply.</b> Some programmes are set aside for these owners.</p>
-  {{ tick('women_owned', 'Mostly owned by women') }}
-  {{ tick('youth_owned', 'Mostly owned by people aged 18 to 35') }}
-  {{ tick('exporter', 'I sell overseas, or want to') }}
+  {{ tick('hurricane_affected', t('q_hurricane')) }}
+  <div data-show-if="hurricane_affected">{{ money('damage_estimate', t('q_damage'), '') }}</div>
+  <p class="small">{{ t('tick_any') }}</p>
+  {{ tick('women_owned', t('q_women')) }}
+  {{ tick('youth_owned', t('q_youth')) }}
+  {{ tick('exporter', t('q_export')) }}
 
-  <details class="more"><summary>Add more detail (optional, improves your matches)</summary>
+  <details class="more"><summary>{{ t('more_detail') }}</summary>
     <div class="field"><label for="description">What does your business do? <span class="hint">in your own words</span></label><textarea id="description" name="description" rows="2">{{ biz.description if biz else '' }}</textarea></div>
     {{ sel('business_model', ref.business_models, biz.business_model if biz else 'b2c', 'Who are your customers?') }}
     <div class="grid g2">
@@ -94,8 +109,8 @@
       <div class="field"><label for="jamaican_owned_pct">% owned by Jamaicans</label><input id="jamaican_owned_pct" type="number" min="0" max="100" name="jamaican_owned_pct" value="{{ biz.jamaican_owned_pct if biz else 100 }}"></div>
     </div>
   </details>
-  <div class="stepnav"><button class="btn ghost" type="button" data-back>Back</button><button class="btn" type="submit">{{ t('save_continue') }}</button></div>
+  <div class="stepnav"><button class="btn ghost" type="button" data-back>{{ icon('back') }} {{ t('back') }}</button><button class="btn" type="submit">{{ icon('check') }} {{ t('save_continue') }}</button></div>
 </section>
 </form>
-<p class="small muted center">Need a hand? <a href="/assistant">Ask a question</a> or ask for a call back from a facilitation officer.</p>
+<p class="small muted center"><a href="/assistant">{{ t('need_hand') }}</a></p>
 {% endblock %}

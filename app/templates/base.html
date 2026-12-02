@@ -8,6 +8,8 @@
 <script src="/static/js/app.js" defer></script>
 </head>
 <body>
+{% include "_icons.html" %}
+{% from "_ui.html" import icon with context %}
 {% if mock_mode %}<div class="mockbar">Prototype: identity, credit bureau, bank and payment connections are simulated. No real money moves.</div>{% endif %}
 <header class="top"><div class="wrap">
   <a class="brand" href="/">{% if has_logo %}<img src="/static/img/logo.png" alt="Development Bank of Jamaica" height="34">{% else %}<span class="mark" aria-hidden="true"></span>{% endif %}<span><span style="color:var(--navy)">DBJ</span> <span>Finance Finder</span><small>Facilitating Economic Growth &amp; Development</small></span></a>
@@ -30,7 +32,13 @@
       <form method="post" action="/logout" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">{{ t('nav_logout') }}</button></form>
     {% endif %}
   </nav>
-  <div class="langs" aria-label="{{ t('language') }}">{% for code, name in locales.items() %}<a href="/lang/{{ code }}" class="{{ 'on' if code == locale }}" lang="{{ code }}">{{ name }}</a>{% endfor %}</div>
+  <div class="pickers">
+    <details class="picker"><summary aria-label="{{ t('language') }}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>{{ locales[locale] }}</summary>
+      <div class="menu">{% for code, name in locales.items() %}<a href="/lang/{{ code }}" class="{{ 'on' if code == locale }}" lang="{{ code }}">{{ name }}</a>{% endfor %}</div></details>
+    <details class="picker"><summary aria-label="{{ t('currency') }}">{{ cur_symbol }} {{ currency }}</summary>
+      <div class="menu">{% for code, c in currencies.items() %}<a href="/currency/{{ code }}" class="{{ 'on' if code == currency }}">{{ c.symbol }} {{ code }} <span class="hint">{{ c.name }}</span></a>{% endfor %}
+      <p class="small muted" style="margin:6px 10px 4px">{{ t('fx_note') }}</p></div></details>
+  </div>
 </div></header>
 {% if user and user.role == 'client' %}{% set here = request.url.path %}
 <nav class="tabbar" aria-label="Main">
@@ -40,9 +48,17 @@
   <a href="/applications" class="{{ 'on' if here.startswith('/applications') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>{{ t('nav_applications') }}</a>
   <a href="/wallet" class="{{ 'on' if here.startswith('/wallet') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h16a2 2 0 012 2v9H3zM3 7l13-3v3M16 13h2"/></svg>{{ t('nav_wallet') }}</a>
 </nav>{% endif %}
-<main><div class="wrap">{% block content %}{% endblock %}</div></main>
+<main><div class="wrap">
+{% if journey_done %}{% set here = request.url.path %}
+{% set cur = 'fit' if here.startswith('/business') else 'matches' if here.startswith('/matches') else 'ask' if here.startswith('/assistant') else 'apply' if (here.startswith('/apply') or here.startswith('/applications')) else 'wallet' if here.startswith('/wallet') else '' %}
+{% if cur %}<nav class="stepper" aria-label="Your progress">
+{% for key, ic, href in [('fit','store','/business'),('matches','star','/matches'),('ask','chat','/assistant'),('apply','doc','/applications'),('wallet','wallet','/wallet')] %}
+<a href="{{ href }}" class="s j-{{ key }} {{ 'done' if journey_done[key] }} {{ 'on' if key == cur }}" {% if key == cur %}aria-current="step"{% endif %}><span class="dot">{{ icon('check') if journey_done[key] and key != cur else icon(ic) }}</span><span class="lbl">{{ t('j_' ~ key) }}</span></a>
+{% endfor %}</nav>{% endif %}{% endif %}
+{% block content %}{% endblock %}</div></main>
 <footer class="foot"><div class="wrap">
-  Open-source prototype for the Development Bank of Jamaica. Programme terms are taken from public sources and must be confirmed with the lender.
+  {{ t('footer_note') }}
+  <div class="fx">{{ t('rates') }}: {{ fx_line }}{% for n in fx_notes %} · {{ n }}{% endfor %}</div>
   {% if user %}· <a href="/privacy">{{ t('nav_privacy') }}</a>{% endif %} · <a href="/api/docs">Open API</a>
 </div></footer>
 </body>

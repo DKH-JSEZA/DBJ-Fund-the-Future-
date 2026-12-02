@@ -1,13 +1,35 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="hero"><div class="wrap">
+<section class="hero{{ ' has-photo' if photos.hero }}"><div class="wrap">
   <p class="eyebrow" style="color:var(--gold-light)">Development Bank of Jamaica</p>
   <h1>{{ t('hero_title') }}</h1>
   <p class="lead">{{ t('hero_body') }}</p>
   <p style="margin-top:22px"><a class="btn" href="{{ '/business' if user else '/register' }}">{{ t('cta_start') }}</a>
   {% if not user %} <a class="btn ghost" style="color:var(--cream);border-color:var(--cream)" href="/login">{{ t('cta_login') }}</a>{% endif %}</p>
-</div></section>
+</div>
+<svg class="scene" viewBox="0 0 420 240" role="img" aria-label="Sun setting over the sea, with hills, a palm tree and a small corner shop">
+  <circle cx="300" cy="120" r="46" fill="#F2B544"/><circle cx="300" cy="120" r="64" fill="#F2B544" opacity=".18"/>
+  <path d="M0 150 C60 110 110 95 170 120 C220 140 250 100 310 110 C360 118 390 132 420 128 V240 H0Z" fill="#3a4c9a" opacity=".55"/>
+  <path d="M0 170 C80 140 140 150 200 160 C270 172 330 150 420 158 V240 H0Z" fill="#1F8A8A"/>
+  <path d="M0 190 C90 178 180 196 260 186 C330 178 380 190 420 186 V240 H0Z" fill="#17706f"/>
+  <path d="M40 196 h340" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="14 10"/>
+  <path d="M0 214 C100 206 300 206 420 214 V240 H0Z" fill="#E9D6A7"/>
+  <g transform="translate(70 120)"><path d="M10 96 C14 60 12 30 4 4" stroke="#6b4b2a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M4 4 C-20 -6 -40 6 -46 20 C-26 8 -10 8 4 4Z M4 4 C20 -16 46 -12 56 0 C36 -4 20 0 4 4Z M4 4 C-6 -22 -24 -30 -40 -26 C-22 -18 -10 -8 4 4Z M4 4 C18 4 40 16 44 34 C28 18 16 12 4 4Z" fill="#3C8D4F"/></g>
+  <g transform="translate(250 166)"><rect x="0" y="8" width="96" height="48" rx="3" fill="#FAF6EE"/>
+    <path d="M-6 10 L48 -12 L102 10Z" fill="#C2552F"/>
+    <path d="M4 22 h88 v8 h-88z" fill="#F2B544"/><path d="M4 22 l11 8 l11 -8 l11 8 l11 -8 l11 8 l11 -8 l11 8 l11 -8" stroke="#C2552F" stroke-width="2" fill="none"/>
+    <rect x="12" y="34" width="22" height="22" fill="#293780"/><rect x="44" y="34" width="40" height="14" rx="2" fill="#1F8A8A" opacity=".7"/></g>
+</svg>
+</section>
 {% if request.query_params.get('deleted') %}<div class="notice">Your account and personal data have been deleted.</div>{% endif %}
+<div class="card story"><div class="illus">
+  <figure><img src="/static/img/{{ 'photos/owner.jpg' if photos.owner else 'illus/baker.svg' }}" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_owner') }}</figcaption></figure>
+  <figure><img src="/static/img/{{ 'photos/rebuild.jpg' if photos.rebuild else 'illus/builder.svg' }}" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_rebuild') }}</figcaption></figure>
+  <figure><img src="/static/img/{{ 'photos/support.jpg' if photos.support else 'illus/officer.svg' }}" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_support') }}</figcaption></figure>
+</div>
+<h3>{{ t('story_title') }}</h3><p class="muted" style="margin:0">{{ t('story_body') }}</p>
+  <div class="chips"><span>🍲 Cook shop · Portmore</span><span>🥭 Farmer · St. Elizabeth</span><span>🧺 Craft · Ocho Rios</span><span>💈 Barber · May Pen</span><span>🐟 Fisher · Old Harbour</span></div></div>
 <div class="grid g2">
   <div class="card">
     <p class="eyebrow">How it works</p>
@@ -24,20 +46,12 @@
 </div>
 <div class="grid g2">
   <div class="card">
-    <p class="eyebrow">Other ways to get help</p>
-    <ul class="small">
-      <li><b>Have your National ID (NIDS)?</b> Add the number or a photo of the card and you won't need any other documents.</li>
-      <li><b>Prefer to talk to someone?</b> Ask in the assistant and a facilitation officer will call you back the same day.</li>
-      <li><b>No data or no phone?</b> Visit a partner office (JBDC, credit union, or a DBJ approved lender). Staff can fill this in with you.</li>
-    </ul>
+    <p class="eyebrow">{{ t('help_title') }}</p>
+    <ul class="small"><li>{{ t('help_1') }}</li><li>{{ t('help_2') }}</li><li>{{ t('help_3') }}</li></ul>
   </div>
   <div class="card">
-    <p class="eyebrow">Stay safe from loan scams</p>
-    <ul class="small">
-      <li>We never charge a fee to apply or ask for your password by phone, text or WhatsApp.</li>
-      <li>Money only ever goes to your own wallet here, or to your bank account.</li>
-      <li>Before you borrow, we show what you pay back in total, not just the monthly amount.</li>
-    </ul>
+    <p class="eyebrow">{{ t('scam_title') }}</p>
+    <ul class="small"><li>{{ t('scam_1') }}</li><li>{{ t('scam_2') }}</li><li>{{ t('scam_3') }}</li></ul>
   </div>
 </div>
 {% endblock %}

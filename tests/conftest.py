@@ -6,6 +6,7 @@ _tmp = tempfile.mkdtemp()
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 os.environ["ANTHROPIC_API_KEY"] = ""  # tests use the offline FAQ mode
 os.environ["APP_ENV"] = "test"
+os.environ["FX_PROVIDER"] = "snapshot"
 os.environ["UPLOAD_DIR"] = f"{_tmp}/uploads"
 
 import pytest  # noqa: E402
@@ -29,6 +30,7 @@ def csrf(html: str) -> str:
 @pytest.fixture
 def client():
     with TestClient(app) as c:
+        c.cookies.set("cur", "JMD")  # the tests type amounts in Jamaican dollars
         yield c
 
 
@@ -39,6 +41,7 @@ def officer_client():
             db.add(User(email="off@test.jm", full_name="Test Officer", role="officer", password_hash=hash_password(PW)))
             db.commit()
     with TestClient(app) as c:
+        c.cookies.set("cur", "JMD")
         r = c.post("/login", data={"email": "off@test.jm", "password": PW})
         assert r.status_code == 200
         yield c

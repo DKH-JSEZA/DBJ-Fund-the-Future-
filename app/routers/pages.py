@@ -4,6 +4,7 @@ from fastapi.responses import RedirectResponse
 from app.i18n import LOCALES
 from app.models import User
 from app.security import current_user_optional
+from app.services import fx
 from app.db import get_db
 from app.web import render
 
@@ -15,6 +16,16 @@ def home(request: Request, user: User | None = Depends(current_user_optional)):
     if user and user.role in ("officer", "admin"):
         return RedirectResponse("/officer", status_code=303)
     return render(request, "home.html")
+
+
+@router.get("/currency/{code}")
+def set_currency(code: str, request: Request):
+    back = request.headers.get("referer") or "/"
+    if not back.startswith(str(request.base_url)):
+        back = "/"
+    resp = RedirectResponse(back, status_code=303)
+    resp.set_cookie("cur", fx.valid(code), max_age=31536000, samesite="lax")
+    return resp
 
 
 @router.get("/lang/{code}")
