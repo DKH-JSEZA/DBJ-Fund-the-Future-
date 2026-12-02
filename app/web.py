@@ -76,6 +76,7 @@ def render(request: Request, name: str, status_code: int = 200, **ctx):
         "csrf_token": getattr(request.state, "csrf_token", ""),
         "t": translator(loc),
         "locale": loc,
+        "theme": "dark" if request.cookies.get("theme") == "dark" else "light",
         "locales": LOCALES,
         "ref": rules.reference,
         "mock_mode": using_mocks(),

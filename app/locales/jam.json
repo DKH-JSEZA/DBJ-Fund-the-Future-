@@ -155,5 +155,7 @@
   "tile_training": "Get training an skills",
   "tile_cash": "Cover dis month bills",
   "tile_talk": "Talk to a real person",
-  "preselect_note": "Wi tick “{x}” fi yuh. Ansa a few quick question an wi show yuh wah fit."
+  "preselect_note": "Wi tick “{x}” fi yuh. Ansa a few quick question an wi show yuh wah fit.",
+  "theme_dark": "Tun pon dark mode",
+  "theme_light": "Tun pon light mode"
 }

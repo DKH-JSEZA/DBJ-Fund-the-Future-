@@ -14,14 +14,15 @@
    LAYOUT: mirrors the repo app: white header with a rule, hero card, cards in an auto grid, bottom tab bar under 760px. */
 :root{color-scheme:light dark;
  --pri:#14505C;--pri2:#0d3a43;--acc:#C26A2B;--accl:#F2B27E;
- --bg:light-dark(#F4F6F6,#111719);--card:light-dark(#FFFFFF,#1a2225);--sand:light-dark(#E9EEEF,#223034);
- --ink:light-dark(#17262A,#e8eff0);--muted:light-dark(#4f6066,#a9b9bd);--line:light-dark(#D9E1E3,#2e3d41);
+ --bg:light-dark(#F4F6F6,#0b1532);--card:light-dark(#FFFFFF,#111e44);--sand:light-dark(#E9EEEF,#17264f);
+ --ink:light-dark(#17262A,#edf1fb);--muted:light-dark(#4f6066,#b6bfdc);--line:light-dark(#D9E1E3,#2c3c72);
  --green:light-dark(#2F6B4F,#7fc7a0);--amber:light-dark(#8d5a12,#e5b25d);--red:light-dark(#A8322B,#f08f86);
  --rad:12px;--fs:16px;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.themebtn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0}.themebtn svg{width:18px;height:18px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.55 var(--sans);overflow-x:clip}
-h1,h2,h3{font-weight:800;letter-spacing:-.01em;line-height:1.12;margin:.15em 0 .4em;text-wrap:balance;color:light-dark(var(--pri),#cfe3e6)}
+h1,h2,h3{font-weight:800;letter-spacing:-.01em;line-height:1.12;margin:.15em 0 .4em;text-wrap:balance;color:light-dark(var(--pri),#f3f5ff)}
 h1{font-size:clamp(28px,6vw,40px)}h2{font-size:23px}h3{font-size:18px}
 a{color:light-dark(var(--pri),#8fd0db)}
 .sim{background:#7a5414;color:#fff;font-size:13px;text-align:center;padding:5px 10px}
@@ -113,7 +114,7 @@ footer{background:var(--pri);color:#cfe3e6;border-top:4px solid var(--acc);font-
 .cl{list-style:none;padding:0;margin:0}.cl li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.cl li:last-child{border:0}.cl .mk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--line);color:var(--muted)}.cl .ok .mk{background:#dff1e6;color:#1d6b3f}
 .cost{background:color-mix(in srgb,var(--acc) 8%,var(--card));border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:15px}
 .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
-:root{--j-acct:#4f6066;--j-fit:#1F8A8A;--j-matches:#A8742A;--j-ask:#6B4FA0;--j-apply:#2E4C9A;--j-wallet:#2F6B4F;--bg:#FAF6EE}
+:root{--j-acct:#4f6066;--j-fit:#1F8A8A;--j-matches:#A8742A;--j-ask:#6B4FA0;--j-apply:#2E4C9A;--j-wallet:#2F6B4F;--bg:light-dark(#FAF6EE,#0b1532)}
 body{background:var(--bg)}
 .j-acct{--j:var(--j-acct)}.j-fit{--j:var(--j-fit)}.j-matches{--j:var(--j-matches)}.j-ask{--j:var(--j-ask)}.j-apply{--j:var(--j-apply)}.j-wallet{--j:var(--j-wallet)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 0 #0002,0 6px 14px -6px #0004;transition:transform .08s,box-shadow .15s}
@@ -136,17 +137,17 @@ body{background:var(--bg)}
 .pickers{display:flex;gap:8px;align-items:center}.pick{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:999px;padding:0 8px;background:var(--card);margin:0}
 .pick select{border:0;background:transparent;min-height:34px;font:600 13px var(--sans);color:var(--ink);padding:0 4px;width:auto}
 .scene{width:100%;max-width:420px;height:auto;justify-self:center;align-self:end}
-.story{background:linear-gradient(180deg,var(--card) 0%,#fff7e6 100%)}
+.story{background:linear-gradient(180deg,var(--card) 0%,light-dark(#fff7e6,var(--card)) 100%)}
 .illus{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}.illus figure{margin:0}.illus img{width:100%;height:auto;border-radius:14px;display:block}
 .illus figcaption{font-size:12px;font-weight:600;color:var(--muted);text-align:center;margin-top:4px}
 .tiles .tile{position:relative;display:block;border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:0 2px 0 #0001,0 8px 18px -10px #0005;transition:transform .12s,box-shadow .15s}
 .tiles .tile img{border-radius:0;transition:transform .3s}.tiles .tile:hover,.tiles .tile:focus-visible{transform:translateY(-2px);box-shadow:0 4px 0 #0001,0 14px 24px -10px #0006}.tiles .tile:hover img{transform:scale(1.04)}
-.tiles .cap{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:6px;background:#fffffff0;border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px;line-height:1.2}
+.tiles .cap{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:6px;background:light-dark(#fffffff0,#0f1b3ef2);border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px;line-height:1.2}
 .tiles .cap svg{width:18px;height:18px;flex:none}.tiles .cap svg:last-child{margin-left:auto}
 .tiles.many .tile:last-child{grid-column:span 2}.tiles.many .tile:last-child img{aspect-ratio:12/5}.tiles .tile:last-child .cap{background:var(--pri);color:#fff}
 .sec-head{text-align:center;max-width:760px;margin:22px auto 12px}.sec-head h2{font-size:clamp(22px,4vw,30px);margin:0 0 6px}.sec-head p{margin:0 0 8px}.sec-head .chips2{justify-content:center}
-@media (max-width:560px){.tiles .tile{background:#fff}.tiles .cap{position:static;border-radius:0;padding:8px;font-size:12.5px;gap:5px}.tiles .cap svg{width:15px;height:15px}.tiles .cap svg:last-child{display:none}}
-.notice.picked{display:flex;gap:8px;align-items:center;background:#e4f2f2;border:1px solid #bfdede;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
+@media (max-width:560px){.tiles .tile{background:var(--card)}.tiles .cap{position:static;border-radius:0;padding:8px;font-size:12.5px;gap:5px}.tiles .cap svg{width:15px;height:15px}.tiles .cap svg:last-child{display:none}}
+.notice.picked{display:flex;gap:8px;align-items:center;background:light-dark(#e4f2f2,#14352a);border:1px solid light-dark(#bfdede,#2c6b52);color:light-dark(inherit,#a8e8c6);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chips2 span{background:var(--card);border:1px solid #efdcb4;border-radius:999px;padding:4px 10px;font-size:13px}
 .locbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px}.locbox .ic{color:#C2552F}
 .jmap{width:100%;height:auto;display:block;cursor:crosshair;border-radius:12px}
@@ -157,7 +158,7 @@ body{background:var(--bg)}
 .chip span{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;background:var(--card);min-height:44px}
 .chip input:checked+span{background:var(--j,var(--pri));border-color:var(--j,var(--pri));color:#fff}.chip input:focus-visible+span{outline:3px solid #F2B544;outline-offset:2px}
 .pill.tier{display:inline-flex;align-items:center;gap:4px;background:#eef6f6;color:#17706f}
-.pill.tier-two_days{background:#fff4d6;color:#8a5a00}.pill.tier-five_days{background:#fde8dc;color:#9a3f17}.pill.tier-ten_days{background:#eceaf6;color:#4b3a85}
+.pill.tier-two_days{background:light-dark(#fff4d6,#3b3015);color:light-dark(#8a5a00,#ffd98a)}.pill.tier-five_days{background:light-dark(#fde8dc,#3d1c1f);color:light-dark(#9a3f17,#ffb3a8)}.pill.tier-ten_days{background:light-dark(#eceaf6,#2a2350);color:light-dark(#4b3a85,#cfc4ff)}
 .tierlist{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .tierlist li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:14px;border-top:4px solid #17706f}
 .tierlist li.tier-two_days{border-top-color:#d89b1d}.tierlist li.tier-five_days{border-top-color:#C2552F}.tierlist li.tier-ten_days{border-top-color:#6B4FA0}
@@ -181,7 +182,7 @@ body{background:var(--bg)}
     <div class="role" role="group" aria-label="View as"><button id="r-client">Business owner</button><button id="r-officer">Officer</button></div>
     <a class="gear" id="gear" href="#tweaks">⚙ Tweaks</a>
   </div>
-  <div class="pickers"><label class="pick"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><select id="langsel" aria-label="Language"></select></label><label class="pick"><select id="cursel" aria-label="Currency"></select></label></div>
+  <div class="pickers"><button type="button" class="themebtn" id="themebtn" aria-label="Dark mode"></button><label class="pick"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><select id="langsel" aria-label="Language"></select></label><label class="pick"><select id="cursel" aria-label="Currency"></select></label></div>
 </div></header>
 <main id="app"><p>Loading…</p></main>
 <footer><div class="in"><div id="fxline" style="margin-bottom:6px;font-weight:600"></div><div class="credit">Photos: Leon Campbell, Andrzj Brown, Josue Isai Ramos Figueroa, Virginia Johnson and Rock Staar on Unsplash; Chukwuka Prosper, AJ Collins Artistry and Kampus Production on Pexels.</div>Programme terms come from public DBJ, MIIC, EXIM, TAJ, JSEZA, JAMPRO and JBDC sources, checked 2 December 2026; terms marked indicative must be confirmed with the lender. This demo mirrors the open-source app's screens and rules in your browser. The repo app stores data in a database with real accounts and carries the bank's colours.</div></footer>
@@ -209,7 +210,7 @@ const DEFAULT_CFG = () => ({
   autoLimit: 5000000, tiers: JSON.parse(JSON.stringify(SC.approval_tiers)), minDscr: 1.25, autoGrades: ["A","B"], minBureau: 600, needTax: true,
   weights: {...SC.weights},
   rank: {purpose:30, amount:20, cost:15, speed:15, priority:10, certainty:10},
-  theme: {pri:"#14505C", acc:"#C26A2B", rad:12, fs:16}, lang: "en", cur: D.fx.default || "USD"
+  theme: {pri:"#14505C", acc:"#C26A2B", rad:12, fs:16}, lang: "en", cur: D.fx.default || "USD", mode: "light"
 });
 const MARCIA = {name:"Sweet Bread Corner Bakery",sector:"agro_processing",parish:"St. Elizabeth",registration_type:"sole_trader",business_model:"b2c",years_operating:6,employees:4,annual_revenue:9600000,monthly_inflow:850000,monthly_outflow:560000,existing_debt_monthly:0,collateral_value:300000,credit_history:"limited",tax_compliant:true,jamaican_owned_pct:100,women_owned:true,youth_owned:false,exporter:false,digital_payments:true,hurricane_affected:true,damage_estimate:3200000,funding_need:2500000,funding_purpose:"rebuild",funding_purposes:["rebuild","equipment"],nids_status:"none",nids_method:"",nin_last:""};
 const fresh = (cfg) => ({fitStep:0,role:"client",account:null,biz:{...MARCIA},saved:false,apps:[],ledger:[],chat:[],esc:null,cfg:cfg||DEFAULT_CFG()});
@@ -333,6 +334,8 @@ function chrome(view) {
   $("#fxline").textContent = fxLine();
   const th = S.cfg.theme, r = document.documentElement.style;
   r.setProperty("--pri", th.pri); r.setProperty("--pri2", shade(th.pri, -.28)); r.setProperty("--acc", th.acc); r.setProperty("--accl", shade(th.acc, .45));
+  document.documentElement.dataset.theme = S.cfg.mode === "dark" ? "dark" : "light";
+  { const dk = S.cfg.mode === "dark", b = $("#themebtn"); b.innerHTML = ic(dk ? "sun" : "moon"); b.setAttribute("aria-label", t(dk ? "theme_light" : "theme_dark")); b.title = t(dk ? "theme_light" : "theme_dark"); }
   r.setProperty("--rad", th.rad + "px"); r.setProperty("--fs", th.fs + "px"); document.documentElement.lang = S.cfg.lang;
 }
 function shade(hex, k) { const n = parseInt(hex.slice(1), 16); let c = [n>>16, n>>8&255, n&255];
@@ -697,6 +700,7 @@ document.addEventListener("click", e => { const mp = e.target.closest("#jmap");
     if (act === "approve") approve(a, "officer", note || "Approved by facilitation officer."); else Object.assign(a, {status:"declined", reason:note, decidedAt:now(), by:"officer"});
     S.chat.push({role:"officer", text:`Update on ${a.ref} (${a.name}): ${a.status === "disbursed" ? "APPROVED" : "DECLINED"}. ${a.reason}`}); save(); render(); toast(act === "approve" ? `Approved. ${J(a.amount)} sent to Marcia's wallet.` : "Declined with reason."); }
 });
+$("#themebtn").onclick = () => { S.cfg.mode = S.cfg.mode === "dark" ? "light" : "dark"; save(); render(true); };
 $("#r-client").onclick = () => { S.role = "client"; save(); location.hash = S.saved ? "matches" : "home"; render(); };
 $("#r-officer").onclick = () => { S.role = "officer"; save(); location.hash = "desk"; render(); };
 window.addEventListener("hashchange", () => render());

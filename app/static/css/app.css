@@ -235,3 +235,30 @@ footer.foot{background:var(--navy);color:#c9cfea;border-top:4px solid var(--gold
 .sec-head p{margin:0 0 10px}.sec-head .chips{justify-content:center}
 .tiles + *{margin-top:0}
 @media (max-width:560px){.tiles .tile{background:#fff}.tiles .cap{position:static;border-radius:0;padding:8px;font-size:12.5px;gap:5px}.tiles .cap svg{width:15px;height:15px}.tiles .cap svg:last-child{display:none}}
+
+/* Dark mode: dark blue background, light text. Brand navy stays as a surface colour. */
+.themebtn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);color:var(--navy);background:transparent;text-decoration:none}
+.themebtn svg{width:18px;height:18px}.themebtn:hover{background:var(--sand)}
+html[data-theme=dark]{color-scheme:dark;--cream:#0b1532;--sand:#17264f;--card:#111e44;--ink:#edf1fb;--muted:#b6bfdc;--line:#2c3c72;
+  --navy:#c9d4ff;--navy-dark:#0a1230;--clay:#3d57c9;--clay-dark:#5872e8;--gold:#e5c677;--gold-light:#f0d999;--amber:#f2bd5c;--red:#ff9d90;--green:#86d6a9}
+html[data-theme=dark] a{color:#b8c7ff}
+html[data-theme=dark] h1,html[data-theme=dark] h2,html[data-theme=dark] h3{color:#f3f5ff}
+html[data-theme=dark] header.top{background:#0f1b3e;box-shadow:0 2px 10px #0006}
+html[data-theme=dark] :is(.card.dark,.msg.user,.tabbar,.brand .mark,footer.foot,.tiles .tile:last-child .cap){background:#1d2c6b;border-color:#1d2c6b}
+html[data-theme=dark] .tabbar a.on{background:#0a1230}
+html[data-theme=dark] :is(input,select,textarea){background:#0d1838;color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] :is(.picker .menu,.chips span,.btn.ghost,.stepper .dot,.stepper .on .dot,.why,.idbox,.cost,.locbox){background:var(--sand);color:var(--ink)}
+html[data-theme=dark] :is(.btn.ghost:hover,.picker .menu a:hover,.picker .menu a.on){background:#22336a;color:#fff}
+html[data-theme=dark] .chips span{border-color:#3a4a80}
+html[data-theme=dark] :is(.offline,.pill.warn,.pill.tier-two_days){background:#3b3015;color:#ffd98a;border-color:#6b5520}
+html[data-theme=dark] :is(.errors,.pill.bad,.pill.tier-five_days){background:#3d1c1f;color:#ffb3a8;border-color:#7a3a36}
+html[data-theme=dark] .tiles .cap{background:#0f1b3ef2;color:var(--ink)}
+html[data-theme=dark] .tiles .tile{background:var(--card)}
+html[data-theme=dark] .story{background:var(--card)}
+html[data-theme=dark] .btn{color:#fff}
+html[data-theme=dark] .card.story{border-color:var(--line)}
+html[data-theme=dark] .jhead{background:color-mix(in srgb,var(--j) 22%,#0f1b3e)}
+html[data-theme=dark] .jhead .jstep{color:color-mix(in srgb,var(--j) 45%,#fff)}
+html[data-theme=dark] .notice{background:#14352a;border-color:#2c6b52;color:#a8e8c6}
+html[data-theme=dark] .picker summary{background:var(--sand);color:var(--ink)}
+html[data-theme=dark] .hero .btn.ghost{background:transparent;color:#fff;border:1.5px solid #fff}

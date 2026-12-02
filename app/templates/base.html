@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="{{ locale }}">
+<html lang="{{ locale }}" data-theme="{{ theme }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="{{ 'dark' if theme == 'dark' else 'light' }}">
 <title>{% block title %}{{ t('app_name') }}{% endblock %}</title>
 <link rel="stylesheet" href="/static/css/app.css">
 <script src="/static/js/app.js" defer></script>
@@ -33,6 +34,7 @@
     {% endif %}
   </nav>
   <div class="pickers">
+    <a class="themebtn" href="/theme/{{ 'light' if theme == 'dark' else 'dark' }}" title="{{ t('theme_light') if theme == 'dark' else t('theme_dark') }}" aria-label="{{ t('theme_light') if theme == 'dark' else t('theme_dark') }}">{% if theme == 'dark' %}{{ icon('sun') }}{% else %}{{ icon('moon') }}{% endif %}</a>
     <details class="picker"><summary aria-label="{{ t('language') }}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>{{ locales[locale] }}</summary>
       <div class="menu">{% for code, name in locales.items() %}<a href="/lang/{{ code }}" class="{{ 'on' if code == locale }}" lang="{{ code }}">{{ name }}</a>{% endfor %}</div></details>
     <details class="picker"><summary aria-label="{{ t('currency') }}">{{ cur_symbol }} {{ currency }}</summary>

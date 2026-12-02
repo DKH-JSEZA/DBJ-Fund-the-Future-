@@ -154,5 +154,7 @@
   "tile_training": "Formation et compétences",
   "tile_cash": "Couvrir les frais du mois",
   "tile_talk": "Parler à une vraie personne",
-  "preselect_note": "Nous avons coché « {x} » pour vous. Répondez à quelques questions et nous vous montrerons ce qui convient."
+  "preselect_note": "Nous avons coché « {x} » pour vous. Répondez à quelques questions et nous vous montrerons ce qui convient.",
+  "theme_dark": "Passer en mode sombre",
+  "theme_light": "Passer en mode clair"
 }

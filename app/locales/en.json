@@ -155,5 +155,7 @@
   "tile_training": "Get training and skills",
   "tile_cash": "Cover this month's costs",
   "tile_talk": "Talk to a real person",
-  "preselect_note": "We ticked “{x}” for you. Answer a few quick questions and we'll show what fits."
+  "preselect_note": "We ticked “{x}” for you. Answer a few quick questions and we'll show what fits.",
+  "theme_dark": "Switch to dark mode",
+  "theme_light": "Switch to light mode"
 }

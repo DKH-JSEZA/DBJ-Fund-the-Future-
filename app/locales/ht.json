@@ -154,5 +154,7 @@
   "tile_training": "Fòmasyon ak konpetans",
   "tile_cash": "Peye depans mwa sa a",
   "tile_talk": "Pale ak yon moun tout bon",
-  "preselect_note": "Nou make « {x} » pou ou. Reponn kèk kesyon rapid epi n ap montre ou sa ki bon."
+  "preselect_note": "Nou make « {x} » pou ou. Reponn kèk kesyon rapid epi n ap montre ou sa ki bon.",
+  "theme_dark": "Pase nan mòd fènwa",
+  "theme_light": "Pase nan mòd klè"
 }

@@ -154,5 +154,7 @@
   "tile_training": "Formación y habilidades",
   "tile_cash": "Cubrir los gastos del mes",
   "tile_talk": "Hablar con una persona",
-  "preselect_note": "Marcamos “{x}” por usted. Responda unas preguntas rápidas y le mostraremos lo que encaja."
+  "preselect_note": "Marcamos “{x}” por usted. Responda unas preguntas rápidas y le mostraremos lo que encaja.",
+  "theme_dark": "Cambiar a modo oscuro",
+  "theme_light": "Cambiar a modo claro"
 }

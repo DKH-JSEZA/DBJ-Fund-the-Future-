@@ -28,6 +28,17 @@ def set_currency(code: str, request: Request):
     return resp
 
 
+@router.get("/theme/{mode}")
+def set_theme(mode: str, request: Request):
+    """Light or dark (dark blue) look. A cookie, so the page never flashes the wrong colours."""
+    back = request.headers.get("referer") or "/"
+    if not back.startswith(str(request.base_url)):
+        back = "/"
+    resp = RedirectResponse(back, status_code=303)
+    resp.set_cookie("theme", "dark" if mode == "dark" else "light", max_age=31536000, samesite="lax")
+    return resp
+
+
 @router.get("/lang/{code}")
 def set_language(code: str, request: Request, user: User | None = Depends(current_user_optional), db=Depends(get_db)):
     code = code if code in LOCALES else "en"
