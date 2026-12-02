@@ -27,7 +27,7 @@ def test_full_same_day_journey(client):
     assert "Credit Enhancement Facility" in r.text
     assert "Within 10 business days" in r.text
     token = csrf(r.text)
-    # Step 4: a loan in the same-day tier (up to J$50,000) -> approved and paid today
+    # Step 4: a loan in the same-day tier (up to J$2.5M) -> approved and paid today
     r = client.post("/apply/dbj-microfinance", data={"amount": "50000", "tenor_months": "12",
                                                      "lender": "Dolla Financial",
                                                      "consent_share": "true", "consent_bureau": "true",
@@ -54,17 +54,23 @@ def test_approval_tiers_by_amount(client):
     from app.rules.engine import get_rules
     from app.services import tiers
     rules = get_rules()
-    assert [tiers.tier_for(a, rules)["name"] for a in (50_000, 50_001, 250_000, 500_000, 1_000_000)] == \
-        ["same_day", "two_days", "two_days", "five_days", "ten_days"]
+    assert [tiers.tier_for(a, rules)["name"] for a in (50_000, 2_500_000, 2_500_001, 10_000_000, 25_000_000, 25_000_001)] == \
+        ["same_day", "same_day", "two_days", "two_days", "five_days", "ten_days"]
     friday = datetime(2026, 12, 4, 15, 0)
     assert tiers.due_by(friday, 2).date().isoformat() == "2026-12-08"  # skips the weekend
     assert tiers.due_by(friday, 0).date().isoformat() == "2026-12-04"
-    # A J$2.5M loan goes to the officer queue with a 10-business-day due date
+    # A J$2.5M loan is in the automatic same-day tier
     r = register(client, "tier@test.jm")
     r = client.post("/apply/dbj-m5-rebuild", data={"amount": "2500000", "tenor_months": "60", "lender": "JN Bank",
                                                    "consent_share": "true", "consent_bureau": "true",
                                                    "declaration": "true", "csrf_token": csrf(r.text)})
-    assert "Decision expected by" in r.text and "within 10 business days" in r.text.lower()
+    assert "Approved and paid" in r.text, r.text[:1500]
+    # J$3M goes to the officer queue with a 2-business-day due date
+    page = client.get("/apply/dbj-m5-rebuild")
+    r = client.post("/apply/dbj-m5-rebuild", data={"amount": "3000000", "tenor_months": "60", "lender": "JN Bank",
+                                                   "consent_share": "true", "consent_bureau": "true",
+                                                   "declaration": "true", "csrf_token": csrf(page.text)})
+    assert "Decision expected by" in r.text and "within 2 business days" in r.text.lower()
 
 
 def test_csrf_required(client):

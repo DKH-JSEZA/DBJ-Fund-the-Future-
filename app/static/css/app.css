@@ -213,3 +213,8 @@ footer.foot{background:var(--navy);color:#c9cfea;border-top:4px solid var(--gold
 .tierlist li.tier-two_days{border-top-color:#d89b1d}.tierlist li.tier-five_days{border-top-color:#C2552F}.tierlist li.tier-ten_days{border-top-color:#6B4FA0}
 .tierlist em{font-style:normal;font-size:.78rem;color:var(--green)}
 .tierline{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:.95rem}
+
+.illus.many{grid-template-columns:repeat(4,1fr)}.illus.many figure:last-child{grid-column:span 2}.illus.many figure:last-child img{aspect-ratio:12/5}
+@media (max-width:760px){.illus.many{grid-template-columns:repeat(2,1fr)}.illus.many figure:last-child{grid-column:span 2}.illus.many figure:last-child img{aspect-ratio:12/5}}
+.hero.has-photo{background:linear-gradient(90deg,rgba(29,40,98,.94) 0%,rgba(29,40,98,.78) 45%,rgba(29,40,98,.25) 100%),url(/static/img/photos/hero.jpg) center/cover}
+@media (max-width:760px){.hero.has-photo{background:linear-gradient(180deg,rgba(29,40,98,.92) 0%,rgba(29,40,98,.8) 60%,rgba(29,40,98,.55) 100%),url(/static/img/photos/hero.jpg) center/cover}}

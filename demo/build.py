@@ -17,7 +17,9 @@ data = {"programmes": p["programmes"], "version": p["version"], "scoring": s, "r
         "locales": {c: json.loads((root / "app" / "locales" / f"{c}.json").read_text(encoding="utf-8")) for c in ("en", "jam", "es", "fr", "ht")},
         "fx": load("fx.yaml"),
         "illus": {n: "data:image/svg+xml;base64," + base64.b64encode((root / "app/static/img/illus" / f"{n}.svg").read_bytes()).decode()
-                  for n in ("baker", "builder", "officer")}}
+                  for n in ("baker", "builder", "officer")},
+        "photos": {n: "data:image/jpeg;base64," + base64.b64encode((root / "app/static/img/photos" / f"{n}.jpg").read_bytes()).decode()
+                   for n in ("hero", "owner", "rebuild", "fisher", "market", "vendor", "butcher") if (root / "app/static/img/photos" / f"{n}.jpg").exists()}}
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 icons = re.sub(r"\{#.*?#\}", "", (root / "app/templates/_icons.html").read_text(encoding="utf-8"), flags=re.S).strip()
 scene = re.search(r'<svg class="scene".*?</svg>', (root / "app/templates/home.html").read_text(encoding="utf-8"), re.S).group(0)

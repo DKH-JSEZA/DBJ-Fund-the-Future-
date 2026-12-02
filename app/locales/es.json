@@ -141,5 +141,9 @@
   "how_fast": "Cuánto tardamos en decidir",
   "up_to": "Hasta",
   "above": "Más de",
-  "auto_if_checks": "Automático si todo se cumple"
+  "auto_if_checks": "Automático si todo se cumple",
+  "illus_fisher": "Pescadores de la costa",
+  "illus_market": "Vendedores del mercado",
+  "illus_vendor": "Vendedora de frutas",
+  "illus_butcher": "Puesto de carnicero"
 }

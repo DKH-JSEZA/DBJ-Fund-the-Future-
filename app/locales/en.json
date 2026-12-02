@@ -142,5 +142,9 @@
   "how_fast": "How fast we decide",
   "up_to": "Up to",
   "above": "Above",
-  "auto_if_checks": "Automatic if all checks pass"
+  "auto_if_checks": "Automatic if all checks pass",
+  "illus_fisher": "Fishers on the coast",
+  "illus_market": "Market vendors",
+  "illus_vendor": "Fruit vendor",
+  "illus_butcher": "Butcher's stall"
 }

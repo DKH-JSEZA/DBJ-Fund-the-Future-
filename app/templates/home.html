@@ -26,9 +26,12 @@
 </svg>
 </section>
 {% if request.query_params.get('deleted') %}<div class="notice">Your account and personal data have been deleted.</div>{% endif %}
-<div class="card story"><div class="illus">
+<div class="card story"><div class="illus{{ ' many' if photos.fisher or photos.market }}">
   <figure><img src="/static/img/{{ 'photos/owner.jpg' if photos.owner else 'illus/baker.svg' }}" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_owner') }}</figcaption></figure>
   <figure><img src="/static/img/{{ 'photos/rebuild.jpg' if photos.rebuild else 'illus/builder.svg' }}" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_rebuild') }}</figcaption></figure>
+  {% if photos.fisher %}<figure><img src="/static/img/photos/fisher.jpg" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_fisher') }}</figcaption></figure>{% endif %}
+  {% if photos.market %}<figure><img src="/static/img/photos/market.jpg" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_market') }}</figcaption></figure>{% endif %}
+  {% for k in ('vendor', 'butcher') %}{% if photos[k] %}<figure><img src="/static/img/photos/{{ k }}.jpg" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_' ~ k) }}</figcaption></figure>{% endif %}{% endfor %}
   <figure><img src="/static/img/{{ 'photos/support.jpg' if photos.support else 'illus/officer.svg' }}" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_support') }}</figcaption></figure>
 </div>
 <h3>{{ t('story_title') }}</h3><p class="muted" style="margin:0">{{ t('story_body') }}</p>

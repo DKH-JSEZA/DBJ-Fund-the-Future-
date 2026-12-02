@@ -49,7 +49,7 @@ assumed_tenor_months: 60
 # (when every check passes); the others go to the facilitation officer queue with a due date.
 # business_days: 0 means the same day. Weekends are skipped; add public holidays in app/services/tiers.py.
 approval_tiers:
-  - {name: same_day, label: "Same day", max_jmd: 50000, business_days: 0, auto: true}
-  - {name: two_days, label: "Within 2 business days", max_jmd: 250000, business_days: 2, auto: false}
-  - {name: five_days, label: "Within 5 business days", max_jmd: 500000, business_days: 5, auto: false}
+  - {name: same_day, label: "Same day", max_jmd: 2500000, business_days: 0, auto: true}
+  - {name: two_days, label: "Within 2 business days", max_jmd: 10000000, business_days: 2, auto: false}
+  - {name: five_days, label: "Within 5 business days", max_jmd: 25000000, business_days: 5, auto: false}
   - {name: ten_days, label: "Within 10 business days", max_jmd: null, business_days: 10, auto: false}

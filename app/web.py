@@ -80,7 +80,7 @@ def render(request: Request, name: str, status_code: int = 200, **ctx):
         "ref": rules.reference,
         "mock_mode": using_mocks(),
         "has_logo": _LOGO.exists(),
-        "photos": {k: (_PHOTOS / f"{k}.jpg").exists() for k in ("hero", "owner", "rebuild", "support")},
+        "photos": {k: (_PHOTOS / f"{k}.jpg").exists() for k in ("hero", "owner", "rebuild", "support", "fisher", "market", "vendor", "butcher")},
         "maps_key": get_settings().google_maps_api_key,
         "greeting": _greeting(),
         "journey_done": _journey(getattr(request.state, "user", None)),

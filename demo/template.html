@@ -156,6 +156,11 @@ body{background:var(--bg)}
 .tierlist em{font-style:normal;font-size:12px;color:#2F6B4F}.tierline{display:flex;align-items:center;gap:6px;margin:6px 0 0}
 .tiered{display:grid;gap:6px}.trow{display:grid;grid-template-columns:1.6fr 1fr .6fr auto;gap:6px;align-items:center}.trow input{min-height:40px;padding:6px 8px}
 @media (max-width:520px){.trow{grid-template-columns:1fr 1fr}}
+.illus.many{grid-template-columns:repeat(4,1fr)}.illus.many figure:last-child{grid-column:span 2}.illus.many figure:last-child img{aspect-ratio:12/5}.illus img{aspect-ratio:6/5;object-fit:cover}
+@media (max-width:760px){.illus.many{grid-template-columns:repeat(2,1fr)}.illus.many figure:last-child{grid-column:span 2}.illus.many figure:last-child img{aspect-ratio:12/5}}
+.hero.has-photo{background:linear-gradient(90deg,rgba(14,52,60,.94),rgba(14,52,60,.75) 55%,rgba(14,52,60,.2)),var(--heroimg) center/cover}.hero.has-photo .scene{display:none}
+@media (max-width:600px){.hero.has-photo{background:linear-gradient(180deg,rgba(14,52,60,.92),rgba(14,52,60,.8) 65%,rgba(14,52,60,.5)),var(--heroimg) center/cover}}
+.credit{font-size:12px;opacity:.85}
 </style>
 </head>
 <body>
@@ -171,7 +176,7 @@ body{background:var(--bg)}
   <div class="pickers"><label class="pick"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><select id="langsel" aria-label="Language"></select></label><label class="pick"><select id="cursel" aria-label="Currency"></select></label></div>
 </div></header>
 <main id="app"><p>Loading…</p></main>
-<footer><div class="in"><div id="fxline" style="margin-bottom:6px;font-weight:600"></div>Programme terms come from public DBJ, MIIC, EXIM, TAJ, JSEZA, JAMPRO and JBDC sources, checked 2 December 2026; terms marked indicative must be confirmed with the lender. This demo mirrors the open-source app's screens and rules in your browser. The repo app stores data in a database with real accounts and carries the bank's colours.</div></footer>
+<footer><div class="in"><div id="fxline" style="margin-bottom:6px;font-weight:600"></div><div class="credit">Photos: Leon Campbell, Andrzj Brown, Josue Isai Ramos Figueroa, Virginia Johnson and Rock Staar on Unsplash; Chukwuka Prosper and AJ Collins Artistry on Pexels.</div>Programme terms come from public DBJ, MIIC, EXIM, TAJ, JSEZA, JAMPRO and JBDC sources, checked 2 December 2026; terms marked indicative must be confirmed with the lender. This demo mirrors the open-source app's screens and rules in your browser. The repo app stores data in a database with real accounts and carries the bank's colours.</div></footer>
 <nav class="tabbar" id="tabs" aria-label="Main"></nav>
 <div id="toast" class="toast" hidden></div>
 <script>
@@ -201,8 +206,8 @@ const DEFAULT_CFG = () => ({
 const MARCIA = {name:"Sweet Bread Corner Bakery",sector:"agro_processing",parish:"St. Elizabeth",registration_type:"sole_trader",business_model:"b2c",years_operating:6,employees:4,annual_revenue:9600000,monthly_inflow:850000,monthly_outflow:560000,existing_debt_monthly:0,collateral_value:300000,credit_history:"limited",tax_compliant:true,jamaican_owned_pct:100,women_owned:true,youth_owned:false,exporter:false,digital_payments:true,hurricane_affected:true,damage_estimate:3200000,funding_need:2500000,funding_purpose:"rebuild",funding_purposes:["rebuild","equipment"],nids_status:"none",nids_method:"",nin_last:""};
 const fresh = (cfg) => ({fitStep:0,role:"client",account:null,biz:{...MARCIA},saved:false,apps:[],ledger:[],chat:[],esc:null,cfg:cfg||DEFAULT_CFG()});
 let S;
-try { S = JSON.parse(localStorage.getItem("dbj-demo-v6")) || fresh(); S.cfg = {...DEFAULT_CFG(), ...S.cfg}; } catch { S = fresh(); }
-const save = () => { try { localStorage.setItem("dbj-demo-v6", JSON.stringify(S)); } catch {} };
+try { S = JSON.parse(localStorage.getItem("dbj-demo-v7")) || fresh(); S.cfg = {...DEFAULT_CFG(), ...S.cfg}; } catch { S = fresh(); }
+const save = () => { try { localStorage.setItem("dbj-demo-v7", JSON.stringify(S)); } catch {} };
 const t = k => (D.locales[S.cfg.lang] || {})[k] || D.locales.en[k] || k;
 
 /* ---------------- Fit (mirrors app/services/fit.py) ---------------- */
@@ -340,12 +345,15 @@ const chk = (name, label) => `<label class="chk"><input type="checkbox" name="${
 /* ---------------- views (same screens as app/templates) ---------------- */
 const V = {};
 V.home = () => `
-<section class="hero"><div><p class="eyebrow">Development Bank of Jamaica</p><h1>${esc(t("hero_title"))}</h1><p>${esc(t("hero_body"))}</p>
+<section class="hero${D.photos.hero?" has-photo":""}" ${D.photos.hero?`style="--heroimg:url(${D.photos.hero})"`:""}><div><p class="eyebrow">Development Bank of Jamaica</p><h1>${esc(t("hero_title"))}</h1><p>${esc(t("hero_body"))}</p>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="#${S.account?"business":"account"}">${esc(t("cta_start"))} ${ic("arrow")}</a>${S.account?"":`<a class="btn ghost onhero" href="#account">${esc(t("cta_login"))}</a>`}</div></div>
 <!--SCENE--></section>
-<div class="card story"><div class="illus">
-<figure><img src="${D.illus.baker}" alt="" width="240" height="200"><figcaption>${esc(t("illus_owner"))}</figcaption></figure>
-<figure><img src="${D.illus.builder}" alt="" width="240" height="200"><figcaption>${esc(t("illus_rebuild"))}</figcaption></figure>
+<div class="card story"><div class="illus many">
+<figure><img src="${D.photos.owner||D.illus.baker}" alt="" width="240" height="200"><figcaption>${esc(t("illus_owner"))}</figcaption></figure>
+<figure><img src="${D.photos.rebuild||D.illus.builder}" alt="" width="240" height="200"><figcaption>${esc(t("illus_rebuild"))}</figcaption></figure>
+${D.photos.fisher?`<figure><img src="${D.photos.fisher}" alt="" width="240" height="200"><figcaption>${esc(t("illus_fisher"))}</figcaption></figure>`:""}
+${D.photos.market?`<figure><img src="${D.photos.market}" alt="" width="240" height="200"><figcaption>${esc(t("illus_market"))}</figcaption></figure>`:""}
+${["vendor","butcher"].filter(k=>D.photos[k]).map(k=>`<figure><img src="${D.photos[k]}" alt="" width="240" height="200"><figcaption>${esc(t("illus_"+k))}</figcaption></figure>`).join("")}
 <figure><img src="${D.illus.officer}" alt="" width="240" height="200"><figcaption>${esc(t("illus_support"))}</figcaption></figure></div>
 <h3>${esc(t("story_title"))}</h3><p class="muted" style="margin:0">${esc(t("story_body"))}</p>
 <div class="chips2"><span>🍲 Cook shop · Portmore</span><span>🥭 Farmer · St. Elizabeth</span><span>🧺 Craft · Ocho Rios</span><span>💈 Barber · May Pen</span><span>🐟 Fisher · Old Harbour</span></div></div>

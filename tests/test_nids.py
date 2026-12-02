@@ -30,7 +30,7 @@ def test_nids_number_waives_documents_and_fills_trn(client):
     r = client.post("/apply/dbj-m5-rebuild", data={"amount": "2500000", "tenor_months": "60", "lender": "JN Bank",
                                                    "consent_share": "true", "consent_bureau": "true",
                                                    "declaration": "true", "csrf_token": csrf(page.text)})
-    assert "With a facilitation officer" in r.text and "Identity check needs review" not in r.text, r.text[:1500]
+    assert "Approved and paid" in r.text and "Identity check needs review" not in r.text, r.text[:1500]
     exported = client.get("/privacy/export").json()
     assert exported["business"]["nin"] == "123456789" and exported["business"]["nids_status"] == "verified"
     # yearly sales were left blank, so they come from money in x 12

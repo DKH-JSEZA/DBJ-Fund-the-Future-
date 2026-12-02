@@ -141,5 +141,9 @@
   "how_fast": "Délai de décision",
   "up_to": "Jusqu'à",
   "above": "Au-delà de",
-  "auto_if_checks": "Automatique si tout est conforme"
+  "auto_if_checks": "Automatique si tout est conforme",
+  "illus_fisher": "Pêcheurs de la côte",
+  "illus_market": "Marchands du marché",
+  "illus_vendor": "Vendeuse de fruits",
+  "illus_butcher": "Étal de boucher"
 }

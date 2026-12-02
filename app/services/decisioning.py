@@ -4,7 +4,7 @@ Policy (all thresholds are settings):
 - The system can APPROVE automatically, or REFER to a facilitation officer. It never
   declines automatically: a human makes every decline, with reasons (fair lending).
 - Every application gets an approval tier by amount (approval_tiers in scoring.yaml): same day up to
-  J$50,000, then 2, 5 and 10 business days. Only auto tiers can be approved automatically.
+  J$2.5M, then 2 (to J$10M), 5 (to J$25M) and 10 business days. Only auto tiers can be approved automatically.
 - Auto-approve when: KYC passes, bureau score >= 600 with no delinquencies, Fit grade A or B,
   debt-service cover >= 1.25 at the programme's rate and term, the amount is in an auto tier and
   <= AUTO_APPROVE_LIMIT_JMD (an overall safety cap), and the lender supports same-day decisions.
