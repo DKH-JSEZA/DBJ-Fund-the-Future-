@@ -47,7 +47,7 @@
 
 <div class="card tiers"><p class="eyebrow">{{ icon('clock') }} {{ t('how_fast') }}</p>
 <ul class="tierlist">{% set ns = namespace(prev=0) %}{% for tr in approval_tiers %}<li class="tier-{{ tr.name }}"><b>{{ tr.label }}</b><span>{% if tr.max_jmd %}{{ t('up_to') }} {{ tr.max_jmd|jmd }}{% else %}{{ t('above') }} {{ ns.prev|jmd }}{% endif %}</span>{% if tr.auto %}<em>{{ t('auto_if_checks') }}</em>{% endif %}</li>{% if tr.max_jmd %}{% set ns.prev = tr.max_jmd %}{% endif %}{% endfor %}</ul></div>
-{% if grants %}<details class="sect" open><summary>{{ icon('coins') }}<span class="st">{{ t('grants_title') }}</span><span class="cnt">{{ grants|length }}</span><span class="chev" aria-hidden="true"></span></summary>
+{% if grants %}<details class="sect"><summary>{{ icon('coins') }}<span class="st">{{ t('grants_title') }}</span><span class="cnt">{{ grants|length }}</span><span class="chev" aria-hidden="true"></span></summary>
 <p class="muted" style="margin:0 0 10px">{{ t('grants_sub') }}</p>
 <div class="grid g2">{% for m in grants %}
 <div class="card grant">
