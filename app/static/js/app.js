@@ -175,9 +175,26 @@ document.addEventListener("DOMContentLoaded", function () {
         gmarker = new google.maps.Marker({ position: start, map: map, draggable: true });
         map.addListener("click", function (e) { setPin(e.latLng.lat(), e.latLng.lng()); });
         gmarker.addListener("dragend", function (e) { setPin(e.latLng.lat(), e.latLng.lng()); });
+        // Address search (Places API, New), limited to Jamaica. Picking a result moves the pin there.
+        var box = loc.querySelector("[data-gsearch]"), P = google.maps.places;
+        var jump = function (ll) { if (!ll) return; map.setCenter(ll); map.setZoom(17); gmarker.setPosition(ll); setPin(ll.lat(), ll.lng()); };
+        if (box && P && P.PlaceAutocompleteElement) {
+          var ac = new P.PlaceAutocompleteElement({ includedRegionCodes: ["jm"] });
+          ac.setAttribute("placeholder", box.dataset.placeholder || "");
+          box.appendChild(ac); box.hidden = false;
+          ac.addEventListener("gmp-select", function (ev) {
+            var place = ev.placePrediction.toPlace();
+            place.fetchFields({ fields: ["location"] }).then(function () { jump(place.location); });
+          });
+        } else if (box && P && P.Autocomplete) {
+          var inp = document.createElement("input"); inp.type = "text"; inp.placeholder = box.dataset.placeholder || "";
+          box.appendChild(inp); box.hidden = false;
+          var legacy = new P.Autocomplete(inp, { componentRestrictions: { country: "jm" }, fields: ["geometry"] });
+          legacy.addListener("place_changed", function () { var g = legacy.getPlace().geometry; jump(g && g.location); });
+        }
       };
       var sc = document.createElement("script");
-      sc.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(loc.dataset.mapsKey) + "&callback=__ffMapReady&loading=async";
+      sc.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(loc.dataset.mapsKey) + "&libraries=places&region=JM&callback=__ffMapReady&loading=async";
       sc.async = true; sc.onerror = function () { gdiv.hidden = true; jmap.style.display = ""; status.textContent = "Google Maps didn't load. Use the map below."; };
       document.head.appendChild(sc);
     });

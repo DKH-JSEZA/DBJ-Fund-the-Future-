@@ -177,5 +177,6 @@
   "prepaid_note": "Ready from the next business day. Bring your photo ID (NIDS, passport or driver's licence). You can use it in shops, online and at ATMs.",
   "jamdex_phone": "Mobile number linked to the wallet",
   "jamdex_provider": "Wallet",
-  "jamdex_note": "JAM-DEX is Jamaica's digital dollar from the Bank of Jamaica. It arrives straight away and there's no fee to send it."
+  "jamdex_note": "JAM-DEX is Jamaica's digital dollar from the Bank of Jamaica. It arrives straight away and there's no fee to send it.",
+  "loc_search": "Search for your address or business name"
 }

@@ -176,5 +176,6 @@
   "prepaid_note": "Prête dès le jour ouvrable suivant. Apportez une pièce d'identité avec photo. Utilisable en magasin, en ligne et aux distributeurs.",
   "jamdex_phone": "Numéro mobile du portefeuille",
   "jamdex_provider": "Portefeuille",
-  "jamdex_note": "JAM-DEX est le dollar numérique de la Banque de Jamaïque. Il arrive immédiatement, sans frais d'envoi."
+  "jamdex_note": "JAM-DEX est le dollar numérique de la Banque de Jamaïque. Il arrive immédiatement, sans frais d'envoi.",
+  "loc_search": "Cherchez votre adresse ou le nom de l'entreprise"
 }

@@ -176,5 +176,6 @@
   "prepaid_note": "Lista desde el siguiente día hábil. Traiga su identificación con foto. Úsela en tiendas, en línea y en cajeros.",
   "jamdex_phone": "Número móvil de la billetera",
   "jamdex_provider": "Billetera",
-  "jamdex_note": "JAM-DEX es el dólar digital de Jamaica del Banco de Jamaica. Llega al instante y enviarlo no cuesta nada."
+  "jamdex_note": "JAM-DEX es el dólar digital de Jamaica del Banco de Jamaica. Llega al instante y enviarlo no cuesta nada.",
+  "loc_search": "Busque su dirección o el nombre del negocio"
 }

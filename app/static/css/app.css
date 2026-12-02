@@ -268,3 +268,4 @@ html[data-theme=dark] .hero .btn.ghost{background:transparent;color:#fff;border:
 .choice.way svg{width:20px;height:20px;color:var(--navy)}
 @media (max-width:480px){.sendway{grid-template-columns:1fr}}
 [hidden]{display:none!important}
+.gsearch{margin:0 0 8px}.gsearch input,.gsearch gmp-place-autocomplete{width:100%}

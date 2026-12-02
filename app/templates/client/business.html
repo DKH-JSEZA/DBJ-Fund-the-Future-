@@ -39,6 +39,7 @@
     <p class="small muted" style="margin:0 0 8px">{{ t('loc_body') }}</p>
     <div class="loc-actions"><button class="btn ghost small" type="button" data-locate>{{ icon('target') }} {{ t('loc_use_mine') }}</button>
       {% if maps_key %}<button class="btn ghost small" type="button" data-gmap-open>{{ icon('map') }} {{ t('loc_open_map') }}</button>{% endif %}</div>
+    {% if maps_key %}<div class="gsearch" data-gsearch data-placeholder="{{ t('loc_search') }}" hidden></div>{% endif %}
     <div class="gmap" data-gmap hidden></div>
     <svg class="jmap" data-jmap viewBox="0 0 470 199" role="img" aria-label="{{ t('loc_map_label') }}">
       <rect width="470" height="199" rx="12" fill="#dff1f1"/>

@@ -42,7 +42,7 @@ async def security_headers(request: Request, call_next):
         g_img = " https://*.googleapis.com https://*.gstatic.com https://*.google.com" if maps else ""
         g_style = " https://fonts.googleapis.com" if maps else ""
         g_font = " https://fonts.gstatic.com" if maps else ""
-        g_connect = " https://maps.googleapis.com" if maps else ""
+        g_connect = " https://maps.googleapis.com https://places.googleapis.com" if maps else ""
         response.headers["Content-Security-Policy"] = (
             f"default-src 'self'; img-src 'self' data: blob:{g_img}; style-src 'self' 'unsafe-inline'{g_style}; "
             f"font-src 'self'{g_font}; script-src 'self'{g_script}; connect-src 'self'{g_connect}; "

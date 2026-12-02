@@ -21,3 +21,7 @@ services:
         value: /tmp/uploads
       - key: FX_PROVIDER
         value: boj
+      # Optional: live Google map and address search on the Fit form. Render asks for the value when you
+      # deploy; leave it blank to use the built-in Jamaica map. Never commit a real key to the repo.
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
