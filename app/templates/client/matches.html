@@ -22,7 +22,8 @@
 </details>
 {% endmacro %}
 {% block content %}
-{{ journey('matches', t(greeting) ~ (', ' ~ user.full_name.split()[0] if user.full_name else ''), biz.name) }}
+{{ journey('matches', t(greeting) ~ (', ' ~ user.full_name.split()[0] if user and user.full_name else ''), biz.name) }}
+{% if guest %}<div class="notice guest guestbar"><div>{{ icon('id') }} <b>{{ t('guest_bar') }}</b><br><span class="small">{{ t('guest_bar_sub') }}</span></div><a class="btn" href="/register?next=/matches">{{ t('guest_create') }} {{ icon('arrow') }}</a></div>{% endif %}
 <div class="grid g2">
   <div class="card dark">
     <p class="eyebrow" style="color:var(--gold-light)">{{ t('readiness') }}</p>
@@ -78,7 +79,7 @@
     <p class="muted" style="margin:0">{{ m.summary }}</p>
     {{ terms(m) }}
     {{ why(m) }}
-    <p style="margin:12px 0 0">{% if m.can_apply_here %}<a class="btn primary" href="/apply/{{ m.id }}">{{ t('apply_now') }}{% if m.suggested_amount %} · {{ m.suggested_amount|jmd_short }}{% endif %} {{ icon('arrow') }}</a>{% else %}<a class="btn ghost" href="{{ m.apply_url }}" target="_blank" rel="noopener">{{ t('how_to_apply') }}</a>{% endif %}</p>
+    <p style="margin:12px 0 0">{% if m.can_apply_here %}<a class="btn primary" href="{{ '/register?next=/apply/' ~ m.id if guest else '/apply/' ~ m.id }}">{{ t('apply_now') }}{% if m.suggested_amount %} · {{ m.suggested_amount|jmd_short }}{% endif %} {{ icon('arrow') }}</a>{% else %}<a class="btn ghost" href="{{ m.apply_url }}" target="_blank" rel="noopener">{{ t('how_to_apply') }}</a>{% endif %}</p>
   </div></div>
 </div>
 {% endfor %}

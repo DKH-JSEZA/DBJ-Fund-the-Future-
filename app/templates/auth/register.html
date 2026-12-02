@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="card" style="max-width:520px;margin:0 auto">
-  <p class="eyebrow">Step 1 of 4</p>
+  <p class="eyebrow">{{ "Last step before you apply" if has_guest else "Step 1 of 4" }}</p>
   <h1>{{ t('nav_register') }}</h1>
+  {% if has_guest %}<div class="notice guest">✓ {{ t('guest_carry') }}</div>{% endif %}
   <p class="muted">Your account keeps your business profile, applications and wallet in one place.</p>
   {% if errors %}<div class="errors">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
   <form method="post" action="/register">
+    {% if form.get('next') %}<input type="hidden" name="next" value="{{ form['next'] }}">{% endif %}
     {% if form.get('for') %}<input type="hidden" name="for" value="{{ form['for'] }}">{% endif %}
     <div class="field"><label for="full_name">{{ t('full_name') }}</label><input id="full_name" type="text" name="full_name" value="{{ form.full_name or '' }}" autocomplete="name" required></div>
     <div class="field"><label for="email">{{ t('email') }}</label><input id="email" type="email" name="email" value="{{ form.email or '' }}" autocomplete="email" required></div>

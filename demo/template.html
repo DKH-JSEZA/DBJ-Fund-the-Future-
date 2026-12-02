@@ -226,6 +226,7 @@ details.sect[open] .chev{transform:rotate(-135deg);margin-bottom:-4px}
 details.sect[open]>summary{border-bottom:1px solid var(--line);margin-bottom:12px}
 details.sect .card{box-shadow:none}
 .sendone>summary{cursor:pointer}.sendone[open]>summary{margin-bottom:6px}.sendone-form{margin-top:12px;border-top:1px solid var(--line);padding-top:14px}.loans-full .calc{margin-top:0}
+.notice.guest{border-left:4px solid var(--green)}.guestbar{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}.guestbar .btn{white-space:nowrap}
 .notice.picked{display:flex;gap:8px;align-items:center;background:light-dark(#e4f2f2,#14352a);border:1px solid light-dark(#bfdede,#2c6b52);color:light-dark(inherit,#a8e8c6);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chips2 span{background:var(--card);border:1px solid #efdcb4;border-radius:999px;padding:4px 10px;font-size:13px}
 .locbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px}.locbox .ic{color:#C2552F}
@@ -417,7 +418,7 @@ function chrome(view) {
   const client = S.role === "client";
   $("#simbar").textContent = "Live demo running in your browser. Data is simulated and stays on this device. No real money moves.";
   $("#nav").className = "desk" + (client ? " client" : "");
-  $("#nav").innerHTML = (client && !S.account ? [["account",t("nav_register")]] : client ? CLIENT_NAV() : OFFICER_NAV()).map(([k,l]) => `<a href="#${k}" class="${view===k?"on":""}">${esc(l)}</a>`).join("");
+  $("#nav").innerHTML = (client && !S.account ? [["business",t("nav_fit")],...(S.saved?[["matches",t("nav_matches")]]:[]),["account",t("nav_register")]] : client ? CLIENT_NAV() : OFFICER_NAV()).map(([k,l]) => `<a href="#${k}" class="${view===k?"on":""}">${esc(l)}</a>`).join("");
   $("#tabs").className = "tabbar" + (client && S.account ? " show" : "");
   $("#tabs").innerHTML = CLIENT_NAV().map(([k,l]) => `<a href="#${k}" class="${view===k?"on":""}">${svg(k)}${esc(l)}</a>`).join("");
   $("#footsafe").innerHTML = `<div class="safe"><p class="ft">${ic("shield")} ${esc(t("stay_safe"))}</p><ul><li>${esc(t("scam_1"))}</li><li>${esc(t("scam_2"))}</li><li>${esc(t("scam_3"))}</li></ul></div>`; $("#ptitle").textContent = t("partners");
@@ -435,7 +436,7 @@ function chrome(view) {
 function shade(hex, k) { const n = parseInt(hex.slice(1), 16); let c = [n>>16, n>>8&255, n&255];
   c = c.map(v => Math.round(k < 0 ? v*(1+k) : v + (255-v)*k)); return "#" + c.map(v => v.toString(16).padStart(2,"0")).join(""); }
 function track(step) {
-  const steps = [["account","Account","shield"],["business",t("j_fit"),"store"],["matches",t("j_matches"),"star"],["ask",t("j_ask"),"chat"],["apps",t("j_apply"),"doc"],["wallet",t("j_wallet"),"wallet"]];
+  const steps = [["business",t("j_fit"),"store"],["matches",t("j_matches"),"star"],["account","Account","shield"],["ask",t("j_ask"),"chat"],["apps",t("j_apply"),"doc"],["wallet",t("j_wallet"),"wallet"]];
   const JK = {account:"acct",business:"fit",matches:"matches",ask:"ask",apps:"apply",wallet:"wallet"};
   const done = {account:!!S.account, business:S.saved, matches:S.saved, ask:S.chat.some(m=>m.role==="user"), apps:S.apps.length>0, wallet:S.ledger.length>0};
   return `<nav class="stepper" aria-label="Your progress">${steps.map(([k,l,i]) => `<a href="#${k}" class="s j-${JK[k]} ${done[k]?"done":""} ${step===k?"on":""}" ${step===k?'aria-current="step"':""}><span class="dot">${done[k]&&step!==k?ic("check"):ic(i)}</span><span class="lbl">${esc(l)}</span></a>`).join("")}</nav>`;
@@ -455,17 +456,17 @@ const TILES = () => [[D.photos.owner||D.illus.baker,"tile_start","target","for-"
   [D.photos.butcher,"tile_cash","coins","for-working_capital"],[D.photos.support||D.illus.officer,"tile_talk","headset","ask"]].filter(x => x[0]);
 V.home = () => `
 <section class="hero${D.photos.hero?" has-photo":""}" ${D.photos.hero?`style="--heroimg:url(${D.photos.hero})"`:""}><div><p class="eyebrow">Development Bank of Jamaica</p><h1>${esc(t("hero_title"))}</h1><p>${esc(t("hero_body"))}</p>
-<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="#${S.account?"business":"account"}">${esc(t("cta_start"))} ${ic("arrow")}</a>${S.account?"":`<a class="btn ghost onhero" href="#account">${esc(t("cta_login"))}</a>`}</div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="#business">${esc(t("cta_start"))} ${ic("arrow")}</a>${S.account?"":`<a class="btn ghost onhero" href="#account">${esc(t("cta_login"))}</a>`}</div></div>
 <!--SCENE--></section>
 <header class="sec-head"><h2>${esc(t("story_title"))}</h2><p class="muted">${esc(t("story_body"))}</p></header>
 <div class="card story"><p class="eyebrow">${esc(t("tiles_title"))}</p><div class="illus tiles many">${TILES().map(([img,cap,i,href])=>href==="ask"?`<div class="tile talk"><img src="${img}" alt="" width="240" height="200"><div class="cap talkcap"><span class="tt">${ic(i)} ${esc(t(cap))}</span><span class="opts"><a class="opt" href="#ask">${ic("chat")} ${esc(t("web_chat"))}</a><a class="opt wa" href="${WA()}" target="_blank" rel="noopener">${ic("whatsapp")} WhatsApp</a></span></div></div>`:`<a class="tile" href="#${href}"><img src="${img}" alt="" width="240" height="200"><span class="cap">${ic(i)} ${esc(t(cap))} ${ic("arrow")}</span></a>`).join("")}</div></div>
 <section class="card howto"><h2>${esc(t("how_title"))}</h2><ol class="flow">${[["fit","store"],["matches","star"],["ask","chat"],["wallet","wallet"]].map(([k,i],n)=>`<li class="j-${k}"><span class="bub">${ic(i)}<span class="num">${n+1}</span></span><div><b>${esc(t("step"+(n+1)))}</b><span class="sub">${esc(t("step"+(n+1)+"_sub"))}</span></div></li>`).join("")}</ol></section>
 <section class="helpbtns"><h2>${ic("headset")} ${esc(t("help_title"))}</h2><div class="hbrow">
-<a class="hb" href="#${S.account?"business":"account"}">${ic("id")}<span><b>${esc(t("hb_nids"))}</b><small>${esc(t("hb_nids_sub"))}</small></span>${ic("arrow")}</a>
+<a class="hb" href="#business">${ic("id")}<span><b>${esc(t("hb_nids"))}</b><small>${esc(t("hb_nids_sub"))}</small></span>${ic("arrow")}</a>
 <a class="hb" href="#ask">${ic("chat")}<span><b>${esc(t("hb_talk"))}</b><small>${esc(t("hb_talk_sub"))}</small></span>${ic("arrow")}</a>
 <a class="hb" href="https://www.google.com/maps/search/?api=1&query=JBDC+or+credit+union+near+me" target="_blank" rel="noopener">${ic("pin")}<span><b>${esc(t("hb_office"))}</b><small>${esc(t("hb_office_sub"))}</small></span>${ic("arrow")}</a></div></section>`;
 
-V.account = () => `${track("account")}<div class="card" style="max-width:520px;margin:0 auto"><p class="eyebrow">Step 1 of 4</p><h1>${esc(t("nav_register"))}</h1><p class="muted">Your account keeps your business profile, applications and wallet in one place.</p>
+V.account = () => `${track("account")}<div class="card" style="max-width:520px;margin:0 auto"><p class="eyebrow">${S.saved?"Last step before you apply":"Create your account"}</p><h1>${esc(t("nav_register"))}</h1>${S.saved?`<div class="notice guest">${ic("check")} ${esc(t("guest_carry"))}</div>`:""}<p class="muted">Your account keeps your business profile, applications and wallet in one place.</p>
 <form id="acctform"><div id="acerr"></div>${fld("full_name",esc(t("full_name")),`<input type="text" id="full_name" name="full_name" value="Marcia Thompson" autocomplete="off">`)}
 ${fld("email",esc(t("email")),`<input type="email" id="email" name="email" value="marcia@bakery.demo" autocomplete="off">`)}
 ${fld("phone",esc(t("phone")),`<input type="text" id="phone" name="phone" value="876-555-0142" autocomplete="off">`,"optional, for SMS updates")}
@@ -511,7 +512,7 @@ V.business = () => { const st = S.fitStep || 0, b = S.biz, on = i => st === i ? 
   const left = b.monthly_inflow - b.monthly_outflow - b.existing_debt_monthly;
   const why = x => `<p class="why">${esc(t("why_we_ask"))}: ${esc(x)}</p>`;
   return `${track("business")}${jhead("business", t("step1"), t("fit_intro"))}
-${S.pre && ref.purposes[S.pre] ? `<div class="notice picked">${ic(PICONS[S.pre]||"star")} ${esc(t("preselect_note").replace("{x}", ref.purposes[S.pre]))}</div>` : ""}<div id="ferr"></div><ol class="fprog">${[t("fit_s1"),t("fit_s2"),t("fit_s3")].map((x,i)=>`<li class="${i===st?"on":i<st?"done":""}">${i+1}. ${esc(x)}</li>`).join("")}</ol>
+${S.account ? "" : `<div class="notice guest">${ic("check")} ${esc(t("guest_note"))}</div>`}${S.pre && ref.purposes[S.pre] ? `<div class="notice picked">${ic(PICONS[S.pre]||"star")} ${esc(t("preselect_note").replace("{x}", ref.purposes[S.pre]))}</div>` : ""}<div id="ferr"></div><ol class="fprog">${[t("fit_s1"),t("fit_s2"),t("fit_s3")].map((x,i)=>`<li class="${i===st?"on":i<st?"done":""}">${i+1}. ${esc(x)}</li>`).join("")}</ol>
 <form id="bizform">
 <section class="card j-fit" ${on(0)}><h2>${ic("store")} 1. ${esc(t("fit_s1"))}</h2>${fld("name",esc(t("q_name")),`<input type="text" id="name" name="name" value="${esc(b.name)}" placeholder="${esc(t("q_name_eg"))}">`)}
 <div class="grid">${fld("sector",esc(t("q_sector")),sel("sector",ref.sectors,b.sector))}${fld("parish",esc(t("q_parish")),sel("parish",ref.parishes,b.parish))}</div>
@@ -557,7 +558,7 @@ V.matches = () => {
   if (!S.saved) return `${track("matches")}<div class="card"><h2>First, tell us about your business</h2><a class="btn" href="#business">Start</a></div>`;
   const p = profile(S.biz), f = assess(p), M = match(p);
   const fin = M.filter(m => m.status !== "no" && m.kind === "loan"), gr = M.filter(m => m.status !== "no" && m.kind === "grant"), inc = M.filter(m => m.status !== "no" && m.kind === "incentive"), sup = M.filter(m => m.status !== "no" && !["loan","grant","incentive"].includes(m.kind)), no = M.filter(m => m.status === "no");
-  return `${track("matches")}${jhead("matches", greeting() + (S.account ? ", " + S.account.name.split(" ")[0] : ""), S.biz.name)}
+  return `${track("matches")}${jhead("matches", greeting() + (S.account ? ", " + S.account.name.split(" ")[0] : ""), S.biz.name)}${S.account?"":`<div class="notice guest guestbar"><div>${ic("id")} <b>${esc(t("guest_bar"))}</b><br><span class="small">${esc(t("guest_bar_sub"))}</span></div><a class="btn" href="#account">${esc(t("guest_create"))} ${ic("arrow")}</a></div>`}
 <div class="grid"><div class="card dark pop"><p class="eyebrow">${esc(t("readiness"))}</p><div style="display:flex;align-items:flex-end;gap:14px"><span class="score">${f.score}</span><span class="grade">${esc(t("grade"))} ${f.grade}</span></div>
 <p>${f.size_class[0].toUpperCase()+f.size_class.slice(1)} business · ${esc(ref.sectors[S.biz.sector])} · ${esc(S.biz.parish)}</p>
 <p class="small" style="opacity:.85">${autoOK(f.grade)?"Strong fit. Smaller loans with connected lenders can be approved automatically today.":"A facilitation officer will review your application the same day and help you strengthen it."}</p></div>
@@ -725,7 +726,8 @@ function render(keepScroll) {
   if (S.role === "officer" && !["desk","programmes","tweaks"].includes(h)) h = "desk";
   if (h.startsWith("for-")) { const k = h.slice(4); S.pre = ref.purposes[k] ? k : "";
     if (S.pre) { const ps = (S.biz.funding_purposes || []).filter(x => x !== S.pre); S.biz.funding_purposes = [S.pre, ...ps]; S.biz.funding_purpose = S.pre; }
-    S.fitStep = 0; save(); location.replace("#" + (S.account ? "business" : "account")); return; }
+    S.fitStep = 0; save(); location.replace("#business"); return; }
+  if (h.startsWith("apply-") && !S.account && S.role === "client") { S.after = h; save(); location.replace("#account"); return; }
   let html, view = h;
   if (h.startsWith("apply-")) { html = V.apply(h.slice(6)); view = "matches"; }
   else if (h.startsWith("app-")) { html = V.app(+h.slice(4)); view = "apps"; }
@@ -775,7 +777,7 @@ document.addEventListener("submit", e => { e.preventDefault(); const f = e.targe
     if (!fd.get("consent")) errs.push("Please agree to the privacy notice so we can create your account.");
     if (String(fd.get("full_name")).trim().length < 3) errs.push("Enter your full name.");
     if (errs.length) { $("#acerr").innerHTML = `<div class="errs">${errs.map(esc).join("<br>")}</div>`; return; }
-    S.account = {name:String(fd.get("full_name")), email:String(fd.get("email")), share:!!fd.get("share"), at:now()}; save(); location.hash = "business"; }
+    S.account = {name:String(fd.get("full_name")), email:String(fd.get("email")), share:!!fd.get("share"), at:now()}; const go = S.after || (S.saved ? "matches" : "business"); S.after = ""; save(); location.hash = go; toast(S.saved ? "Account created. Your fit check answers are saved to it." : "Account created."); }
   if (f.id === "bizform") { if (!readFit(f)) return; S.fitStep = 0; S.saved = true; save();
     if (S.biz.nids_status === "failed") { render(); return; } location.hash = "matches"; toast(nidsOK() ? "Saved. Your National ID was confirmed, so no documents are needed." : "Saved."); }
   if (f.id === "applyform") { const g = D.programmes.find(x => x.id === f.dataset.id); let amt = Math.round(toJMD(numOf(fd.get("amount")))); const errs = [];

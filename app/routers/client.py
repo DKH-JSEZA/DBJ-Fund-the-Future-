@@ -11,7 +11,7 @@ from app.db import get_db
 from app.models import (Application, AuditLog, Business, ChatMessage, Consent, Escalation, FitAssessment, User,
                         UserSession, WalletEntry, utcnow)
 from app.rules.engine import get_rules
-from app.security import audit, current_user, decrypt_field, encrypt_field, mask, verify_csrf
+from app.security import audit, current_user, current_user_optional, decrypt_field, encrypt_field, mask, verify_csrf
 from app.services import assistant as assistant_svc
 from app.services import decisioning
 from app.services import fit as fitsvc
@@ -20,6 +20,8 @@ from app.services import nids as nidssvc
 from app.services import tiers
 from app.services import wallet as walletsvc
 from app.services import fx
+from app.services import guest
+from starlette.datastructures import FormData
 from app.services.money import fmt, from_cents, repayment_schedule, to_cents
 from app.config import get_settings
 from app.web import render
@@ -47,22 +49,35 @@ def _latest_fit(db: Session, biz: Business) -> FitAssessment | None:
 
 
 # ------------------------------------------------------------------ Step 1: Fit
+def _guest_ok(user: User | None) -> None:
+    if user and user.role != "client":
+        raise HTTPException(403, "This page is for business owners. Officers use the officer desk.")
+
+
+def _guest_biz(request: Request, rules) -> Business | None:
+    """Rebuild a guest's business from their signed fit-check cookie. Never saved to the database."""
+    items = guest.unpack(request.cookies.get(guest.COOKIE))
+    if not items:
+        return None
+    biz = Business(sector="services", parish="Kingston")
+    errors = _fill(biz, FormData(items), rules)
+    return None if errors else biz
+
+
 @router.get("/business")
-def business_form(request: Request, db: Session = Depends(get_db), user: User = Depends(_client)):
-    biz = _business(db, user)
+def business_form(request: Request, db: Session = Depends(get_db), user: User | None = Depends(current_user_optional)):
+    _guest_ok(user)
+    biz = _business(db, user) if user else _guest_biz(request, get_rules())
     pre = request.query_params.get("for", "")
     preselect = pre if pre in get_rules().reference["purposes"] else ""
     return render(request, "client/business.html", biz=biz, preselect=preselect, trn_masked=mask(decrypt_field(biz.trn_encrypted)) if biz else "",
                   nin_masked=mask(decrypt_field(biz.nin_encrypted)) if biz else "", errors=[], notes=[])
 
 
-@router.post("/business", dependencies=[Depends(verify_csrf)])
-async def business_save(request: Request, db: Session = Depends(get_db), user: User = Depends(_client)):
-    form = await request.form()
-    rules = get_rules()
+def _fill(biz: Business, form, rules) -> list[str]:
+    """Copy the Fit form answers onto a business. Shared by account holders and guests."""
     errors = []
     ref = rules.reference
-    biz = _business(db, user) or Business(owner_id=user.id, sector="services", parish="Kingston")
     biz.name = (form.get("name") or "").strip()[:200]
     if not biz.name:
         errors.append("Enter your business name.")
@@ -110,6 +125,25 @@ async def business_save(request: Request, db: Session = Depends(get_db), user: U
         biz.annual_revenue_cents = biz.monthly_inflow_cents * 12  # "rough is fine": a normal month times twelve
     for f in BOOL_FIELDS:
         setattr(biz, f, form.get(f) == "on")
+    return errors
+
+
+@router.post("/business", dependencies=[Depends(verify_csrf)])
+async def business_save(request: Request, db: Session = Depends(get_db), user: User | None = Depends(current_user_optional)):
+    _guest_ok(user)
+    form = await request.form()
+    rules = get_rules()
+    if not user:  # guest fit check: nothing stored server-side, answers ride in a signed cookie
+        biz = Business(sector="services", parish="Kingston")
+        errors = _fill(biz, form, rules)
+        if errors:
+            return render(request, "client/business.html", status_code=400, biz=biz, trn_masked="", nin_masked="",
+                          errors=errors, notes=[])
+        resp = RedirectResponse("/matches", status_code=303)
+        guest.set_cookie(resp, guest.pack(form))
+        return resp
+    biz = _business(db, user) or Business(owner_id=user.id, sector="services", parish="Kingston")
+    errors = _fill(biz, form, rules)
     trn = (form.get("trn") or "").replace("-", "").replace(" ", "")
     if trn:
         if not trn.isdigit() or len(trn) != 9:
@@ -154,9 +188,33 @@ async def business_save(request: Request, db: Session = Depends(get_db), user: U
 
 
 # ------------------------------------------------------------------ Step 2 & 4: matches, ranked
+def import_guest_fit(db: Session, user: User, request: Request) -> bool:
+    """After sign-up or log-in, turn a guest's fit check into their saved business profile."""
+    if user.role != "client" or _business(db, user):
+        return False
+    rules = get_rules()
+    items = guest.unpack(request.cookies.get(guest.COOKIE))
+    if not items:
+        return False
+    biz = Business(owner_id=user.id, sector="services", parish="Kingston")
+    if _fill(biz, FormData(items), rules):
+        return False
+    db.add(biz)
+    db.flush()
+    profile = fitsvc.build_profile(biz, rules)
+    result = fitsvc.assess(profile, rules)
+    db.add(FitAssessment(business_id=biz.id, size_class=result["size_class"], readiness_score=result["readiness_score"],
+                         risk_grade=result["risk_grade"], factors=result["factors"],
+                         matches=matching.match(profile, rules), rules_version=rules.version))
+    audit(db, user, "business.saved", "business", biz.id, request=request, source="guest_fit_check")
+    db.commit()
+    return True
+
+
 @router.get("/matches")
-def matches_page(request: Request, db: Session = Depends(get_db), user: User = Depends(_client)):
-    biz = _business(db, user)
+def matches_page(request: Request, db: Session = Depends(get_db), user: User | None = Depends(current_user_optional)):
+    _guest_ok(user)
+    biz = _business(db, user) if user else _guest_biz(request, get_rules())
     if not biz:
         return RedirectResponse("/business", status_code=303)
     rules = get_rules()
@@ -168,7 +226,7 @@ def matches_page(request: Request, db: Session = Depends(get_db), user: User = D
         m["tier"] = tiers.tier_for(m["suggested_amount"] or 0, rules) if m["kind"] == "loan" else None
     groups = matching.split(found)
     return render(request, "client/matches.html", biz=biz, fit=fit, profile=profile,
-                  checklist=fitsvc.readiness_checklist(profile, biz), approval_tiers=tiers.tiers(rules), **groups)
+                  checklist=fitsvc.readiness_checklist(profile, biz), approval_tiers=tiers.tiers(rules), guest=not user, **groups)
 
 
 # ------------------------------------------------------------------ Apply

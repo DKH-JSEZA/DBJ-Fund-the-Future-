@@ -229,5 +229,10 @@
   "calc_moratorium": "Interest-only months at the start",
   "calc_monthly": "Monthly payment",
   "calc_total": "Total you pay back",
-  "calc_interest": "Total interest"
+  "calc_interest": "Total interest",
+  "guest_note": "No account needed to check your fit. Create one only when you're ready to apply, and we'll carry your answers over.",
+  "guest_bar": "You're checking as a guest.",
+  "guest_bar_sub": "Create a free account to apply. Everything you filled in comes with you, so you won't type it twice.",
+  "guest_create": "Create account to apply",
+  "guest_carry": "Your fit check answers will be saved to your new account."
 }

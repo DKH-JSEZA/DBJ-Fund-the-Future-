@@ -20,6 +20,7 @@
 {{ journey('fit', t('step1'), t('fit_intro')) }}
 {% if errors %}<div class="errors" role="alert">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
 {% if notes %}<div class="errors" role="alert">{% for n in notes %}<div>{{ n }}</div>{% endfor %}<div>Your other answers are saved. <a href="/matches">See your matches</a> or try the ID again.</div></div>{% endif %}
+{% if not user %}<div class="notice guest">{{ icon('check') }} {{ t('guest_note') }}</div>{% endif %}
 {% if preselect %}<div class="notice picked">{{ icon(purpose_icons.get(preselect, 'star')) }} {{ t('preselect_note') | replace('{x}', ref.purposes[preselect]) }}</div>{% endif %}
 <div class="offline" data-offline hidden>You're offline. Keep going: your answers are saved on this phone and you can send them when you're back online.</div>
 
@@ -57,7 +58,7 @@
   </div>
   {{ sel('registration_type', ref.registration_types, biz.registration_type if biz else 'sole_trader', t('q_registered'), t('q_registered_hint')) }}
 
-  <div class="idbox">
+  {% if user %}<div class="idbox">
     <p class="idhead"><b>{{ icon('id') }} {{ t('nids_title') }}</b> <span class="pill ok">{{ t('nids_badge') }}</span></p>
     {% if biz and biz.nids_status == 'verified' %}
       <p class="small"><b>✓</b> {{ t('nids_verified') }} ({{ nin_masked if biz.nids_method == 'number' else '📷' }})</p>
@@ -69,7 +70,7 @@
       <div class="field"><label for="nids_card">{{ t('nids_upload') }} <span class="hint">{{ t('nids_upload_hint') }}</span></label><input id="nids_card" type="file" name="nids_card" accept="image/*,application/pdf" capture="environment" data-shrink></div>
     </div>
     {{ why(t('why_nids')) }}
-  </div>
+  </div>{% endif %}
   <div class="stepnav"><span></span><button class="btn" type="button" data-next>{{ t('next_money') }} {{ icon('arrow') }}</button></div>
 </section>
 
@@ -109,7 +110,7 @@
       {{ money('collateral_value', 'Things you could pledge', 'land, vehicle, equipment. 0 is fine') }}
     </div>
     <div class="grid g2">
-      <div class="field"><label for="trn">TRN <span class="hint">{% if trn_masked %}on file: {{ trn_masked }}. Blank keeps it{% else %}9 digits. NIDS fills it in for you{% endif %}</span></label><input id="trn" type="text" inputmode="numeric" name="trn" autocomplete="off" maxlength="11"></div>
+      {% if user %}<div class="field"><label for="trn">TRN <span class="hint">{% if trn_masked %}on file: {{ trn_masked }}. Blank keeps it{% else %}9 digits. NIDS fills it in for you{% endif %}</span></label><input id="trn" type="text" inputmode="numeric" name="trn" autocomplete="off" maxlength="11"></div>{% endif %}
       <div class="field"><label for="jamaican_owned_pct">% owned by Jamaicans</label><input id="jamaican_owned_pct" type="number" min="0" max="100" name="jamaican_owned_pct" value="{{ biz.jamaican_owned_pct if biz else 100 }}"></div>
     </div>
   </details>

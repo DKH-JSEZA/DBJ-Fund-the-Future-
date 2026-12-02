@@ -11,6 +11,7 @@ from app.rules.engine import get_rules
 from app.security import (SESSION_COOKIE, _aware, audit, create_session, current_user_optional, destroy_session,
                           find_user_by_email, hash_password, password_problems, set_session_cookie, verify_csrf,
                           verify_password)
+from app.services import guest
 from app.services.wallet import get_or_create_wallet
 from app.web import locale_for, render
 
@@ -29,14 +30,17 @@ def _purpose(key: str | None) -> str:
 
 @router.get("/register")
 def register_form(request: Request):
-    return render(request, "auth/register.html", form={"for": _purpose(request.query_params.get("for"))}, errors=[])
+    nxt = request.query_params.get("next")
+    return render(request, "auth/register.html", errors=[], has_guest=bool(guest.unpack(request.cookies.get(guest.COOKIE))),
+                  form={"for": _purpose(request.query_params.get("for")), "next": _safe_next(nxt) if nxt else ""})
 
 
 @router.post("/register")
 def register(request: Request, db: Session = Depends(get_db),
              full_name: str = Form(...), email: str = Form(...), phone: str = Form(""),
              password: str = Form(...), consent_account: bool = Form(False),
-             consent_share: bool = Form(False), for_purpose: str = Form("", alias="for")):
+             consent_share: bool = Form(False), for_purpose: str = Form("", alias="for"),
+             next: str = Form("")):
     errors = password_problems(password)
     email_n = email.strip().lower()
     if "@" not in email_n or len(email_n) > 254:
@@ -49,7 +53,9 @@ def register(request: Request, db: Session = Depends(get_db),
         errors.append("An account with that email already exists. Try logging in.")
     if errors:
         return render(request, "auth/register.html", status_code=400, errors=errors,
-                      form={"full_name": full_name, "email": email, "phone": phone, "for": _purpose(for_purpose)})
+                      has_guest=bool(guest.unpack(request.cookies.get(guest.COOKIE))),
+                      form={"full_name": full_name, "email": email, "phone": phone, "for": _purpose(for_purpose),
+                            "next": _safe_next(next) if next else ""})
     user = User(full_name=full_name.strip(), email=email_n, phone=phone.strip() or None,
                 password_hash=hash_password(password), locale=locale_for(request))
     db.add(user)
@@ -62,8 +68,16 @@ def register(request: Request, db: Session = Depends(get_db),
     db.commit()
     token = create_session(db, user, request)
     pick = _purpose(for_purpose)
-    resp = RedirectResponse(f"/business?for={pick}" if pick else "/business", status_code=303)
+    from app.routers.client import import_guest_fit
+    carried = import_guest_fit(db, user, request)
+    if carried:
+        dest = _safe_next(next) if next else "/matches"
+    else:
+        dest = f"/business?for={pick}" if pick else "/business"
+    resp = RedirectResponse(dest, status_code=303)
     set_session_cookie(resp, token)
+    if carried:
+        resp.delete_cookie(guest.COOKIE)
     return resp
 
 
@@ -95,9 +109,13 @@ def login(request: Request, db: Session = Depends(get_db), email: str = Form(...
     audit(db, user, "auth.login", "user", user.id, request=request)
     db.commit()
     token = create_session(db, user, request)
+    from app.routers.client import import_guest_fit
+    carried = import_guest_fit(db, user, request)
     dest = "/officer" if user.role in ("officer", "admin") else _safe_next(next)
     resp = RedirectResponse(dest, status_code=303)
     set_session_cookie(resp, token)
+    if carried or request.cookies.get(guest.COOKIE):
+        resp.delete_cookie(guest.COOKIE)
     return resp
 
 

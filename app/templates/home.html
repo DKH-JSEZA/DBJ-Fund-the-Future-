@@ -4,7 +4,7 @@
   <p class="eyebrow" style="color:var(--gold-light)">Development Bank of Jamaica</p>
   <h1>{{ t('hero_title') }}</h1>
   <p class="lead">{{ t('hero_body') }}</p>
-  <p style="margin-top:22px"><a class="btn" href="{{ '/business' if user else '/register' }}">{{ t('cta_start') }}</a>
+  <p style="margin-top:22px"><a class="btn" href="/business">{{ t('cta_start') }}</a>
   {% if not user %} <a class="btn ghost" style="color:#FAF6EE;border-color:#FAF6EE" href="/login">{{ t('cta_login') }}</a>{% endif %}</p>
 </div>
 <svg class="scene" viewBox="0 0 420 240" role="img" aria-label="Sunset over the Blue Mountains and the Kingston skyline, with the sea, a palm tree and a small corner shop">
@@ -26,7 +26,7 @@
 </svg>
 </section>
 {% if request.query_params.get('deleted') %}<div class="notice">Your account and personal data have been deleted.</div>{% endif %}
-{% set start = '/business' if user else '/register' %}
+{% set start = '/business' %}
 {% set tiles = [
   ('owner', 'photos/owner.jpg' if photos.owner else 'illus/baker.svg', 'tile_start', 'target', start),
   ('rebuild', 'photos/rebuild.jpg' if photos.rebuild else 'illus/builder.svg', 'tile_rebuild', 'hammer', start ~ '?for=rebuild'),
@@ -60,7 +60,7 @@
 </div>
 <section class="helpbtns"><h2>{{ icon('headset') }} {{ t('help_title') }}</h2>
 <div class="hbrow">
-  <a class="hb" href="{{ '/business' if user else '/register' }}">{{ icon('id') }}<span><b>{{ t('hb_nids') }}</b><small>{{ t('hb_nids_sub') }}</small></span>{{ icon('arrow') }}</a>
+  <a class="hb" href="/business">{{ icon('id') }}<span><b>{{ t('hb_nids') }}</b><small>{{ t('hb_nids_sub') }}</small></span>{{ icon('arrow') }}</a>
   <a class="hb" href="{{ '/assistant' if user else '/login?next=/assistant' }}">{{ icon('chat') }}<span><b>{{ t('hb_talk') }}</b><small>{{ t('hb_talk_sub') }}</small></span>{{ icon('arrow') }}</a>
   <a class="hb" href="https://www.google.com/maps/search/?api=1&query=JBDC+or+credit+union+near+me" target="_blank" rel="noopener">{{ icon('pin') }}<span><b>{{ t('hb_office') }}</b><small>{{ t('hb_office_sub') }}</small></span>{{ icon('arrow') }}</a>
 </div></section>
