@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ t('nav_privacy') }}</h1>
+<div class="card"><p>We follow Jamaica's Data Protection Act, 2020. Your TRN and bank details are encrypted. Lenders only see your profile when you apply to them and agree to share it. Officers' access to your data is logged.</p></div>
+<div class="grid g2">
+<div class="card"><p class="eyebrow">Your consents</p>
+<table><tbody>{% for c in consents %}<tr><td>{{ c.purpose|replace('_',' ') }}</td><td class="small">{{ c.granted_at|dt }}{% if c.withdrawn_at %} · withdrawn {{ c.withdrawn_at|dt }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><p class="eyebrow">Your rights</p>
+<p><a class="btn ghost" href="/privacy/export">Download all my data (JSON)</a></p>
+<form method="post" action="/privacy/delete"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<p class="small">Delete my account. Personal details are erased. Loan records are kept without your name for the period the law requires.</p>
+{% if request.query_params.get('err') %}<div class="errors">Type DELETE to confirm.</div>{% endif %}
+<div class="field"><label for="confirm">Type DELETE to confirm</label><input id="confirm" type="text" name="confirm" autocomplete="off"></div>
+<button class="btn red" type="submit">Delete my account</button></form></div>
+</div>
+{% endblock %}

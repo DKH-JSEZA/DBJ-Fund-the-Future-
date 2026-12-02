@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ t('app_name') }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/css/app.css">
+<script src="/static/js/app.js" defer></script>
+</head>
+<body>
+{% if mock_mode %}<div class="mockbar">Prototype: identity, credit bureau, bank and payment connections are simulated. No real money moves.</div>{% endif %}
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">DBJ <span>Finance Finder</span></a>
+  <nav class="main {{ 'has-tabbar' if user and user.role == 'client' }}" aria-label="Main">
+    {% if user and user.role == 'client' %}
+      <a href="/business">{{ t('nav_fit') }}</a>
+      <a href="/matches">{{ t('nav_matches') }}</a>
+      <a href="/assistant">{{ t('nav_assistant') }}</a>
+      <a href="/applications">{{ t('nav_applications') }}</a>
+      <a href="/wallet">{{ t('nav_wallet') }}</a>
+    {% elif user %}
+      <a href="/officer">{{ t('nav_officer') }}</a>
+      <a href="/officer/programmes">Programmes</a>
+      {% if user.role == 'admin' %}<a href="/officer/audit">Audit log</a>{% endif %}
+    {% else %}
+      <a href="/login">{{ t('nav_login') }}</a>
+      <a href="/register">{{ t('nav_register') }}</a>
+    {% endif %}
+    {% if user %}
+      <form method="post" action="/logout" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit">{{ t('nav_logout') }}</button></form>
+    {% endif %}
+  </nav>
+  <div class="langs" aria-label="{{ t('language') }}">{% for code, name in locales.items() %}<a href="/lang/{{ code }}" class="{{ 'on' if code == locale }}" lang="{{ code }}">{{ name }}</a>{% endfor %}</div>
+</div></header>
+{% if user and user.role == 'client' %}{% set here = request.url.path %}
+<nav class="tabbar" aria-label="Main">
+  <a href="/business" class="{{ 'on' if here.startswith('/business') }}"><span aria-hidden="true">🏪</span>{{ t('nav_fit') }}</a>
+  <a href="/matches" class="{{ 'on' if here.startswith('/matches') or here.startswith('/apply') }}"><span aria-hidden="true">✦</span>{{ t('nav_matches') }}</a>
+  <a href="/assistant" class="{{ 'on' if here.startswith('/assistant') }}"><span aria-hidden="true">💬</span>{{ t('nav_assistant') }}</a>
+  <a href="/applications" class="{{ 'on' if here.startswith('/applications') }}"><span aria-hidden="true">📄</span>{{ t('nav_applications') }}</a>
+  <a href="/wallet" class="{{ 'on' if here.startswith('/wallet') }}"><span aria-hidden="true">👛</span>{{ t('nav_wallet') }}</a>
+</nav>{% endif %}
+<main><div class="wrap">{% block content %}{% endblock %}</div></main>
+<footer class="foot"><div class="wrap">
+  Open-source prototype for the Development Bank of Jamaica. Programme terms are taken from public sources and must be confirmed with the lender.
+  {% if user %}· <a href="/privacy">{{ t('nav_privacy') }}</a>{% endif %} · <a href="/api/docs">Open API</a>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="eyebrow">Rule pack {{ version }}</p>
+<h1>Programmes and incentives</h1>
+<p class="muted">Edited as settings in <code>config/countries/jm/programmes.yaml</code>. Also published as open data at <a href="/api/v1/programmes">/api/v1/programmes</a>.</p>
+<div class="card"><table><thead><tr><th>Programme</th><th>Agency</th><th>Type</th><th class="num">Max</th><th>Rules</th><th>Checked</th></tr></thead><tbody>
+{% for p in programmes %}<tr><td><b>{{ p.name }}</b>{% if p.indicative %}<br><span class="pill warn">indicative terms</span>{% endif %}</td><td>{{ p.agency }}</td><td>{{ p.kind }}</td><td class="num">{{ p.amount_max|jmd_short if p.amount_max else '—' }}</td>
+<td class="small">{% for c in p.conditions or [] %}{{ c.field }} {{ c.op }} {{ c.value if c.value is not none else '' }}{{ '; ' if not loop.last }}{% endfor %}</td><td class="small"><a href="{{ p.sources[0] }}" target="_blank" rel="noopener">{{ p.last_verified }}</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

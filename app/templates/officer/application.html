@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="eyebrow"><a href="/officer">Desk</a> · {{ app.reference }}</p>
+<h1>{{ app.programme_name }}</h1>
+<p><a href="/officer/clients/{{ client.id }}">{{ client.full_name }}</a> · {{ biz.name }} · {{ biz.parish }} · <span class="pill">{{ app.status }}</span></p>
+<div class="grid g2">
+<div class="card"><p class="eyebrow">Request</p>
+<div class="terms"><span><b>{{ app.amount_cents|money }}</b></span><span>{{ app.lender }}</span><span>{{ app.rate_pct }}% · {{ app.tenor_months }} mo</span>{% if app.guarantee_pct %}<span>CEF {{ app.guarantee_pct }}%</span>{% endif %}</div>
+<p class="small">{{ app.purpose or 'No purpose note.' }}</p>
+{% if app.decision_reason %}<p class="small"><b>{{ 'Why it was referred' if app.status == 'referred' else 'Decision' }}:</b> {{ app.decision_reason }}</p>{% endif %}
+{% if app.checks %}<table class="small"><tbody>
+<tr><td>KYC</td><td>{{ 'Pass' if app.checks.kyc.passed else 'Review: ' ~ app.checks.kyc.notes|join(' ') }} <span class="muted">{{ app.checks.kyc.reference }}</span></td></tr>
+<tr><td>Bureau</td><td>{{ app.checks.credit_bureau.score }}, {{ app.checks.credit_bureau.delinquencies }} delinquencies <span class="muted">{{ app.checks.credit_bureau.reference }}</span></td></tr>
+<tr><td>DSCR</td><td>{{ app.checks.affordability.dscr }}× on {{ app.checks.affordability.monthly_payment|jmd }}/mo</td></tr>
+<tr><td>Tax compliant</td><td>{{ 'Yes' if app.checks.tax_compliant else 'No' }}</td></tr>
+<tr><td>TRN</td><td>{{ trn_masked }}</td></tr>
+</tbody></table>{% endif %}
+</div>
+<div class="card"><p class="eyebrow">Fit · {{ fit.readiness_score }}/100 · grade {{ fit.risk_grade }}</p>
+{% for f in fit.factors %}<div class="factor"><div class="top"><span class="small">{{ f.label }}</span><span class="small">{{ f.points|round|int }}/{{ f.weight }}</span></div><div class="small muted">{{ f.explanation }}</div></div>{% endfor %}
+<p class="small muted">Monthly in {{ profile.monthly_inflow|jmd }} · out {{ profile.monthly_outflow|jmd }} · existing debt {{ profile.existing_debt_monthly|jmd }} · collateral {{ profile.collateral_value|jmd }}</p>
+</div>
+</div>
+{% if app.status == 'referred' %}
+<form class="card" method="post" action="/officer/applications/{{ app.id }}/decision">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<p class="eyebrow">Your decision</p>
+<div class="field"><label for="reason">Note to the client <span class="hint">required to decline: explain what would change the answer</span></label><textarea id="reason" name="reason" rows="3"></textarea></div>
+<div class="toolbar"><button class="btn green" name="decision" value="approve">Approve and disburse</button><button class="btn red" name="decision" value="decline">Decline with reason</button></div>
+</form>
+{% endif %}
+{% if alternatives %}<div class="card"><p class="eyebrow">Other options this client qualifies for</p>
+<ul class="small">{% for m in alternatives %}<li><b>{{ m.name }}</b> ({{ m.agency }}, {{ m.kind }}){% if m.amount_max %} up to {{ m.amount_max|jmd_short }}{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

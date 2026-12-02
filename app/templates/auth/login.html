@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:440px;margin:0 auto">
+  <h1>{{ t('nav_login') }}</h1>
+  {% if error %}<div class="errors">{{ error }}</div>{% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="next" value="{{ next or '' }}">
+    <div class="field"><label for="email">{{ t('email') }}</label><input id="email" type="email" name="email" autocomplete="username" required></div>
+    <div class="field"><label for="password">{{ t('password') }}</label><input id="password" type="password" name="password" autocomplete="current-password" required></div>
+    <button class="btn block" type="submit">{{ t('nav_login') }}</button>
+  </form>
+  <p class="small muted center" style="margin-top:14px">New here? <a href="/register">{{ t('nav_register') }}</a></p>
+</div>
+{% endblock %}

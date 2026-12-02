@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% macro terms(m) %}
+<div class="terms">
+  {% if m.amount_max %}<span>Up to <b>{{ m.amount_max|jmd_short }}</b>{% if m.amount_min %} (from {{ m.amount_min|jmd_short }}){% endif %}</span>{% endif %}
+  {% if m.rate_pct %}<span><b>{{ m.rate_pct }}%</b> a year</span>{% endif %}
+  {% if m.tenor_max_months %}<span>Up to <b>{{ (m.tenor_max_months/12)|round(1)|replace('.0','') }} yrs</b></span>{% endif %}
+  {% if m.moratorium_months %}<span><b>{{ m.moratorium_months }} mo</b> payment break</span>{% endif %}
+  {% if m.guarantee_pct %}<span>DBJ guarantee up to <b>{{ m.guarantee_pct }}%</b></span>{% endif %}
+</div>
+{% if m.indicative %}<p class="small muted">Some terms are indicative ({{ m.indicative|join(', ')|replace('_',' ') }}). Confirm with the lender.</p>{% endif %}
+{% endmacro %}
+{% macro why(m) %}
+<details><summary>Why this matches, and what you need</summary>
+  <ul class="small">{% for r in m.met %}<li>✓ {{ r }}</li>{% endfor %}{% for r in m.soft_unmet %}<li>△ {{ r }}</li>{% endfor %}</ul>
+  {% if m.rank_parts %}<p class="small muted">Rank score {{ m.rank_score }}/100: purpose {{ m.rank_parts.purpose }}, amount {{ m.rank_parts.amount }}, cost {{ m.rank_parts.cost }}, speed {{ m.rank_parts.speed }}, priority sector {{ m.rank_parts.priority_sector }}, certainty {{ m.rank_parts.certainty }}.</p>{% endif %}
+  {% if m.documents %}<p class="small"><b>Documents:</b> {{ m.documents|join(', ') }}</p>{% endif %}
+  <p class="small"><b>Delivered by:</b> {{ m.delivered_by|join(', ') }}</p>
+  <p class="small muted">Source{{ 's' if m.sources|length > 1 }}: {% for s in m.sources %}<a href="{{ s }}" rel="noopener" target="_blank">{{ s.split('/')[2] }}</a>{{ ', ' if not loop.last }}{% endfor %} · checked {{ m.last_verified }}</p>
+</details>
+{% endmacro %}
+{% block content %}
+<p class="eyebrow">Step 2 · Your matches</p>
+<h1>{{ biz.name }}</h1>
+<div class="grid g2">
+  <div class="card dark">
+    <p class="eyebrow" style="color:var(--clay)">{{ t('readiness') }}</p>
+    <div style="display:flex;align-items:flex-end;gap:18px"><span class="score">{{ fit.readiness_score }}</span><span class="grade">{{ t('grade') }} {{ fit.risk_grade }}</span></div>
+    <p style="margin:.8em 0 0">{{ fit.size_class|capitalize }} business · {{ ref.sectors[biz.sector] }} · {{ biz.parish }}</p>
+    {% if fit.risk_grade in ['A','B'] %}<p class="small" style="color:#cfe9da">Strong fit. Smaller loans with connected lenders can be approved automatically today.</p>
+    {% else %}<p class="small" style="color:#f3d6c6">A facilitation officer will review your application the same day and help you strengthen it.</p>{% endif %}
+  </div>
+  <div class="card">
+    <p class="eyebrow">What lenders will look at</p>
+    {% for f in fit.factors %}
+      <div class="factor"><div class="top"><span>{{ f.label }}</span><span>{{ f.points|round|int }}/{{ f.weight }}</span></div>
+      <div class="bar"><i style="width:{{ (f.score*100)|round|int }}%"></i></div>
+      <div class="small muted">{{ f.explanation }}{% if f.tip %} <b>Tip:</b> {{ f.tip }}{% endif %}</div></div>
+    {% endfor %}
+  </div>
+</div>
+
+<h2 style="margin-top:12px">{{ t('financing') }}, best fit first</h2>
+{% if not financing %}<div class="card">No loans match yet. Look at the support below, or <a href="/assistant">ask an officer</a> what would help.</div>{% endif %}
+{% for m in financing %}
+<div class="card">
+  <div class="rank"><span class="n">{{ loop.index }}</span><div style="flex:1">
+    <div class="toolbar"><span class="pill {{ 'ok' if m.status == 'eligible' else 'warn' }}">{{ t('eligible') if m.status == 'eligible' else t('likely') }}</span><span class="pill">{{ m.agency }}</span>{% if m.same_day_capable %}<span class="pill clay">Same-day decision</span>{% endif %}</div>
+    <h3 style="margin-top:8px">{{ m.name }}</h3>
+    <p class="muted" style="margin:0">{{ m.summary }}</p>
+    {{ terms(m) }}
+    {{ why(m) }}
+    <p style="margin:12px 0 0">{% if m.can_apply_here %}<a class="btn" href="/apply/{{ m.id }}">{{ t('apply_now') }}{% if m.suggested_amount %} for {{ m.suggested_amount|jmd_short }}{% endif %}</a>{% else %}<a class="btn ghost" href="{{ m.sources[0] }}" target="_blank" rel="noopener">{{ t('how_to_apply') }}</a>{% endif %}</p>
+  </div></div>
+</div>
+{% endfor %}
+
+<h2 style="margin-top:24px">{{ t('support') }}</h2>
+<div class="grid g2">
+{% for m in support %}
+<div class="card">
+  <div class="toolbar"><span class="pill {{ 'ok' if m.status == 'eligible' else 'warn' }}">{{ t('eligible') if m.status == 'eligible' else t('likely') }}</span><span class="pill">{{ m.agency }}</span><span class="pill">{{ m.kind }}</span></div>
+  <h3 style="margin-top:8px">{{ m.name }}</h3>
+  <p class="muted small" style="margin:0">{{ m.summary }}</p>
+  {{ terms(m) }}
+  {{ why(m) }}
+</div>
+{% endfor %}
+</div>
+
+<details class="card" style="margin-top:12px"><summary>Programmes you don't qualify for yet ({{ not_eligible|length }})</summary>
+<ul class="small">{% for m in not_eligible %}<li><b>{{ m.name }}</b> ({{ m.agency }}): {{ m.unmet|join('; ') }}</li>{% endfor %}</ul>
+</details>
+<p><a href="/business">Edit my answers</a> · <a href="/assistant">Ask a question about these options</a></p>
+{% endblock %}

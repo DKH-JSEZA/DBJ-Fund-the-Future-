@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="eyebrow">Facilitation officer desk</p>
+<h1>Good day, {{ user.full_name.split()[0] }}</h1>
+<div class="grid g4">
+  <div class="card kpi"><div class="v">{{ stats.clients }}</div><div class="l">Businesses signed up</div></div>
+  <div class="card kpi"><div class="v">{{ stats.disbursed_cents|money_short }}</div><div class="l">Disbursed ({{ stats.disbursed_count }} loans)</div></div>
+  <div class="card kpi"><div class="v">{{ stats.same_day_pct }}%</div><div class="l">Funded same day</div></div>
+  <div class="card kpi"><div class="v">{{ stats.auto_pct }}%</div><div class="l">Decided automatically</div></div>
+</div>
+<div class="grid g2">
+<div class="card"><p class="eyebrow">Applications waiting for you ({{ referred|length }})</p>
+{% if not referred %}<p class="muted">Nothing waiting. 🎉</p>{% endif %}
+{% for a in referred %}{% set hrs = ((now - (a.created_at if a.created_at.tzinfo else a.created_at.replace(tzinfo=now.tzinfo))).total_seconds() / 3600)|round(1) %}
+<div class="factor"><div class="top"><a href="/officer/applications/{{ a.id }}">{{ a.reference }} · {{ users[a.user_id].full_name }}</a><span class="pill {{ 'bad' if hrs > 4 else 'warn' }}">{{ hrs }} h</span></div>
+<div class="small muted">{{ a.programme_name }} · {{ a.amount_cents|money }} · grade {{ a.risk_grade }}</div></div>
+{% endfor %}</div>
+<div class="card"><p class="eyebrow">Conversations asking for an officer ({{ escalations|length }})</p>
+{% if not escalations %}<p class="muted">No one is waiting.</p>{% endif %}
+{% for e in escalations %}
+<div class="factor"><div class="top"><a href="/officer/escalations/{{ e.id }}">{{ users[e.user_id].full_name }}</a><span class="pill {{ 'warn' if e.status == 'open' else 'ok' }}">{{ e.status }}</span></div>
+<div class="small muted">{{ e.reason[:120] }}</div></div>
+{% endfor %}</div>
+</div>
+<div class="grid g2">
+<div class="card"><p class="eyebrow">Impact snapshot</p>
+<p class="small">Women-owned businesses: <b>{{ stats.women_owned }}</b> · Hurricane-affected: <b>{{ stats.hurricane }}</b></p>
+<p class="small"><b>Top parishes:</b> {% for p, n in stats.by_parish %}{{ p }} ({{ n }}){{ ', ' if not loop.last }}{% endfor %}</p>
+<p class="small"><b>Funded programmes:</b> {% for p, n in stats.by_programme %}{{ p }} ({{ n }}){{ ', ' if not loop.last }}{% endfor %}</p></div>
+<div class="card"><p class="eyebrow">Latest applications</p>
+<table><tbody>{% for a in recent %}<tr><td><a href="/officer/applications/{{ a.id }}">{{ a.reference }}</a><br><span class="small muted">{{ users[a.user_id].full_name }}</span></td><td class="small">{{ a.programme_name }}</td><td class="num">{{ a.amount_cents|money_short }}</td><td><span class="pill">{{ a.status }}</span></td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

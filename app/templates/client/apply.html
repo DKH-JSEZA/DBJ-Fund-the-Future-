@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="eyebrow">Step 4 · Apply</p>
+<h1>{{ prog.name }}</h1>
+<p class="muted">{{ prog.summary }}</p>
+{% if errors %}<div class="errors">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+<div class="grid g2">
+<form method="post" action="/apply/{{ prog.id }}" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field"><label for="amount">Amount (J$) <span class="hint">{% if prog.amount_min %}J${{ '{:,}'.format(prog.amount_min) }} to {% else %}up to {% endif %}J${{ '{:,}'.format(prog.amount_max) }}</span></label>
+    <input id="amount" type="text" inputmode="numeric" name="amount" value="{{ '%.0f'|format(m.suggested_amount) }}" required data-estimate-amount data-rate="{{ prog.rate_pct or 9 }}" data-moratorium="{{ prog.moratorium_months or 0 }}"></div>
+  <div class="field"><label for="tenor_months">Repay over (months) <span class="hint">up to {{ prog.tenor_max_months }}</span></label>
+    <input id="tenor_months" type="number" name="tenor_months" min="1" max="{{ prog.tenor_max_months }}" value="{{ [prog.tenor_max_months or 60, 60]|min }}" data-estimate-tenor></div>
+  <p class="small">Estimated repayment: <b data-estimate-out>—</b></p>
+  <div class="field"><label for="lender">Lender</label><select id="lender" name="lender">{% for l in lenders %}<option>{{ l }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="purpose">What will you use it for? <span class="hint">optional</span></label><textarea id="purpose" name="purpose" rows="3" placeholder="e.g. Replace roof and buy a new deck oven"></textarea></div>
+  {% if not trn_on_file %}<div class="errors">Add your TRN on <a href="/business">My business</a> before applying.</div>{% endif %}
+  <label class="check"><input type="checkbox" name="consent_share" value="true" {{ 'checked' if has_share_consent }}> <span>Share my business profile with the lender I chose for this application.</span></label>
+  <label class="check"><input type="checkbox" name="consent_bureau" value="true"> <span>Allow an identity check and a credit bureau check.</span></label>
+  <label class="check"><input type="checkbox" name="declaration" value="true"> <span>The information I gave is true to the best of my knowledge.</span></label>
+  <button class="btn block" type="submit">Submit application</button>
+  <p class="small muted center">Decisions on connected lenders take about a minute. If an officer needs to look, they aim to decide today.</p>
+</form>
+<div>
+  <div class="card sand"><p class="eyebrow">Your terms</p>
+    <div class="terms">
+      {% if prog.rate_pct %}<span><b>{{ prog.rate_pct }}%</b> a year</span>{% endif %}
+      {% if prog.moratorium_months %}<span><b>{{ prog.moratorium_months }} months</b> interest only</span>{% endif %}
+      {% if prog.guarantee_pct %}<span>DBJ guarantee up to <b>{{ prog.guarantee_pct }}%</b>, so little or no collateral</span>{% endif %}
+    </div>
+    {% if m.indicative %}<p class="small muted">Indicative: {{ m.indicative|join(', ')|replace('_',' ') }}. The lender confirms final terms.</p>{% endif %}
+  </div>
+  <div class="card"><p class="eyebrow">Documents the lender may ask for</p><ul class="small">{% for d in prog.documents or [] %}<li>{{ d }}</li>{% endfor %}</ul>
+  <p class="small muted">You can send these after approval, before the money is used. Your profile is already shared, so you don't fill in another form.</p></div>
+</div>
+</div>
+{% endblock %}

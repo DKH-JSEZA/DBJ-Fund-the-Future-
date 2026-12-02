@@ -1,0 +1,258 @@
+# Knowledge base for the AI assistant. The assistant only answers from these entries
+# (plus the client's own non-identifying profile) and cites them by id. Facts here are
+# taken from the public sources listed. DBJ should review and extend this file; partner
+# institutions can contribute their own entries with `institution:` set.
+version: "jm-faq-2026-12-02"
+faqs:
+  - id: dbj-what
+    institution: DBJ
+    q: What does the Development Bank of Jamaica do for small businesses?
+    a: >-
+      DBJ mostly does not lend to small businesses directly. It lends wholesale to
+      Approved Financial Institutions (AFIs: banks, credit unions and others) and
+      microfinance institutions (MFIs), guarantees their loans through the Credit
+      Enhancement Facility, and funds grant programmes. You apply through a partner lender,
+      which does the credit assessment.
+    source: https://dobusinessjamaica.com/wp-content/uploads/2021/01/DBJProduct.pdf
+
+  - id: dbj-afi
+    institution: DBJ
+    q: What is an AFI or an MFI?
+    a: >-
+      An Approved Financial Institution (AFI) is a bank, credit union or other lender approved
+      to on-lend DBJ funds. A microfinance institution (MFI) is a DBJ-accredited lender that
+      makes smaller loans to micro businesses. You borrow from the AFI or MFI, and DBJ funds
+      or guarantees the loan behind the scenes.
+    source: https://dobusinessjamaica.com/wp-content/uploads/2021/01/DBJProduct.pdf
+
+  - id: dbj-loan-terms
+    institution: DBJ
+    q: How much of my project can a DBJ loan cover, and for how long?
+    a: >-
+      For MSMEs, DBJ financing through an AFI can cover up to 90% of the project cost, with
+      repayment of up to 10 years and a moratorium of up to 24 months where conditions allow.
+      Large enterprises (revenue above J$425M) can get up to 70%.
+    source: https://dobusinessjamaica.com/wp-content/uploads/2021/01/DBJProduct.pdf
+
+  - id: dbj-loan-eligibility
+    institution: DBJ
+    q: What do I need to qualify for a DBJ-funded loan?
+    a: >-
+      The business must be registered in Jamaica, have a valid Tax Compliance Letter, and
+      have a project that is legal, technically feasible, financially viable and
+      environmentally sound, that creates jobs or earns or saves foreign exchange. The
+      lender (AFI) must also approve the loan.
+    source: https://dobusinessjamaica.com/wp-content/uploads/2021/01/DBJProduct.pdf
+
+  - id: cef-what
+    institution: DBJ
+    q: I don't have collateral. Can DBJ help?
+    a: >-
+      Yes. The Credit Enhancement Facility (CEF) is a DBJ guarantee that covers part of
+      your loan so you need less collateral: 90% on small loans up to J$10M, 80% on general
+      MSME loans up to J$30M, and 80% on start-up loans up to J$5M. Your lender applies for
+      it on your behalf when there is a collateral shortfall.
+    source: https://dbankjm.com/cef/
+
+  - id: cef-fee
+    institution: DBJ
+    q: What does the CEF guarantee cost?
+    a: "The CEF charges 2% a year plus GCT on the guaranteed amount (not the whole loan)."
+    source: https://dbankjm.com/cef/
+
+  - id: cef-eligibility
+    institution: DBJ
+    q: Who can use the Credit Enhancement Facility?
+    a: >-
+      MSMEs with annual turnover of J$425M or less and a satisfactory credit history that
+      have operated for more than 24 months. Start-ups that have operated for more than 12
+      months can use the start-up track (up to J$5M, 80% cover).
+    source: https://dbankjm.com/cef/
+
+  - id: orbit-what
+    institution: DBJ
+    q: What is the ORBIT loan?
+    a: >-
+      ORBIT is a DBJ loan of up to J$30M per MSME for equipment and productivity in
+      agriculture and agro-processing, manufacturing, health and wellness, and creative
+      industries. It finances up to 90% of the project at 8% fixed for the first five years,
+      over up to 10 years, with up to 12 months' moratorium on principal. A DBJ guarantee of
+      up to 90% means it can be collateral-free. Revenue must be under J$425M and at least 60%
+      of the loan must go to equipment or machinery.
+    source: https://dbankjm.com/orbit/
+
+  - id: orbit-where
+    institution: DBJ
+    q: Where do I apply for ORBIT?
+    a: >-
+      Through a partner lender: JN Bank, JMMB or First Global Bank. On this platform you can
+      apply in one step and we send your application to the lender you choose.
+    source: https://dbankjm.com/orbit/
+
+  - id: m5-what
+    institution: DBJ
+    q: What help is there for businesses hit by Hurricane Melissa?
+    a: >-
+      DBJ's M5 Business Recovery Programme is J$10 billion over 18 months, delivered through
+      approved banks and microfinance institutions. It has three tracks: R1 Refinance (ease
+      existing debt), R2 Reboot (working capital to restart, restock and pay staff) and R3
+      Rebuild (repair or replace assets, up to J$50M over up to 10 years). Loans get 80 to 90%
+      collateral support from the CEF. Priority sectors include agriculture, fisheries,
+      manufacturing, tourism and distribution, but other productive businesses can apply.
+    source: https://opm.gov.jm/dbj-launches-j10-billion-m5-business-recovery-programme-to-support-enterprises-affected-by-hurricane-melissa/
+
+  - id: m5-lenders
+    institution: DBJ
+    q: Which lenders offer the M5 recovery loans?
+    a: >-
+      JN Bank, First Global Bank, Sagicor Bank and the EXIM Bank were named as the first
+      approved financial institutions, with loans of up to J$50M at 8% over up to 10 years.
+    source: https://www.jnbank.com/jn-among-afis-partnering-with-the-dbj-to-hasten-msme-recovery-from-melissa/
+
+  - id: m5-qualify
+    institution: DBJ
+    q: How do I show I qualify for M5?
+    a: >-
+      You need to show the hurricane affected your business (photos, an assessment or
+      insurance report) and a viable recovery plan. On this platform, the Fit check and your
+      application together form that plan.
+    source: https://opm.gov.jm/dbj-launches-j10-billion-m5-business-recovery-programme-to-support-enterprises-affected-by-hurricane-melissa/
+
+  - id: gemini-what
+    institution: DBJ
+    q: Is there a grant to help me get my business loan-ready?
+    a: >-
+      Yes. GEMINI, run by DBJ with JBDC, covers 80% of business development support up to
+      J$800,000: business plans, financial statements, websites, marketing plans, digital
+      training and mentorship. You must be a registered business, at least 51% Jamaican-owned,
+      and operating for at least a year. Apply at dbjgemini.com.
+    source: https://jis.gov.jm/capacity-building-support-now-available-for-msmes-under-gemini-programme/
+
+  - id: energy-audit
+    institution: DBJ
+    q: Can DBJ pay for an energy audit?
+    a: >-
+      The DBJ Energy Audit Grant covers up to J$200,000 for an audit by a DBJ-approved
+      Certified Energy Manager. The audit can support an energy-efficiency loan application.
+    source: https://dobusinessjamaica.com/wp-content/uploads/2021/01/DBJProduct.pdf
+
+  - id: miic-restoration
+    institution: MIIC
+    q: Are there grants, not loans, for hurricane damage?
+    a: >-
+      Yes. MIIC's MSME Restoration Grant Programme (J$500M) has a Tools of Trade Grant of up
+      to J$100,000 for self-employed people whose tools, equipment or stock were damaged, and
+      a Fasst Biz Grant of up to J$350,000 for micro and small businesses with up to 20 staff
+      and turnover up to J$75M. Apply at payout.gov.jm, at a RADA office, or at JBDC offices in
+      Manchester, Montego Bay or Savanna-la-Mar. Grants are paid via WiPay.
+    source: https://jis.gov.jm/restoration-grant-programme-launched-to-assist-msmes-affected-by-hurricane-melissa/
+
+  - id: miic-contact
+    institution: MIIC
+    q: How do I contact MIIC about the restoration grants?
+    a: "Email melissabizrelief@miic.gov.jm or call 658-207-6791 or 658-207-1676. The programme site is restoration.miic.gov.jm."
+    source: https://jis.gov.jm/restoration-grant-programme-launched-to-assist-msmes-affected-by-hurricane-melissa/
+
+  - id: exim-products
+    institution: EXIM Bank
+    q: What does the EXIM Bank offer small businesses?
+    a: >-
+      EXIM offers short-term working capital (up to 180 days), the E-Commerce Funder (J$1M to
+      J$5M at 5% fixed over 5 years), EXIM Express (J$2M to J$25M against up to 75% of
+      receivables for 90 days, no collateral or financial statements, about 7-day processing),
+      a Solar Energy Loan (J$5M to J$50M, 7.5% fixed, up to 7 years) and a Modernisation Fund
+      for exporters (J$5M to J$90M, up to 5 years). EXIM generally needs less collateral than
+      commercial banks.
+    source: https://jis.gov.jm/smes-affected-by-hurricane-urged-to-take-advantage-of-exim-banks-loan-facilities/
+
+  - id: exim-moratorium
+    institution: EXIM Bank
+    q: Did EXIM give a payment break after the hurricane?
+    a: "After Hurricane Melissa, EXIM offered a six-month full moratorium on principal and interest (November to April) for affected clients."
+    source: https://jis.gov.jm/smes-affected-by-hurricane-urged-to-take-advantage-of-exim-banks-loan-facilities/
+
+  - id: taj-credits
+    institution: TAJ
+    q: Are there tax breaks for small businesses?
+    a: >-
+      Companies with revenue of J$500M or less can claim a J$375,000 MSME income tax credit
+      each year (it cannot be carried forward). Companies that file and pay payroll taxes on
+      time can also claim the Employment Tax Credit, which can bring the effective rate down
+      to about 17.5%. Productive Inputs Relief removes customs duty on some inputs for
+      agriculture, manufacturing, tourism, creative and health businesses.
+    source: https://taxsummaries.pwc.com/Jamaica/Corporate/Tax-credits-and-incentives
+
+  - id: tcc
+    institution: TAJ
+    q: What is a Tax Compliance Letter and why do I need it?
+    a: >-
+      It confirms you are up to date with your taxes. DBJ-funded loans require a valid Tax
+      Compliance Letter. You can request one from Tax Administration Jamaica. If you are not
+      yet compliant, you can still get matched now and fix it before disbursement.
+    source: https://dobusinessjamaica.com/wp-content/uploads/2021/01/DBJProduct.pdf
+
+  - id: msme-size
+    institution: MIIC
+    q: Am I a micro, small or medium business?
+    a: >-
+      Under Jamaica's MSME Policy, micro businesses have up to 5 employees and sales up to
+      J$15M a year; small businesses have 6 to 20 employees and sales up to J$75M; medium
+      businesses have 21 to 50 employees and sales up to J$425M.
+    source: https://www.miic.gov.jm/sites/default/files/pdfs/MSME%20and%20Entrepreneurship%20Policy%20Updated%202017_0.pdf
+
+  - id: platform-same-day
+    institution: Platform
+    q: Can I really get my money today?
+    a: >-
+      For loans from connected partner lenders, yes in most cases. Smaller loans for
+      businesses with a strong Fit score are decided automatically in minutes. Larger or
+      more complex applications go to a facilitation officer, who aims to decide the same
+      business day. Approved funds go straight into your wallet. Grants and tax incentives
+      follow the agency's own timeline.
+    source: platform
+
+  - id: platform-wallet
+    institution: Platform
+    q: How does the wallet work?
+    a: >-
+      Your wallet shows every approved disbursement and every payment out. You can transfer
+      to your bank account or pay a supplier directly from it, and see your repayment
+      schedule. The funds are held by your lender on your behalf.
+    source: platform
+
+  - id: platform-documents
+    institution: Platform
+    q: What documents do I need to apply?
+    a: >-
+      Usually: a photo ID, your TRN, your business registration, and recent sales or bank
+      records. Recovery loans also need photos or an assessment of the damage. Each programme
+      on your matches page lists exactly what it needs. You tell your story once here and we
+      share it with the lender you choose.
+    source: platform
+
+  - id: platform-data
+    institution: Platform
+    q: What happens to my data?
+    a: >-
+      Your information is used to check your fit and, only with your consent, shared with the
+      lender you apply to. Sensitive numbers such as your TRN and bank account are encrypted.
+      Under Jamaica's Data Protection Act you can download all your data or ask us to delete
+      your account from the Privacy page.
+    source: platform
+
+  - id: platform-officer
+    institution: Platform
+    q: Can I talk to a person?
+    a: >-
+      Yes. Press "Talk to an officer" in the assistant and a DBJ facilitation officer will pick
+      up your conversation, with your history, so you don't have to repeat yourself.
+    source: platform
+
+  - id: platform-declined
+    institution: Platform
+    q: What if I am not approved?
+    a: >-
+      You will see the main reasons and what to improve. A facilitation officer can review
+      your case, suggest a better-fitting programme, or point you to grants such as GEMINI
+      that help you become loan-ready.
+    source: platform

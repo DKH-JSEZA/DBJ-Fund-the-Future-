@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero"><div class="wrap">
+  <p class="eyebrow" style="color:var(--clay)">Development Bank of Jamaica</p>
+  <h1>{{ t('hero_title') }}</h1>
+  <p class="lead">{{ t('hero_body') }}</p>
+  <p style="margin-top:22px"><a class="btn" href="{{ '/business' if user else '/register' }}">{{ t('cta_start') }}</a>
+  {% if not user %} <a class="btn ghost" style="color:var(--cream);border-color:var(--cream)" href="/login">{{ t('cta_login') }}</a>{% endif %}</p>
+</div></section>
+{% if request.query_params.get('deleted') %}<div class="notice">Your account and personal data have been deleted.</div>{% endif %}
+<div class="grid g2">
+  <div class="card">
+    <p class="eyebrow">How it works</p>
+    <ol class="steps">
+      <li>{{ t('step1') }}</li><li>{{ t('step2') }}</li><li>{{ t('step3') }}</li><li>{{ t('step4') }}</li>
+    </ol>
+  </div>
+  <div class="card sand">
+    <p class="eyebrow">One door, many programmes</p>
+    <h3>DBJ, MIIC, EXIM Bank, TAJ, JSEZA, JAMPRO and JBDC in one place</h3>
+    <p class="muted">Recovery loans for Hurricane Melissa, collateral-free ORBIT equipment loans, DBJ guarantees, restoration grants and tax credits. You tell your story once.</p>
+    <p class="small muted">Takes about 5 minutes. Works on any phone.</p>
+  </div>
+</div>
+{% endblock %}

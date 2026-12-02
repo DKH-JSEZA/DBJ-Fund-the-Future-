@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set kinds = {'disbursement':'Loan paid in','grant':'Grant paid in','transfer_out':'Sent to bank','supplier_payment':'Paid supplier','repayment':'Repayment','fee':'Fee'} %}
+{% block content %}
+<p class="eyebrow">{{ t('nav_wallet') }}</p>
+{% if msg %}<div class="notice">{{ msg }}</div>{% endif %}{% if err %}<div class="errors">{{ err }}</div>{% endif %}
+<div class="card dark"><p class="eyebrow" style="color:var(--clay)">{{ t('wallet_balance') }}</p><p class="balance">{{ balance|money }}</p>
+<p class="small" style="color:#cbbfb3;margin:0">Held by your lender on your behalf. Move it to your bank or pay suppliers directly.</p></div>
+<div class="grid g2">
+<form class="card" method="post" action="/wallet/send">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <p class="eyebrow">Send money</p>
+  <div class="field"><label for="kind">Type</label><select id="kind" name="kind"><option value="transfer_out">{{ t('transfer') }}</option><option value="supplier_payment">{{ t('pay_supplier') }}</option></select></div>
+  <div class="field"><label for="payee">Pay to <span class="hint">name on the account</span></label><input id="payee" type="text" name="payee"></div>
+  <div class="grid g2">
+    <div class="field"><label for="bank">Bank</label><select id="bank" name="bank">{% for b in ['JN Bank','NCB','Scotiabank Jamaica','Sagicor Bank','First Global Bank','JMMB Bank','CIBC Caribbean','Credit union'] %}<option>{{ b }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="account">Account number</label><input id="account" type="text" inputmode="numeric" name="account" autocomplete="off" required></div>
+  </div>
+  <div class="grid g2">
+    <div class="field"><label for="amount">Amount (J$)</label><input id="amount" type="text" inputmode="numeric" name="amount" required></div>
+    <div class="field"><label for="memo">Note</label><input id="memo" type="text" name="memo" placeholder="e.g. Deck oven deposit"></div>
+  </div>
+  <button class="btn block" type="submit">Send</button>
+</form>
+<div>
+{% for n in next_payments %}
+<div class="card sand"><p class="eyebrow">Repayments · {{ n.app.reference }}</p>
+<p style="margin:0">{{ n.app.programme_name }}, {{ n.app.amount_cents|money }} from {{ n.app.lender }}</p>
+{% if n.app.moratorium_months %}<p class="small">First {{ n.app.moratorium_months }} months: about <b>{{ n.first.payment|jmd }}</b> a month (interest only).</p>{% endif %}
+{% if n.after_moratorium %}<p class="small">Then about <b>{{ n.after_moratorium.payment|jmd }}</b> a month.</p>{% endif %}
+<a class="small" href="/applications/{{ n.app.id }}">Full schedule</a></div>
+{% endfor %}
+</div>
+</div>
+<div class="card"><p class="eyebrow">Activity</p>
+{% if not entries %}<p class="muted">No activity yet. Approved financing will appear here.</p>{% else %}
+<table><thead><tr><th>Date</th><th>Details</th><th class="num">Amount</th></tr></thead><tbody>
+{% for e in entries %}<tr><td class="small">{{ e.created_at|dt }}</td><td><b>{{ kinds.get(e.kind, e.kind) }}</b><br><span class="small muted">{{ e.description }}{% if e.counterparty %} · {{ e.counterparty }}{% endif %}<br>{{ e.external_ref }}</span></td>
+<td class="num {{ 'amt-in' if e.amount_cents > 0 else 'amt-out' }}">{{ '+' if e.amount_cents > 0 else '−' }}{{ (e.amount_cents|abs)|money }}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% set labels = {'under_review':'Checking','referred':'With an officer','approved':'Approved','disbursed':'Paid to wallet','declined':'Not approved'} %}
+{% set cls = {'referred':'warn','approved':'ok','disbursed':'ok','declined':'bad'} %}
+{% block content %}
+<h1>{{ t('nav_applications') }}</h1>
+{% if not apps %}<div class="card">No applications yet. <a href="/matches">See your matches</a>.</div>{% endif %}
+{% for a in apps %}
+<a class="card" href="/applications/{{ a.id }}" style="display:block;text-decoration:none;color:inherit">
+  <div class="toolbar"><span class="pill {{ cls.get(a.status,'') }}">{{ labels.get(a.status, a.status) }}</span><span class="small muted">{{ a.reference }} · {{ a.created_at|dt }}</span></div>
+  <h3 style="margin:8px 0 0">{{ a.programme_name }}</h3>
+  <p class="muted" style="margin:0">{{ a.amount_cents|money }} via {{ a.lender }}</p>
+</a>
+{% endfor %}
+{% endblock %}
