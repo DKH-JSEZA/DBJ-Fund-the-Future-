@@ -1,40 +1,20 @@
-# One-click deploy for demos and judging: https://render.com/deploy?repo=<this repo URL>
-# Runs the real app with demo accounts (password Demo-Pass-2026). Data is reset on each restart (SQLite in /tmp).
-# For a pilot, switch DATABASE_URL to a managed PostgreSQL database and set APP_ENV=production (see docs/HANDOVER.md).
+# One-click live demo on Render's free plan. Nothing to fill in: no API keys, no database, no disk.
+# The app runs with demo accounts (password Demo-Pass-2026) and demo data is re-created on each start.
+# Optional extras (Google Maps, WhatsApp, Claude answers) can be added later in Render > Environment;
+# see .env.example. For a pilot, use PostgreSQL and APP_ENV=production (docs/HANDOVER.md).
 services:
   - type: web
     name: dbj-finance-finder
     runtime: docker
     plan: free
-    healthCheckPath: /
-    dockerCommand: >-
-      sh -c "alembic upgrade head && python -m scripts.seed &&
-      uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"
     envVars:
       - key: APP_ENV
         value: staging
+      - key: SEED_DEMO
+        value: "1"
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
         value: sqlite:////tmp/dbj.db
       - key: UPLOAD_DIR
         value: /tmp/uploads
-      - key: FX_PROVIDER
-        value: boj
-      # Optional: live Google map and address search on the Fit form. Render asks for the value when you
-      # deploy; leave it blank to use the built-in Jamaica map. Never commit a real key to the repo.
-      - key: GOOGLE_MAPS_API_KEY
-        sync: false
-      # Optional: the Fund Finder WhatsApp line, international digits only (e.g. 1876XXXXXXX).
-      - key: WHATSAPP_NUMBER
-        sync: false
-      # Optional: the FAQ assistant on WhatsApp (Meta WhatsApp Business Cloud API). Webhook URL:
-      # https://<your onrender.com address>/webhooks/whatsapp
-      - key: WHATSAPP_TOKEN
-        sync: false
-      - key: WHATSAPP_PHONE_NUMBER_ID
-        sync: false
-      - key: WHATSAPP_VERIFY_TOKEN
-        sync: false
-      - key: WHATSAPP_APP_SECRET
-        sync: false
