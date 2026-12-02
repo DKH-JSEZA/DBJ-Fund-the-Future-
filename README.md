@@ -20,6 +20,13 @@ French, Kreyòl), phone-first with no heavy front-end, an open JSON API, MIT-lic
 > behind swappable interfaces. A banner says so on every page. Programme terms come from public sources
 > (December 2026) and some are marked *indicative*; DBJ must confirm them before go-live.
 
+## Live demo (no install)
+
+`demo/index.html` is a single-file version of the client and officer journey that runs entirely in the
+browser, with simulated data kept on the device. Open it directly, or rebuild it from the rule pack with
+`python demo/build.py`. It mirrors the scoring, matching and decision logic, but has no server, real accounts
+or Claude-written answers (the assistant uses FAQ retrieval).
+
 ## Quick start (5 minutes)
 
 ```bash
