@@ -89,7 +89,11 @@ async def business_save(request: Request, db: Session = Depends(get_db), user: U
         biz.employees = max(0, int(form.get("employees") or 0))
         biz.jamaican_owned_pct = min(100, max(0, int(form.get("jamaican_owned_pct") or 100)))
         for f in MONEY_FIELDS:
-            setattr(biz, f + "_cents", max(0, fx.parse_to_jmd_cents(form.get(f))))
+            raw, old = form.get(f), getattr(biz, f + "_cents", None) or 0
+            shown = f"{fx.from_jmd(old / 100):,.0f}" if old else ""
+            # unchanged figures keep their exact JMD value instead of drifting through a currency round trip
+            if (raw or "").strip() != shown:
+                setattr(biz, f + "_cents", max(0, fx.parse_to_jmd_cents(raw)))
     except ValueError:
         errors.append("Numbers only, please, in the amount and count fields.")
     if not biz.annual_revenue_cents and biz.monthly_inflow_cents:
