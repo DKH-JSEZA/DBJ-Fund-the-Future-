@@ -110,7 +110,7 @@
   "scam_1": "Nunca cobramos por solicitar ni pedimos su contraseña por teléfono, mensaje o WhatsApp.",
   "scam_2": "El dinero solo va a su propia billetera aquí o a su cuenta bancaria.",
   "scam_3": "Antes de pedir prestado, le mostramos el total que devolverá, no solo la cuota mensual.",
-  "story_title": "Hecho para negocios como estos",
+  "story_title": "Hecho para negocios como el suyo",
   "story_body": "El restaurante en Portmore, el agricultor en St. Elizabeth, el artesano en Ocho Rios, el barbero en May Pen. Cuente su historia una vez y revisamos todos los programas por usted.",
   "matches_eyebrow": "Sus resultados",
   "best_fit_first": "los más adecuados primero",
@@ -145,5 +145,14 @@
   "illus_fisher": "Pescadores de la costa",
   "illus_market": "Vendedores del mercado",
   "illus_vendor": "Vendedora de frutas",
-  "illus_butcher": "Puesto de carnicero"
+  "illus_butcher": "Puesto de carnicero",
+  "tiles_title": "Empiece aquí: toque lo que necesita",
+  "tile_start": "Ver para qué califico",
+  "tile_rebuild": "Reconstruir tras el huracán",
+  "tile_gear": "Reparar o cambiar bote y equipo",
+  "tile_stock": "Comprar mercancía para mi puesto",
+  "tile_training": "Formación y habilidades",
+  "tile_cash": "Cubrir los gastos del mes",
+  "tile_talk": "Hablar con una persona",
+  "preselect_note": "Marcamos “{x}” por usted. Responda unas preguntas rápidas y le mostraremos lo que encaja."
 }

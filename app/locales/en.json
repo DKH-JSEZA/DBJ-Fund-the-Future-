@@ -111,7 +111,7 @@
   "scam_1": "We never charge a fee to apply or ask for your password by phone, text or WhatsApp.",
   "scam_2": "Money only ever goes to your own wallet here, or to your bank account.",
   "scam_3": "Before you borrow, we show what you pay back in total, not just the monthly amount.",
-  "story_title": "Built for businesses like these",
+  "story_title": "Built for businesses like yours",
   "story_body": "The cook shop in Portmore, the farmer in St. Elizabeth, the craft vendor in Ocho Rios, the barber in May Pen. Tell your story once and we check every programme for you.",
   "matches_eyebrow": "Your matches",
   "best_fit_first": "best fit first",
@@ -146,5 +146,14 @@
   "illus_fisher": "Fishers on the coast",
   "illus_market": "Market vendors",
   "illus_vendor": "Fruit vendor",
-  "illus_butcher": "Butcher's stall"
+  "illus_butcher": "Butcher's stall",
+  "tiles_title": "Start here: tap what you need",
+  "tile_start": "Check what I qualify for",
+  "tile_rebuild": "Rebuild after the hurricane",
+  "tile_gear": "Fix or replace boat and gear",
+  "tile_stock": "Buy stock for my stall",
+  "tile_training": "Get training and skills",
+  "tile_cash": "Cover this month's costs",
+  "tile_talk": "Talk to a real person",
+  "preselect_note": "We ticked “{x}” for you. Answer a few quick questions and we'll show what fits."
 }

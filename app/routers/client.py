@@ -49,7 +49,9 @@ def _latest_fit(db: Session, biz: Business) -> FitAssessment | None:
 @router.get("/business")
 def business_form(request: Request, db: Session = Depends(get_db), user: User = Depends(_client)):
     biz = _business(db, user)
-    return render(request, "client/business.html", biz=biz, trn_masked=mask(decrypt_field(biz.trn_encrypted)) if biz else "",
+    pre = request.query_params.get("for", "")
+    preselect = pre if pre in get_rules().reference["purposes"] else ""
+    return render(request, "client/business.html", biz=biz, preselect=preselect, trn_masked=mask(decrypt_field(biz.trn_encrypted)) if biz else "",
                   nin_masked=mask(decrypt_field(biz.nin_encrypted)) if biz else "", errors=[], notes=[])
 
 

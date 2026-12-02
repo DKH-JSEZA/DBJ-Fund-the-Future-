@@ -6,6 +6,7 @@
   <p class="muted">Your account keeps your business profile, applications and wallet in one place.</p>
   {% if errors %}<div class="errors">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
   <form method="post" action="/register">
+    {% if form.get('for') %}<input type="hidden" name="for" value="{{ form['for'] }}">{% endif %}
     <div class="field"><label for="full_name">{{ t('full_name') }}</label><input id="full_name" type="text" name="full_name" value="{{ form.full_name or '' }}" autocomplete="name" required></div>
     <div class="field"><label for="email">{{ t('email') }}</label><input id="email" type="email" name="email" value="{{ form.email or '' }}" autocomplete="email" required></div>
     <div class="field"><label for="phone">{{ t('phone') }} <span class="hint">(optional, for SMS updates)</span></label><input id="phone" type="tel" name="phone" value="{{ form.phone or '' }}" autocomplete="tel"></div>

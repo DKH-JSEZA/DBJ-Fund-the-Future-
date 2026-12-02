@@ -20,11 +20,12 @@
 {{ journey('fit', t('step1'), t('fit_intro')) }}
 {% if errors %}<div class="errors" role="alert">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
 {% if notes %}<div class="errors" role="alert">{% for n in notes %}<div>{{ n }}</div>{% endfor %}<div>Your other answers are saved. <a href="/matches">See your matches</a> or try the ID again.</div></div>{% endif %}
+{% if preselect %}<div class="notice picked">{{ icon(purpose_icons.get(preselect, 'star')) }} {{ t('preselect_note') | replace('{x}', ref.purposes[preselect]) }}</div>{% endif %}
 <div class="offline" data-offline hidden>You're offline. Keep going: your answers are saved on this phone and you can send them when you're back online.</div>
 
 <ol class="progress" data-progress aria-label="Progress"><li class="on">1. {{ t('fit_s1') }}</li><li>2. {{ t('fit_s2') }}</li><li>3. {{ t('fit_s3') }}</li></ol>
 
-<form method="post" action="/business" enctype="multipart/form-data" data-wizard data-draft="fit-draft">
+<form method="post" action="/business" enctype="multipart/form-data" data-wizard data-draft="fit-draft" data-preselect="{{ preselect or '' }}">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
 <section class="card step" data-step="1"><h2>{{ icon('store') }} 1. {{ t('fit_s1') }}</h2>
@@ -88,7 +89,7 @@
 
 <section class="card step" data-step="3"><h2>{{ icon('hammer') }} 3. {{ t('fit_s3') }}</h2>
   {{ money('funding_need', t('q_need'), currency) }}
-  {% set picked = (biz.funding_purposes or [biz.funding_purpose]) if biz else ['rebuild'] %}
+  {% set picked = ((biz.funding_purposes or [biz.funding_purpose]) if biz else ([] if preselect else ['rebuild'])) + ([preselect] if preselect else []) %}
   <fieldset class="chipset"><legend>{{ t('q_for') }} <span class="hint">{{ t('pick_all') }}</span></legend>
   {% for k, v in ref.purposes.items() %}<label class="chip"><input type="checkbox" name="funding_purposes" value="{{ k }}" {{ 'checked' if k in picked }}><span>{{ icon(purpose_icons.get(k, 'star')) }} {{ v }}</span></label>{% endfor %}
   </fieldset>

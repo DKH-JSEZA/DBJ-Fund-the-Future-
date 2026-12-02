@@ -139,6 +139,14 @@ body{background:var(--bg)}
 .story{background:linear-gradient(180deg,var(--card) 0%,#fff7e6 100%)}
 .illus{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}.illus figure{margin:0}.illus img{width:100%;height:auto;border-radius:14px;display:block}
 .illus figcaption{font-size:12px;font-weight:600;color:var(--muted);text-align:center;margin-top:4px}
+.tiles .tile{position:relative;display:block;border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:0 2px 0 #0001,0 8px 18px -10px #0005;transition:transform .12s,box-shadow .15s}
+.tiles .tile img{border-radius:0;transition:transform .3s}.tiles .tile:hover,.tiles .tile:focus-visible{transform:translateY(-2px);box-shadow:0 4px 0 #0001,0 14px 24px -10px #0006}.tiles .tile:hover img{transform:scale(1.04)}
+.tiles .cap{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:6px;background:#fffffff0;border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px;line-height:1.2}
+.tiles .cap svg{width:18px;height:18px;flex:none}.tiles .cap svg:last-child{margin-left:auto}
+.tiles.many .tile:last-child{grid-column:span 2}.tiles.many .tile:last-child img{aspect-ratio:12/5}.tiles .tile:last-child .cap{background:var(--pri);color:#fff}
+.sec-head{text-align:center;max-width:760px;margin:22px auto 12px}.sec-head h2{font-size:clamp(22px,4vw,30px);margin:0 0 6px}.sec-head p{margin:0 0 8px}.sec-head .chips2{justify-content:center}
+@media (max-width:560px){.tiles .tile{background:#fff}.tiles .cap{position:static;border-radius:0;padding:8px;font-size:12.5px;gap:5px}.tiles .cap svg{width:15px;height:15px}.tiles .cap svg:last-child{display:none}}
+.notice.picked{display:flex;gap:8px;align-items:center;background:#e4f2f2;border:1px solid #bfdede;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chips2 span{background:var(--card);border:1px solid #efdcb4;border-radius:999px;padding:4px 10px;font-size:13px}
 .locbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px}.locbox .ic{color:#C2552F}
 .jmap{width:100%;height:auto;display:block;cursor:crosshair;border-radius:12px}
@@ -344,19 +352,16 @@ const chk = (name, label) => `<label class="chk"><input type="checkbox" name="${
 
 /* ---------------- views (same screens as app/templates) ---------------- */
 const V = {};
+const TILES = () => [[D.photos.owner||D.illus.baker,"tile_start","target","for-"],[D.photos.rebuild||D.illus.builder,"tile_rebuild","hammer","for-rebuild"],
+  [D.photos.fisher,"tile_gear","calc","for-equipment"],[D.photos.market,"tile_stock","store","for-restock"],[D.photos.vendor,"tile_training","help","for-training"],
+  [D.photos.butcher,"tile_cash","coins","for-working_capital"],[D.photos.support||D.illus.officer,"tile_talk","headset","ask"]].filter(x => x[0]);
 V.home = () => `
 <section class="hero${D.photos.hero?" has-photo":""}" ${D.photos.hero?`style="--heroimg:url(${D.photos.hero})"`:""}><div><p class="eyebrow">Development Bank of Jamaica</p><h1>${esc(t("hero_title"))}</h1><p>${esc(t("hero_body"))}</p>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="#${S.account?"business":"account"}">${esc(t("cta_start"))} ${ic("arrow")}</a>${S.account?"":`<a class="btn ghost onhero" href="#account">${esc(t("cta_login"))}</a>`}</div></div>
 <!--SCENE--></section>
-<div class="card story"><div class="illus many">
-<figure><img src="${D.photos.owner||D.illus.baker}" alt="" width="240" height="200"><figcaption>${esc(t("illus_owner"))}</figcaption></figure>
-<figure><img src="${D.photos.rebuild||D.illus.builder}" alt="" width="240" height="200"><figcaption>${esc(t("illus_rebuild"))}</figcaption></figure>
-${D.photos.fisher?`<figure><img src="${D.photos.fisher}" alt="" width="240" height="200"><figcaption>${esc(t("illus_fisher"))}</figcaption></figure>`:""}
-${D.photos.market?`<figure><img src="${D.photos.market}" alt="" width="240" height="200"><figcaption>${esc(t("illus_market"))}</figcaption></figure>`:""}
-${["vendor","butcher"].filter(k=>D.photos[k]).map(k=>`<figure><img src="${D.photos[k]}" alt="" width="240" height="200"><figcaption>${esc(t("illus_"+k))}</figcaption></figure>`).join("")}
-<figure><img src="${D.photos.support||D.illus.officer}" alt="" width="240" height="200"><figcaption>${esc(t("illus_support"))}</figcaption></figure></div>
-<h3>${esc(t("story_title"))}</h3><p class="muted" style="margin:0">${esc(t("story_body"))}</p>
-<div class="chips2"><span>🍲 Cook shop · Portmore</span><span>🥭 Farmer · St. Elizabeth</span><span>🧺 Craft · Ocho Rios</span><span>💈 Barber · May Pen</span><span>🐟 Fisher · Old Harbour</span></div></div>
+<header class="sec-head"><h2>${esc(t("story_title"))}</h2><p class="muted">${esc(t("story_body"))}</p>
+<div class="chips2"><span>🍲 Cook shop · Portmore</span><span>🥭 Farmer · St. Elizabeth</span><span>🧺 Craft · Ocho Rios</span><span>💈 Barber · May Pen</span><span>🐟 Fisher · Old Harbour</span></div></header>
+<div class="card story"><p class="eyebrow">${esc(t("tiles_title"))}</p><div class="illus tiles many">${TILES().map(([img,cap,i,href])=>`<a class="tile" href="#${href}"><img src="${img}" alt="" width="240" height="200"><span class="cap">${ic(i)} ${esc(t(cap))} ${ic("arrow")}</span></a>`).join("")}</div></div>
 <div class="grid"><div class="card"><p class="eyebrow">How it works</p><ol class="steps"><li>${esc(t("step1"))}</li><li>${esc(t("step2"))}</li><li>${esc(t("step3"))}</li><li>${esc(t("step4"))}</li></ol></div>
 <div class="card sand"><p class="eyebrow">Test bench</p><h3>Walk Marcia's path, then change the rules</h3><p class="muted">Marcia, a baker in Santa Cruz, St. Elizabeth, lost her roof and her biggest oven to Hurricane Melissa. Her answers are pre-filled. Open <a href="#tweaks">⚙ Tweaks</a> to change approval rules, scoring and ranking weights, colours, language and currency, and watch the journey change.</p>
 <button class="btn ghost" data-act="reset">Start the demo over</button></div></div>
@@ -409,7 +414,7 @@ V.business = () => { const st = S.fitStep || 0, b = S.biz, on = i => st === i ? 
   const left = b.monthly_inflow - b.monthly_outflow - b.existing_debt_monthly;
   const why = x => `<p class="why">${esc(t("why_we_ask"))}: ${esc(x)}</p>`;
   return `${track("business")}${jhead("business", t("step1"), t("fit_intro"))}
-<div id="ferr"></div><ol class="fprog">${[t("fit_s1"),t("fit_s2"),t("fit_s3")].map((x,i)=>`<li class="${i===st?"on":i<st?"done":""}">${i+1}. ${esc(x)}</li>`).join("")}</ol>
+${S.pre && ref.purposes[S.pre] ? `<div class="notice picked">${ic(PICONS[S.pre]||"star")} ${esc(t("preselect_note").replace("{x}", ref.purposes[S.pre]))}</div>` : ""}<div id="ferr"></div><ol class="fprog">${[t("fit_s1"),t("fit_s2"),t("fit_s3")].map((x,i)=>`<li class="${i===st?"on":i<st?"done":""}">${i+1}. ${esc(x)}</li>`).join("")}</ol>
 <form id="bizform">
 <section class="card j-fit" ${on(0)}><h2>${ic("store")} 1. ${esc(t("fit_s1"))}</h2>${fld("name",esc(t("q_name")),`<input type="text" id="name" name="name" value="${esc(b.name)}" placeholder="${esc(t("q_name_eg"))}">`)}
 <div class="grid">${fld("sector",esc(t("q_sector")),sel("sector",ref.sectors,b.sector))}${fld("parish",esc(t("q_parish")),sel("parish",ref.parishes,b.parish))}</div>
@@ -593,6 +598,9 @@ ${fld("th_lang","Language",sel("th_lang",LANGS,C.lang))}${fld("th_cur","Currency
 function render(keepScroll) {
   let h = (location.hash || "#home").slice(1);
   if (S.role === "officer" && !["desk","programmes","tweaks"].includes(h)) h = "desk";
+  if (h.startsWith("for-")) { const k = h.slice(4); S.pre = ref.purposes[k] ? k : "";
+    if (S.pre) { const ps = (S.biz.funding_purposes || []).filter(x => x !== S.pre); S.biz.funding_purposes = [S.pre, ...ps]; S.biz.funding_purpose = S.pre; }
+    S.fitStep = 0; save(); location.replace("#" + (S.account ? "business" : "account")); return; }
   let html, view = h;
   if (h.startsWith("apply-")) { html = V.apply(h.slice(6)); view = "matches"; }
   else if (h.startsWith("app-")) { html = V.app(+h.slice(4)); view = "apps"; }

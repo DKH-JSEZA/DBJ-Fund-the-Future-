@@ -58,22 +58,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Save and resume on this device. ID numbers and files are never stored on the phone.
     var key = wiz.dataset.draft, skip = { csrf_token: 1, nin: 1, trn: 1, nids_card: 1 };
+    var ckey = function (el) { return el.value && el.value !== "true" && el.value !== "on" ? el.name + ":" + el.value : el.name; };
     var fields = function () { return Array.prototype.filter.call(wiz.elements, function (el) { return el.name && !skip[el.name] && el.type !== "file"; }); };
     try {
       var draft = JSON.parse(localStorage.getItem(key) || "null");
       if (draft && !wiz.querySelector("#name").value) {
         fields().forEach(function (el) {
+          if (el.type === "checkbox") { if (ckey(el) in draft) el.checked = !!draft[ckey(el)]; return; }
           if (!(el.name in draft)) return;
-          if (el.type === "checkbox") el.checked = !!draft[el.name];
           else if (el.type === "radio") el.checked = draft[el.name] === el.value;
           else el.value = draft[el.name];
         });
       }
     } catch (e) {}
+    var pre = wiz.dataset.preselect && wiz.querySelector('input[name="funding_purposes"][value="' + wiz.dataset.preselect + '"]');
+    if (pre) pre.checked = true;
     var saveDraft = function () {
       var d = {};
       fields().forEach(function (el) {
-        if (el.type === "checkbox") d[el.name] = el.checked;
+        if (el.type === "checkbox") d[ckey(el)] = el.checked;
         else if (el.type === "radio") { if (el.checked) d[el.name] = el.value; }
         else d[el.name] = el.value;
       });

@@ -80,3 +80,15 @@ def test_purpose_required(client):
     data = {k: v for k, v in BAKER.items() if k != "funding_purposes"}
     r = client.post("/business", data={**data, "csrf_token": csrf(r.text)})
     assert r.status_code == 400 and "at least one thing the money is for" in r.text
+
+
+def test_home_tiles_preselect_purpose(client):
+    home = client.get("/")
+    assert "/register?for=training" in home.text and "Talk to a real person" in home.text
+    page = client.get("/register?for=training")
+    assert 'name="for" value="training"' in page.text
+    r = client.post("/register", data={"full_name": "Tile Test", "email": "tile@test.jm", "password": "Tile-Pass-2026",
+                                       "consent_account": "true", "for": "training"})
+    assert r.url.path == "/business" and "for=training" in str(r.url)
+    assert 'value="training" checked' in r.text and "We ticked" in r.text
+    assert "We ticked" not in client.get("/business?for=nonsense").text

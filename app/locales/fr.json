@@ -110,7 +110,7 @@
   "scam_1": "Nous ne facturons jamais de frais de dossier et ne demandons jamais votre mot de passe par téléphone, SMS ou WhatsApp.",
   "scam_2": "L'argent va uniquement dans votre portefeuille ici ou sur votre compte bancaire.",
   "scam_3": "Avant d'emprunter, nous affichons le total à rembourser, pas seulement la mensualité.",
-  "story_title": "Conçu pour des entreprises comme celles-ci",
+  "story_title": "Conçu pour des entreprises comme la vôtre",
   "story_body": "Le restaurant de Portmore, l'agriculteur de St. Elizabeth, l'artisan d'Ocho Rios, le barbier de May Pen. Racontez votre histoire une fois et nous vérifions tous les programmes pour vous.",
   "matches_eyebrow": "Vos résultats",
   "best_fit_first": "les plus adaptés d'abord",
@@ -145,5 +145,14 @@
   "illus_fisher": "Pêcheurs de la côte",
   "illus_market": "Marchands du marché",
   "illus_vendor": "Vendeuse de fruits",
-  "illus_butcher": "Étal de boucher"
+  "illus_butcher": "Étal de boucher",
+  "tiles_title": "Commencez ici : touchez ce dont vous avez besoin",
+  "tile_start": "Voir ce à quoi j'ai droit",
+  "tile_rebuild": "Reconstruire après l'ouragan",
+  "tile_gear": "Réparer ou remplacer bateau et matériel",
+  "tile_stock": "Acheter du stock pour mon étal",
+  "tile_training": "Formation et compétences",
+  "tile_cash": "Couvrir les frais du mois",
+  "tile_talk": "Parler à une vraie personne",
+  "preselect_note": "Nous avons coché « {x} » pour vous. Répondez à quelques questions et nous vous montrerons ce qui convient."
 }

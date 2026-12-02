@@ -26,16 +26,24 @@
 </svg>
 </section>
 {% if request.query_params.get('deleted') %}<div class="notice">Your account and personal data have been deleted.</div>{% endif %}
-<div class="card story"><div class="illus{{ ' many' if photos.fisher or photos.market }}">
-  <figure><img src="/static/img/{{ 'photos/owner.jpg' if photos.owner else 'illus/baker.svg' }}" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_owner') }}</figcaption></figure>
-  <figure><img src="/static/img/{{ 'photos/rebuild.jpg' if photos.rebuild else 'illus/builder.svg' }}" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_rebuild') }}</figcaption></figure>
-  {% if photos.fisher %}<figure><img src="/static/img/photos/fisher.jpg" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_fisher') }}</figcaption></figure>{% endif %}
-  {% if photos.market %}<figure><img src="/static/img/photos/market.jpg" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_market') }}</figcaption></figure>{% endif %}
-  {% for k in ('vendor', 'butcher') %}{% if photos[k] %}<figure><img src="/static/img/photos/{{ k }}.jpg" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_' ~ k) }}</figcaption></figure>{% endif %}{% endfor %}
-  <figure><img src="/static/img/{{ 'photos/support.jpg' if photos.support else 'illus/officer.svg' }}" alt="" width="240" height="200" loading="lazy"><figcaption>{{ t('illus_support') }}</figcaption></figure>
+{% set start = '/business' if user else '/register' %}
+{% set tiles = [
+  ('owner', 'photos/owner.jpg' if photos.owner else 'illus/baker.svg', 'tile_start', 'target', start),
+  ('rebuild', 'photos/rebuild.jpg' if photos.rebuild else 'illus/builder.svg', 'tile_rebuild', 'hammer', start ~ '?for=rebuild'),
+  ('fisher', 'photos/fisher.jpg', 'tile_gear', 'calc', start ~ '?for=equipment'),
+  ('market', 'photos/market.jpg', 'tile_stock', 'store', start ~ '?for=restock'),
+  ('vendor', 'photos/vendor.jpg', 'tile_training', 'help', start ~ '?for=training'),
+  ('butcher', 'photos/butcher.jpg', 'tile_cash', 'coins', start ~ '?for=working_capital'),
+  ('support', 'photos/support.jpg' if photos.support else 'illus/officer.svg', 'tile_talk', 'headset', '/assistant' if user else '/login?next=/assistant'),
+] %}
+<header class="sec-head"><h2>{{ t('story_title') }}</h2><p class="muted">{{ t('story_body') }}</p>
+  <div class="chips"><span>🍲 Cook shop · Portmore</span><span>🥭 Farmer · St. Elizabeth</span><span>🧺 Craft · Ocho Rios</span><span>💈 Barber · May Pen</span><span>🐟 Fisher · Old Harbour</span></div></header>
+<div class="card story"><p class="eyebrow">{{ t('tiles_title') }}</p><div class="illus tiles{{ ' many' if photos.fisher or photos.market }}">
+{% for key, img, cap, ic, href in tiles %}{% if key in ('owner', 'rebuild', 'support') or photos[key] %}
+  <a class="tile" href="{{ href }}"><img src="/static/img/{{ img }}" alt="" width="240" height="200" loading="lazy"><span class="cap">{{ icon(ic) }} {{ t(cap) }} {{ icon('arrow') }}</span></a>
+{% endif %}{% endfor %}
 </div>
-<h3>{{ t('story_title') }}</h3><p class="muted" style="margin:0">{{ t('story_body') }}</p>
-  <div class="chips"><span>🍲 Cook shop · Portmore</span><span>🥭 Farmer · St. Elizabeth</span><span>🧺 Craft · Ocho Rios</span><span>💈 Barber · May Pen</span><span>🐟 Fisher · Old Harbour</span></div></div>
+</div>
 <div class="grid g2">
   <div class="card">
     <p class="eyebrow">How it works</p>

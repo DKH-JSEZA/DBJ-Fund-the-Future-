@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.config import get_settings
 from app.models import Consent, User, utcnow
+from app.rules.engine import get_rules
 from app.security import (SESSION_COOKIE, _aware, audit, create_session, current_user_optional, destroy_session,
                           find_user_by_email, hash_password, password_problems, set_session_cookie, verify_csrf,
                           verify_password)
@@ -21,16 +22,21 @@ def _safe_next(nxt: str | None) -> str:
     return nxt if nxt and nxt.startswith("/") and not nxt.startswith("//") else "/business"
 
 
+def _purpose(key: str | None) -> str:
+    """A funding purpose picked from a home-page tile, carried into the Fit form."""
+    return key if key and key in get_rules().reference["purposes"] else ""
+
+
 @router.get("/register")
 def register_form(request: Request):
-    return render(request, "auth/register.html", form={}, errors=[])
+    return render(request, "auth/register.html", form={"for": _purpose(request.query_params.get("for"))}, errors=[])
 
 
 @router.post("/register")
 def register(request: Request, db: Session = Depends(get_db),
              full_name: str = Form(...), email: str = Form(...), phone: str = Form(""),
              password: str = Form(...), consent_account: bool = Form(False),
-             consent_share: bool = Form(False)):
+             consent_share: bool = Form(False), for_purpose: str = Form("", alias="for")):
     errors = password_problems(password)
     email_n = email.strip().lower()
     if "@" not in email_n or len(email_n) > 254:
@@ -43,7 +49,7 @@ def register(request: Request, db: Session = Depends(get_db),
         errors.append("An account with that email already exists. Try logging in.")
     if errors:
         return render(request, "auth/register.html", status_code=400, errors=errors,
-                      form={"full_name": full_name, "email": email, "phone": phone})
+                      form={"full_name": full_name, "email": email, "phone": phone, "for": _purpose(for_purpose)})
     user = User(full_name=full_name.strip(), email=email_n, phone=phone.strip() or None,
                 password_hash=hash_password(password), locale=locale_for(request))
     db.add(user)
@@ -55,7 +61,8 @@ def register(request: Request, db: Session = Depends(get_db),
     audit(db, user, "user.registered", "user", user.id, request=request)
     db.commit()
     token = create_session(db, user, request)
-    resp = RedirectResponse("/business", status_code=303)
+    pick = _purpose(for_purpose)
+    resp = RedirectResponse(f"/business?for={pick}" if pick else "/business", status_code=303)
     set_session_cookie(resp, token)
     return resp
 

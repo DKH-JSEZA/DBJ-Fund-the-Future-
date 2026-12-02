@@ -110,7 +110,7 @@
   "scam_1": "Nou pa janm fè w peye pou aplike ni mande modpas ou pa telefòn, tèks oswa WhatsApp.",
   "scam_2": "Lajan an ale sèlman nan pòtfèy ou isit la, oswa nan kont labank ou.",
   "scam_3": "Anvan ou prete, nou montre w total ou pral remèt, pa sèlman peman chak mwa a.",
-  "story_title": "Fèt pou biznis tankou sa yo",
+  "story_title": "Fèt pou biznis tankou pa w",
   "story_body": "Restoran nan Portmore, kiltivatè nan St. Elizabeth, atizan nan Ocho Rios, kwafè nan May Pen. Rakonte istwa w yon sèl fwa, nou tcheke tout pwogram yo pou ou.",
   "matches_eyebrow": "Rezilta ou",
   "best_fit_first": "pi bon yo an premye",
@@ -145,5 +145,14 @@
   "illus_fisher": "Pechè sou kòt la",
   "illus_market": "Machann nan mache",
   "illus_vendor": "Machann fwi",
-  "illus_butcher": "Bouchri nan mache"
+  "illus_butcher": "Bouchri nan mache",
+  "tiles_title": "Kòmanse la : peze sa ou bezwen",
+  "tile_start": "Gade sa m kalifye pou li",
+  "tile_rebuild": "Rebati apre siklòn nan",
+  "tile_gear": "Ranje oswa ranplase bato ak materyèl",
+  "tile_stock": "Achte machandiz pou bout mache m",
+  "tile_training": "Fòmasyon ak konpetans",
+  "tile_cash": "Peye depans mwa sa a",
+  "tile_talk": "Pale ak yon moun tout bon",
+  "preselect_note": "Nou make « {x} » pou ou. Reponn kèk kesyon rapid epi n ap montre ou sa ki bon."
 }

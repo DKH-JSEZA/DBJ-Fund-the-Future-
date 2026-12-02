@@ -218,3 +218,20 @@ footer.foot{background:var(--navy);color:#c9cfea;border-top:4px solid var(--gold
 @media (max-width:760px){.illus.many{grid-template-columns:repeat(2,1fr)}.illus.many figure:last-child{grid-column:span 2}.illus.many figure:last-child img{aspect-ratio:12/5}}
 .hero.has-photo{background:linear-gradient(90deg,rgba(29,40,98,.94) 0%,rgba(29,40,98,.78) 45%,rgba(29,40,98,.25) 100%),url(/static/img/photos/hero.jpg) center/cover}
 @media (max-width:760px){.hero.has-photo{background:linear-gradient(180deg,rgba(29,40,98,.92) 0%,rgba(29,40,98,.8) 60%,rgba(29,40,98,.55) 100%),url(/static/img/photos/hero.jpg) center/cover}}
+
+/* Home tiles: each photo starts a path */
+.tiles .tile{position:relative;display:block;border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:0 2px 0 #0001,0 8px 18px -10px #0005;transition:transform .12s,box-shadow .15s}
+.tiles .tile img{border-radius:0;transition:transform .3s}
+.tiles .tile:hover,.tiles .tile:focus-visible{transform:translateY(-2px);box-shadow:0 4px 0 #0001,0 14px 24px -10px #0006}
+.tiles .tile:hover img{transform:scale(1.04)}
+.tiles .tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tiles .cap{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:6px;background:#fffffff0;border-radius:10px;padding:8px 10px;font-weight:700;font-size:.85rem;line-height:1.2}
+.tiles .cap svg{width:18px;height:18px;flex:none;color:var(--navy)}.tiles .cap svg:last-child{margin-left:auto;color:var(--gold)}
+.tiles.many .tile:last-child{grid-column:span 2}.tiles.many .tile:last-child img{aspect-ratio:12/5}
+.tiles .tile:last-child .cap{background:var(--navy);color:#fff}.tiles .tile:last-child .cap svg{color:#fff}
+.notice.picked{display:flex;gap:8px;align-items:center}
+.sec-head{text-align:center;max-width:760px;margin:26px auto 14px}
+.sec-head h2{font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 6px;color:var(--navy)}
+.sec-head p{margin:0 0 10px}.sec-head .chips{justify-content:center}
+.tiles + *{margin-top:0}
+@media (max-width:560px){.tiles .tile{background:#fff}.tiles .cap{position:static;border-radius:0;padding:8px;font-size:12.5px;gap:5px}.tiles .cap svg{width:15px;height:15px}.tiles .cap svg:last-child{display:none}}
