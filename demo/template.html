@@ -263,8 +263,8 @@ const DEFAULT_CFG = () => ({
 const MARCIA = {name:"Sweet Bread Corner Bakery",sector:"agro_processing",parish:"St. Elizabeth",registration_type:"sole_trader",business_model:"b2c",years_operating:6,employees:4,annual_revenue:9600000,monthly_inflow:850000,monthly_outflow:560000,existing_debt_monthly:0,collateral_value:300000,credit_history:"limited",tax_compliant:true,jamaican_owned_pct:100,women_owned:true,youth_owned:false,exporter:false,digital_payments:true,hurricane_affected:true,damage_estimate:3200000,funding_need:2500000,funding_purpose:"rebuild",funding_purposes:["rebuild","equipment"],nids_status:"none",nids_method:"",nin_last:""};
 const fresh = (cfg) => ({fitStep:0,role:"client",account:null,biz:{...MARCIA},saved:false,apps:[],ledger:[],chat:[],esc:null,cfg:cfg||DEFAULT_CFG()});
 let S;
-try { S = JSON.parse(localStorage.getItem("dbj-demo-v7")) || fresh(); S.cfg = {...DEFAULT_CFG(), ...S.cfg}; } catch { S = fresh(); }
-const save = () => { try { localStorage.setItem("dbj-demo-v7", JSON.stringify(S)); } catch {} };
+try { S = JSON.parse(localStorage.getItem("dbj-demo-v8")) || fresh(); S.cfg = {...DEFAULT_CFG(), ...S.cfg}; } catch { S = fresh(); }
+const save = () => { try { localStorage.setItem("dbj-demo-v8", JSON.stringify(S)); } catch {} };
 const t = k => (D.locales[S.cfg.lang] || {})[k] || D.locales.en[k] || k;
 
 /* ---------------- Fit (mirrors app/services/fit.py) ---------------- */

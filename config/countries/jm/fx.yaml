@@ -4,7 +4,7 @@
 # Live source: Bank of Jamaica (BOJ) daily counter rates, fetched by app/services/fx.py when FX_PROVIDER=boj
 # and cached for FX_CACHE_HOURS. If BOJ can't be reached, the app falls back to this snapshot and says so.
 base: USD
-default: USD
+default: JMD   # what people see first; USD stays the base for conversion
 snapshot:
   as_of: "2026-12-01"
   source: "Bank of Jamaica daily FX trading summary (USD, GBP); ECCB fixed peg (XCD); CBTT indicative (TTD)"
