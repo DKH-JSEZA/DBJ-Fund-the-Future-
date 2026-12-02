@@ -58,6 +58,16 @@
   {{ why(m) }}
   <p style="margin:12px 0 0"><a class="btn" href="{{ m.apply_url }}" target="_blank" rel="noopener">{{ t('apply_grant') }} {{ icon('arrow') }}</a></p>
 </div>{% endfor %}</div>{% endif %}
+{% if incentives %}<h2 style="margin-top:12px">{{ icon('shield') }} {{ t('incentives_title') }}</h2>
+<p class="muted" style="margin-top:0">{{ t('incentives_sub') }}</p>
+<div class="grid g2">{% for m in incentives %}
+<div class="card incentive">
+  <div class="toolbar"><span class="pill {{ 'ok' if m.status == 'eligible' else 'warn' }}">{{ t('eligible') if m.status == 'eligible' else t('likely') }}</span><span class="pill">{{ m.agency }}</span><span class="pill">{{ t('tax_duty_relief') }}</span></div>
+  <h3 style="margin-top:8px">{{ m.name }}</h3>
+  <p class="muted small" style="margin:0">{{ m.summary }}</p>
+  {{ why(m) }}
+  <p style="margin:12px 0 0"><a class="btn ghost" href="{{ m.apply_url }}" target="_blank" rel="noopener">{{ t('how_to_claim') }} {{ icon('arrow') }}</a></p>
+</div>{% endfor %}</div>{% endif %}
 <h2 style="margin-top:12px">{{ t('financing') }}, {{ t('best_fit_first') }}</h2>
 {% if not financing %}<div class="card">No loans match yet. Look at the support below, or <a href="/assistant">ask an officer</a> what would help.</div>{% endif %}
 {% for m in financing %}

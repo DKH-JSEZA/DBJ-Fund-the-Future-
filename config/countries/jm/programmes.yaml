@@ -410,15 +410,18 @@ programmes:
     provider: Jamaica Customs Agency / Ministry of Finance
     agency: Customs
     kind: incentive
-    summary: "Relief from customs duty and additional stamp duty on inputs for agriculture, manufacturing, tourism, creative and health businesses, where not available locally or from CARICOM."
+    summary: >-
+      No import customs duty, additional stamp duty or standard compliance fee on inputs you import to produce:
+      for approved farmers, manufacturers, hotels, resort cottages and attractions, film, music and recording,
+      and healthcare. Only for inputs not available locally or from CARICOM. Jamaica Customs decides after a visit.
     purposes: [any]
     delivered_by: [Jamaica Customs Agency]
     same_day_capable: false
     conditions:
       - {field: sector, op: in, value: [agriculture, fisheries, agro_processing, manufacturing, tourism, creative, health_wellness], reason: "For productive sectors"}
     sources:
+      - https://jca.gov.jm/wp-content/uploads/2026/04/Incentives-_-Productive-Sector-03-251.x34093.pdf
       - https://taxsummaries.pwc.com/Jamaica/Corporate/Tax-credits-and-incentives
-      - https://dobusinessjamaica.com/?p=12272
     last_verified: "2026-12-02"
 
   - id: jseza-sez
@@ -426,7 +429,11 @@ programmes:
     provider: Jamaica Special Economic Zone Authority
     agency: JSEZA
     kind: incentive
-    summary: "Reduced income tax and relief from property tax, GCT and customs duty for qualifying zone occupants. Not for tourism, financial services, construction or real estate."
+    summary: >-
+      Zone developers and occupants can get a reduced income tax rate and relief from property tax, transfer tax,
+      GCT and customs duty. Not for tourism services, financial services, construction, real estate, mining,
+      telecoms or utilities. Apply to JSEZA.
+    apply_url: https://www.jseza.com
     purposes: [any]
     delivered_by: [JSEZA]
     same_day_capable: false
@@ -435,6 +442,113 @@ programmes:
       - {field: exporter, op: is_true, hard: false, reason: "Designed for export-oriented businesses"}
     sources:
       - https://taxsummaries.pwc.com/Jamaica/Corporate/Tax-credits-and-incentives
+    last_verified: "2026-12-02"
+
+  - id: jca-gct-deferment-manufacturers
+    name: "GCT deferment and duty relief for manufacturers"
+    provider: Jamaica Customs Agency / Ministry of Industry, Investment and Commerce
+    agency: Customs / MIIC
+    kind: incentive
+    summary: >-
+      Manufacturers can defer GCT on eligible imports instead of paying it at the port, with no import customs duty,
+      additional stamp duty or standard compliance fee, and 50% off the customs administrative fee on raw materials,
+      intermediate goods and packaging. Apply to MIIC's Industry Division; Customs confirms after a joint visit.
+    purposes: [equipment, restock, working_capital, expansion]
+    delivered_by: [MIIC Industry Division, Jamaica Customs Agency]
+    same_day_capable: false
+    indicative: [GCT deferment period]
+    conditions:
+      - {field: sector, op: in, value: [manufacturing, agro_processing], reason: "For manufacturers"}
+      - {field: tax_compliant, op: is_true, hard: false, reason: "You need to be a registered, compliant taxpayer"}
+    documents: [MIIC application form, TRN, Tax Compliance Certificate, Business registration]
+    sources:
+      - https://jca.gov.jm/wp-content/uploads/2026/04/Incentives-_-Productive-Sector-03-251.x34093.pdf
+    last_verified: "2026-12-02"
+
+  - id: rada-approved-farmer
+    name: "Approved Farmer incentives (RADA)"
+    provider: Rural Agricultural Development Authority / Ministry of Agriculture, Fisheries and Mining
+    agency: RADA
+    kind: incentive
+    summary: >-
+      Register with RADA to unlock duty and tax waivers on farm inputs (crops, livestock, bees, forestry,
+      horticulture, aquaculture), zero-rated GCT for primary producers, a 20% duty concession, and a duty concession
+      on a farm pickup if your farm earns at least J$250,000 a year. Apply at your RADA parish office.
+    purposes: [equipment, restock, working_capital, rebuild]
+    delivered_by: [RADA parish office, Jamaica Customs Agency]
+    same_day_capable: false
+    conditions:
+      - {field: sector, op: in, value: [agriculture, fisheries], reason: "For farmers and fish farmers"}
+      - {field: tax_compliant, op: is_true, hard: false, reason: "A Tax Compliance Certificate is needed for input waivers"}
+    documents: [RADA farmer registration, TRN, Tax Compliance Certificate, Proforma invoice (recommended)]
+    apply_url: https://rada.gov.jm/incentive-farmers
+    sources:
+      - https://rada.gov.jm/incentive-farmers
+      - https://jca.gov.jm/wp-content/uploads/2026/04/Incentives-_-Productive-Sector-03-251.x34093.pdf
+    last_verified: "2026-12-02"
+
+  - id: jse-junior-market
+    name: "Junior Stock Exchange tax holiday"
+    provider: Jamaica Stock Exchange / Tax Administration Jamaica
+    agency: JSE
+    kind: incentive
+    summary: >-
+      Companies that list on the JSE Junior Market pay no income tax on profits for their first 5 years,
+      then half for the next 5 years, subject to conditions. Suits growing companies ready to raise capital.
+    purposes: [expansion]
+    delivered_by: [Jamaica Stock Exchange, a JSE-approved mentor]
+    same_day_capable: false
+    conditions:
+      - {field: registration_type, op: eq, value: company, reason: "For limited companies"}
+      - {field: years_operating, op: gte, value: 2, hard: false, reason: "Usually needs a few years of audited accounts"}
+      - {field: annual_revenue, op: gte, value: 50000000, hard: false, reason: "Usually for larger small and medium businesses"}
+    sources:
+      - https://taxsummaries.pwc.com/Jamaica/Corporate/Tax-credits-and-incentives
+    last_verified: "2026-12-02"
+
+  - id: tef-exim-smte-loan
+    name: "Tourism Enhancement Fund loan for small tourism businesses (via EXIM Bank)"
+    provider: Tourism Enhancement Fund / Export-Import Bank of Jamaica
+    agency: TEF / EXIM Bank
+    kind: loan
+    summary: >-
+      Up to J$25M at a low fixed rate over 5 years for small and medium tourism businesses: small hotels and
+      short-term rentals, attractions, restaurants and gastronomy, spa and wellness, craft and shopping, and
+      suppliers to the tourism sector.
+    amount_max: 25000000
+    rate_pct: 4.5
+    tenor_max_months: 60
+    indicative: [rate_pct, amount_max]
+    purposes: [rebuild, equipment, expansion, premises, working_capital]
+    delivered_by: [EXIM Bank]
+    same_day_capable: false
+    priority_sectors: [tourism]
+    conditions:
+      - {field: sector, op: in, value: [tourism, health_wellness, creative, agro_processing, manufacturing], reason: "Tourism businesses and their suppliers"}
+    documents: [Photo ID, TRN, Business registration, TPDCo licence (if required), Financial statements]
+    apply_url: https://www.eximbankja.com
+    sources:
+      - https://jis.gov.jm/exim-bank-disburses-loans-valued-at-1-89-billion-to-smte-sector/
+      - https://jis.gov.jm/tef-provides-additional-350m-exim-bank-loan-facility/
+    last_verified: "2026-12-02"
+
+  - id: tef-tourism-innovation-incubator
+    name: "TEF Tourism Innovation Incubator"
+    provider: Tourism Enhancement Fund
+    agency: TEF
+    kind: support
+    summary: >-
+      Free incubation for new tourism-linked business ideas (hotels, attractions, food, transport, wellness, sport):
+      a boot camp, help with product, marketing and financial models, links to EXIM, JIPO and TPDCo, and a pitch day
+      with investors. Intake is yearly; watch for the next call.
+    purposes: [expansion, training]
+    delivered_by: [Tourism Enhancement Fund]
+    same_day_capable: false
+    conditions:
+      - {field: sector, op: in, value: [tourism, health_wellness, creative, agro_processing, logistics, ict_bpo], reason: "Ideas linked to tourism"}
+    apply_url: https://tef.gov.jm/incubator
+    sources:
+      - https://jis.gov.jm/june-17-deadline-for-tef-tourism-innovation-incubator-applications
     last_verified: "2026-12-02"
 
   - id: jampro-export-facilitation

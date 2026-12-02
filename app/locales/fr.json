@@ -29,7 +29,7 @@
   "grade": "Note",
   "size": "Taille",
   "financing": "Financements accessibles",
-  "support": "Garanties, incitations fiscales et autres aides",
+  "support": "Garanties et autres aides",
   "apply_now": "Demander",
   "how_to_apply": "Comment faire la demande",
   "eligible": "Éligible",
@@ -192,5 +192,9 @@
   "partners": "Sites partenaires",
   "stay_safe": "Restez prudent",
   "web_chat": "Chat en ligne",
-  "wa_text": "Bonjour, j'aimerais de l'aide pour trouver un financement pour mon entreprise."
+  "wa_text": "Bonjour, j'aimerais de l'aide pour trouver un financement pour mon entreprise.",
+  "incentives_title": "Incitations fiscales et douanières possibles",
+  "incentives_sub": "Elles réduisent vos impôts et droits de douane, pour garder plus d'argent dans l'entreprise. Cumulables avec une subvention ou un prêt.",
+  "tax_duty_relief": "Allègement fiscal et douanier",
+  "how_to_claim": "Comment en bénéficier"
 }

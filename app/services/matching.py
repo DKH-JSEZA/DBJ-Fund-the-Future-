@@ -78,6 +78,7 @@ def split(matches: list[dict]) -> dict:
     return {
         "financing": [m for m in fits if m["kind"] in FINANCE_KINDS],
         "grants": [m for m in fits if m["kind"] == "grant"],
-        "support": [m for m in fits if m["kind"] in SUPPORT_KINDS and m["kind"] != "grant"],
+        "incentives": [m for m in fits if m["kind"] == "incentive"],
+        "support": [m for m in fits if m["kind"] in SUPPORT_KINDS and m["kind"] not in ("grant", "incentive")],
         "not_eligible": [m for m in matches if m["status"] == "not_eligible"],
     }

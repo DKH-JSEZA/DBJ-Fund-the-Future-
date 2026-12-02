@@ -33,3 +33,14 @@ Rule pack `jm-2026-12-02|jm-scoring-2026-12-02`. Every programme was checked aga
 FAQ knowledge base: `config/countries/jm/faqs.yaml` (each entry cites its source).
 
 MSME size definitions: Jamaica MSME & Entrepreneurship Policy (2017).
+
+## Tax, duty and sector incentives (checked 2 December 2026)
+
+- GCT deferment for manufacturers, productive inputs relief, approved farmers, tourism, creative and health sectors:
+  Jamaica Customs Agency, *Incentives: Productive Sector* (2026),
+  https://jca.gov.jm/wp-content/uploads/2026/04/Incentives-_-Productive-Sector-03-251.x34093.pdf
+- RADA approved farmer incentives: https://rada.gov.jm/incentive-farmers
+- SEZ, MSME tax credit, employment tax credit, Junior Market: https://taxsummaries.pwc.com/Jamaica/Corporate/Tax-credits-and-incentives
+- Tourism Enhancement Fund SME loans via EXIM (J$25M, 4.5%, 5 years as of April 2023; marked indicative):
+  https://jis.gov.jm/exim-bank-disburses-loans-valued-at-1-89-billion-to-smte-sector/
+- TEF Tourism Innovation Incubator (2026 intake): https://jis.gov.jm/june-17-deadline-for-tef-tourism-innovation-incubator-applications

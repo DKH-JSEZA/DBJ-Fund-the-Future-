@@ -29,7 +29,7 @@
   "grade": "Nivo",
   "size": "Gwosè",
   "financing": "Finansman ou ka mande",
-  "support": "Garanti, avantaj taks ak lòt èd",
+  "support": "Garanti ak lòt èd",
   "apply_now": "Fè demann",
   "how_to_apply": "Kijan pou fè demann",
   "eligible": "Ou kalifye",
@@ -192,5 +192,9 @@
   "partners": "Sit patnè yo",
   "stay_safe": "Rete an sekirite",
   "web_chat": "Chat sou entènèt",
-  "wa_text": "Bonjou, mwen ta renmen èd pou jwenn finansman pou biznis mwen."
+  "wa_text": "Bonjou, mwen ta renmen èd pou jwenn finansman pou biznis mwen.",
+  "incentives_title": "Avantaj taks ak ladwàn ou ka jwenn",
+  "incentives_sub": "Yo diminye taks ak frè ladwàn ou peye, pou plis lajan rete nan biznis la. Yo mache ansanm ak nenpòt sibvansyon oswa prè.",
+  "tax_duty_relief": "Soulajman taks ak ladwàn",
+  "how_to_claim": "Kijan pou reklame l"
 }

@@ -30,7 +30,7 @@
   "grade": "Grade",
   "size": "Business size",
   "financing": "Financing you can apply for",
-  "support": "Guarantees, tax incentives and other help",
+  "support": "Guarantees and other help",
   "apply_now": "Apply now",
   "how_to_apply": "How to apply",
   "eligible": "You qualify",
@@ -193,5 +193,9 @@
   "partners": "Partner sites",
   "stay_safe": "Stay safe",
   "web_chat": "Web chat",
-  "wa_text": "Hi, I'd like help finding funding for my business."
+  "wa_text": "Hi, I'd like help finding funding for my business.",
+  "incentives_title": "Tax and duty incentives you may qualify for",
+  "incentives_sub": "These lower the taxes and import duties you pay, so more of your money stays in the business. They work alongside any grant or loan.",
+  "tax_duty_relief": "Tax and duty relief",
+  "how_to_claim": "How to claim"
 }

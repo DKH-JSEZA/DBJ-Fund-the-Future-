@@ -30,7 +30,7 @@
   "grade": "Grade",
   "size": "Business size",
   "financing": "Loan weh yuh can apply fah",
-  "support": "Guarantee, tax break an odda help",
+  "support": "Guarantee an odda help",
   "apply_now": "Apply now",
   "how_to_apply": "How fi apply",
   "eligible": "Yuh qualify",
@@ -193,5 +193,9 @@
   "partners": "Partner site dem",
   "stay_safe": "Stay safe",
   "web_chat": "Web chat",
-  "wa_text": "Hi, mi waan help fi find funding fi mi business."
+  "wa_text": "Hi, mi waan help fi find funding fi mi business.",
+  "incentives_title": "Tax an duty break yuh coulda get",
+  "incentives_sub": "Dese cut di tax an import duty yuh pay, so more money stay inna di business. Dem work side by side wid any grant or loan.",
+  "tax_duty_relief": "Tax an duty break",
+  "how_to_claim": "How fi claim it"
 }

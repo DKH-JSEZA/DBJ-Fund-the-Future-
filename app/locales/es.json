@@ -29,7 +29,7 @@
   "grade": "Nivel",
   "size": "Tamaño",
   "financing": "Financiamiento que puedes solicitar",
-  "support": "Garantías, incentivos fiscales y otra ayuda",
+  "support": "Garantías y otra ayuda",
   "apply_now": "Solicitar",
   "how_to_apply": "Cómo solicitar",
   "eligible": "Calificas",
@@ -192,5 +192,9 @@
   "partners": "Sitios de socios",
   "stay_safe": "Manténgase seguro",
   "web_chat": "Chat web",
-  "wa_text": "Hola, quisiera ayuda para encontrar financiamiento para mi negocio."
+  "wa_text": "Hola, quisiera ayuda para encontrar financiamiento para mi negocio.",
+  "incentives_title": "Incentivos fiscales y aduaneros para los que puede calificar",
+  "incentives_sub": "Reducen los impuestos y aranceles que paga, para que más dinero se quede en el negocio. Se combinan con subvenciones o préstamos.",
+  "tax_duty_relief": "Alivio fiscal y aduanero",
+  "how_to_claim": "Cómo solicitarlo"
 }
