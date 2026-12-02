@@ -837,6 +837,11 @@ $("#themebtn").onclick = () => { S.cfg.mode = S.cfg.mode === "dark" ? "light" : 
 $("#r-client").onclick = () => { S.role = "client"; save(); location.hash = S.saved ? "matches" : "home"; render(); };
 $("#r-officer").onclick = () => { S.role = "officer"; save(); location.hash = "desk"; render(); };
 window.addEventListener("hashchange", () => render());
+// CSV downloads go through the viewer's download permission (plain links can't save files inside the viewer).
+let DL = null; (async () => { try { DL = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch { DL = null; } })();
+document.addEventListener("click", async e => { const l = e.target.closest && e.target.closest('a[download][href^="data:text/csv"]'); if (!l || !DL) return;
+  e.preventDefault(); const data = decodeURIComponent(l.getAttribute("href").split(",").slice(1).join(","));
+  try { await DL.save({filename: l.getAttribute("download"), data}); } catch { toast("The download was cancelled."); } });
 render();
 }
 </script>
