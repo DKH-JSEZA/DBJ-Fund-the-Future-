@@ -26,10 +26,9 @@
   <div class="sbar"><i data-sbar style="width:0"></i></div>
   <button class="btn block" type="submit">{{ icon('send') }} {{ t('split_send') }}</button>
 </form>
-<details class="card" style="margin-bottom:16px"><summary><b>{{ t('send_one') }}</b></summary>
-<p class="small muted">{{ t('send_one_sub') }}</p></details>
-<div class="grid g2">
-<form class="card" method="post" action="/wallet/send">
+<details class="card sendone" style="margin-bottom:16px"><summary><b>{{ t('send_one') }}</b></summary>
+<p class="small muted">{{ t('send_one_sub') }}</p>
+<form class="sendone-form" method="post" action="/wallet/send">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <p class="eyebrow">Send money</p>
   <fieldset class="choices sendway" data-sendway><legend>{{ t('send_how') }}</legend>
@@ -60,7 +59,8 @@
   </div>
   <button class="btn block" type="submit">Send</button>
 </form>
-<div>
+</details>
+<div class="loans-full">
 <div id="loans"></div>
 {% for n in next_payments %}
 <div class="card loan">
@@ -90,7 +90,6 @@
   <div class="lgrid"><div><small>{{ t('calc_monthly') }}</small><b data-o="monthly"></b></div><div><small>{{ t('calc_total') }}</small><b data-o="total"></b></div><div><small>{{ t('calc_interest') }}</small><b data-o="interest"></b></div></div>
   <p class="small muted" data-o="mornote" style="margin:6px 0"></p>
   <a class="btn ghost small" href="#" data-o="csv" download="repayment-schedule.csv">{{ icon('doc') }} {{ t('download_schedule') }}</a>
-</div>
 </div>
 </div>
 <div class="card"><p class="eyebrow">Activity</p>

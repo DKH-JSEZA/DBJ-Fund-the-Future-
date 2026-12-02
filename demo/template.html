@@ -225,6 +225,7 @@ details.sect .chev{width:10px;height:10px;border-right:2.5px solid currentColor;
 details.sect[open] .chev{transform:rotate(-135deg);margin-bottom:-4px}
 details.sect[open]>summary{border-bottom:1px solid var(--line);margin-bottom:12px}
 details.sect .card{box-shadow:none}
+.sendone>summary{cursor:pointer}.sendone[open]>summary{margin-bottom:6px}.sendone-form{margin-top:12px;border-top:1px solid var(--line);padding-top:14px}.loans-full .calc{margin-top:0}
 .notice.picked{display:flex;gap:8px;align-items:center;background:light-dark(#e4f2f2,#14352a);border:1px solid light-dark(#bfdede,#2c6b52);color:light-dark(inherit,#a8e8c6);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chips2 span{background:var(--card);border:1px solid #efdcb4;border-radius:999px;padding:4px 10px;font-size:13px}
 .locbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px}.locbox .ic{color:#C2552F}
@@ -622,8 +623,8 @@ V.wallet = () => { const loans = S.apps.filter(a => a.status === "disbursed");
 <div class="srow"><div class="sh">${ic("store")} <b>${esc(t("transfer"))}</b> <label class="chk small"><input type="checkbox" name="bank_rest" data-rest checked> ${esc(t("send_rest"))}</label></div><div class="sf"><input type="text" inputmode="decimal" name="bank_amount" placeholder="${SYM()} 0" data-amt data-bankamt aria-label="${esc(t("transfer"))}">${sel("bank_bank",BANKS,"JN Bank")}<input type="text" inputmode="numeric" name="bank_account" value="0099887766"></div></div>
 <div class="stotal"><span>${esc(t("split_allocated"))} <b data-alloc></b></span><span>${esc(t("split_left"))} <b data-left></b></span></div><div class="sbar"><i data-sbar style="width:0"></i></div>
 <button class="btn block" type="submit">${ic("send")} ${esc(t("split_send"))}</button></form>
-<details class="card" style="margin-bottom:16px"><summary><b>${esc(t("send_one"))}</b></summary><p class="small muted">${esc(t("send_one_sub"))}</p></details>
-<div class="grid"><form class="card" id="sendform"><p class="eyebrow">Send money</p><div id="serr"></div>
+<details class="card sendone" id="sendone" style="margin-bottom:16px" ${S.sendOpen?"open":""}><summary><b>${esc(t("send_one"))}</b></summary><p class="small muted">${esc(t("send_one_sub"))}</p>
+<form class="sendone-form" id="sendform"><p class="eyebrow">Send money</p><div id="serr"></div>
 <fieldset class="choices sendway"><legend>${esc(t("send_how"))}</legend>${[["bank","store","transfer","send_bank_sub"],["supplier","send","pay_supplier","send_supplier_sub"],["prepaid","wallet","send_prepaid","send_prepaid_sub"],["jamdex","phone","send_jamdex","send_jamdex_sub"]].map(([k,i,l,sub])=>`<label class="choice way"><input type="radio" name="kind" value="${k}" ${(S.sendKind||"supplier")===k?"checked":""}> <span>${ic(i)} <b>${esc(t(l))}</b><small>${esc(t(sub))}</small></span></label>`).join("")}</fieldset>
 ${fld("payee",esc(t("pay_to")),`<input type="text" id="payee" name="payee" value="${(S.sendKind||"supplier")==="supplier"?"Oven Supplies Ltd":esc(S.account?.name||"Marcia Thompson")}">`,esc(t("pay_to_hint")))}
 ${["bank","supplier"].includes(S.sendKind||"supplier")?`<div class="grid">${fld("bank","Bank",sel("bank",BANKS,"NCB"))}${fld("acct","Account number",`<input type="text" inputmode="numeric" id="acct" name="acct" value="0012345678">`)}</div>`:""}
@@ -631,8 +632,8 @@ ${S.sendKind==="prepaid"?`<div class="grid">${fld("pbank",esc(t("pickup_bank")),
 <p style="margin:-4px 0 10px"><a class="btn ghost" id="nearme" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("bank near "+(S.biz.location_lat?S.biz.location_lat+","+S.biz.location_lng:S.biz.parish+", Jamaica"))}" target="_blank" rel="noopener">${ic("pin")} ${esc(t("find_bank_near"))}</a></p><p class="small muted">${esc(t("prepaid_note"))}</p>`:""}
 ${S.sendKind==="jamdex"?`<div class="grid">${fld("phone",esc(t("jamdex_phone")),`<input type="tel" id="phone" name="phone" value="876 555 0123">`)}${fld("wprov",esc(t("jamdex_provider")),sel("wprov",["Lynk","Another JAM-DEX wallet"],"Lynk"))}</div><p class="small muted" style="margin-top:0">${esc(t("jamdex_note"))}</p>`:""}
 <div class="grid">${fld("amt",`Amount (${SYM()})`,`<input type="text" inputmode="numeric" id="amt" name="amt" value="${Math.round(fromJMD(400000))}">`)}${fld("memo","Note",`<input type="text" id="memo" name="memo" value="${(S.sendKind||"supplier")==="supplier"?"Deck oven deposit":""}">`)}</div>
-<button class="btn block" type="submit">${esc(t("send"))}</button></form>
-<div>${loans.map(a => { const tr = tracker(a), k = S.apps.indexOf(a); return `<div class="card loan"><p class="eyebrow">${ic("doc")} ${esc(t("loan_tracker"))} · ${a.ref}</p><h3 style="margin:0 0 4px">${esc(a.name)}</h3>
+<button class="btn block" type="submit">${esc(t("send"))}</button></form></details>
+<div class="loans-full">${loans.map(a => { const tr = tracker(a), k = S.apps.indexOf(a); return `<div class="card loan"><p class="eyebrow">${ic("doc")} ${esc(t("loan_tracker"))} · ${a.ref}</p><h3 style="margin:0 0 4px">${esc(a.name)}</h3>
 <p class="small muted" style="margin:0 0 10px">${J(a.amount)} ${esc(t("from"))} ${esc(a.lender)} · ${a.rate}% · ${a.tenor} ${esc(t("months"))}${a.moratorium?` · ${a.moratorium} ${esc(t("months_interest_only"))}`:""}</p>
 <div class="lgrid"><div><small>${esc(t("repaid"))}</small><b>${J(tr.paid)}</b></div><div><small>${esc(t("still_owe"))}</small><b>${J(tr.remaining)}</b></div><div><small>${esc(t("payments_made"))}</small><b>${tr.made} / ${tr.rows.length}</b></div></div>
 <div class="sbar lbar"><i style="width:${tr.pct}%"></i></div>
@@ -642,7 +643,7 @@ ${tr.next?`<p class="small" style="margin:8px 0">${esc(t("next_payment"))}: <b>$
 <div class="grid">${fld("c_amt",`${esc(t("calc_amount"))} (${SYM()})`,`<input type="text" inputmode="decimal" id="c_amt" data-c="amt" value="${Math.round(fromJMD(2500000))}">`)}${fld("c_rate",esc(t("calc_rate")),`<input type="number" step="0.1" id="c_rate" data-c="rate" value="7">`)}</div>
 <div class="grid">${fld("c_m",esc(t("calc_months")),`<input type="number" id="c_m" data-c="months" value="60">`)}${fld("c_mor",esc(t("calc_moratorium")),`<input type="number" id="c_mor" data-c="mor" value="0">`)}</div>
 <div class="lgrid"><div><small>${esc(t("calc_monthly"))}</small><b data-o="monthly"></b></div><div><small>${esc(t("calc_total"))}</small><b data-o="total"></b></div><div><small>${esc(t("calc_interest"))}</small><b data-o="interest"></b></div></div><p class="small muted" data-o="mornote" style="margin:6px 0"></p>
-<a class="btn ghost small" href="#" data-o="csv" download="repayment-schedule.csv">${ic("doc")} ${esc(t("download_schedule"))}</a></div></div></div>
+<a class="btn ghost small" href="#" data-o="csv" download="repayment-schedule.csv">${ic("doc")} ${esc(t("download_schedule"))}</a></div></div>
 <div class="card"><p class="eyebrow">Activity</p>${S.ledger.length?`<table><thead><tr><th>Details</th><th class="num">Amount</th></tr></thead><tbody>${S.ledger.map(e=>`<tr><td><b>${esc(e.kind)}</b><br><span class="small muted">${esc(e.desc)} · ${esc(e.at)} · ${esc(e.ref)}</span></td><td class="num ${e.amount>0?"in":""}">${e.amount>0?"+":"−"}${J(Math.abs(e.amount))}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No activity yet. Approved financing will appear here.</p>`}</div>`; };
 
 const SUGG = ["Can I really get my money today?","I don't have collateral. Can DBJ help?","What help is there for businesses hit by Hurricane Melissa?","What documents do I need to apply?"];
@@ -761,10 +762,11 @@ function readFit(f) { const fd = new FormData(f), b = S.biz;
   if (!String(b.name || "").trim()) { $("#ferr").innerHTML = `<div class="errs">Enter your business name.</div>`; return false; }
   return true; }
 
+document.addEventListener("toggle", e => { if (e.target.id === "sendone") S.sendOpen = e.target.open; }, true);
 document.addEventListener("change", e => {
   if (e.target.id === "langsel") { S.cfg.lang = e.target.value; save(); render(true); }
   if (e.target.closest && e.target.closest("#splitform")) { splitSync(); }
-  if (e.target.name === "kind" && e.target.closest("#sendform")) { S.sendKind = e.target.value; render(true); return; }
+  if (e.target.name === "kind" && e.target.closest("#sendform")) { S.sendOpen = true; S.sendKind = e.target.value; render(true); return; }
   if (e.target.id === "cursel") { if (location.hash === "#business" && $("#bizform")) readFit($("#bizform")); S.cfg.cur = e.target.value; save(); render(true); toast(fxLine()); }
 });
 document.addEventListener("submit", e => { e.preventDefault(); const f = e.target, fd = new FormData(f);
