@@ -95,7 +95,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 pre{background:var(--sand);border-radius:10px;padding:12px;font-size:13px;white-space:pre-wrap;overflow-x:auto;margin:8px 0}
 .tw{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px 10px;align-items:center}.tw input{min-height:38px}
 .tabbar{display:none}
-footer{background:var(--pri);color:#cfe3e6;border-top:4px solid var(--acc);font-size:13px}footer .in{max-width:1080px;margin:0 auto;padding:16px 16px 120px}footer a{color:var(--accl)}
+footer{background:var(--pri);color:#cfe3e6;border-top:4px solid var(--acc);font-size:13px}footer .in{color:inherit;max-width:1080px;margin:0 auto;padding:16px 16px 120px}footer a{color:var(--accl)}
 @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}.pop{animation:pop .45s ease}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
 @media (max-width:760px){
@@ -105,6 +105,13 @@ footer{background:var(--pri);color:#cfe3e6;border-top:4px solid var(--acc);font-
  .tabbar a.on{color:var(--accl);background:var(--pri2)}.tabbar svg{width:22px;height:22px}
 }
 @media (max-width:600px){.hero{grid-template-columns:1fr}.door{max-width:150px;order:-1}}
+.fprog{list-style:none;display:flex;gap:6px;padding:0;margin:0 0 12px}.fprog li{flex:1;font-size:13px;font-weight:600;color:var(--muted);border-top:4px solid var(--line);padding-top:6px}.fprog li.on,.fprog li.done{color:var(--pri);border-top-color:var(--acc)}
+.why{font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--acc) 8%,var(--card));border-left:3px solid var(--acc);padding:6px 10px;border-radius:0 8px 8px 0;margin:6px 0 12px}
+.choice{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;font-weight:500;cursor:pointer}.choice input{width:20px;height:20px;flex:none}.choice:has(input:checked){border-color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,var(--card))}
+.idbox{border:1.5px dashed var(--acc);border-radius:12px;padding:12px 14px;margin:14px 0 4px}
+.stepnav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.stepnav .btn{min-width:44%}
+.cl{list-style:none;padding:0;margin:0}.cl li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.cl li:last-child{border:0}.cl .mk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--line);color:var(--muted)}.cl .ok .mk{background:#dff1e6;color:#1d6b3f}
+.cost{background:color-mix(in srgb,var(--acc) 8%,var(--card));border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:15px}
 </style>
 </head>
 <body>
@@ -139,11 +146,11 @@ const DEFAULT_CFG = () => ({
   rank: {purpose:30, amount:20, cost:15, speed:15, priority:10, certainty:10},
   theme: {pri:"#14505C", acc:"#C26A2B", rad:12, fs:16}, lang: "en"
 });
-const MARCIA = {name:"Sweet Bread Corner Bakery",sector:"agro_processing",parish:"St. Elizabeth",registration_type:"sole_trader",business_model:"b2c",years_operating:6,employees:4,annual_revenue:9600000,monthly_inflow:850000,monthly_outflow:560000,existing_debt_monthly:0,collateral_value:300000,credit_history:"limited",tax_compliant:true,jamaican_owned_pct:100,women_owned:true,youth_owned:false,exporter:false,digital_payments:true,hurricane_affected:true,damage_estimate:3200000,funding_need:2500000,funding_purpose:"rebuild"};
-const fresh = (cfg) => ({role:"client",account:null,biz:{...MARCIA},saved:false,apps:[],ledger:[],chat:[],esc:null,cfg:cfg||DEFAULT_CFG()});
+const MARCIA = {name:"Sweet Bread Corner Bakery",sector:"agro_processing",parish:"St. Elizabeth",registration_type:"sole_trader",business_model:"b2c",years_operating:6,employees:4,annual_revenue:9600000,monthly_inflow:850000,monthly_outflow:560000,existing_debt_monthly:0,collateral_value:300000,credit_history:"limited",tax_compliant:true,jamaican_owned_pct:100,women_owned:true,youth_owned:false,exporter:false,digital_payments:true,hurricane_affected:true,damage_estimate:3200000,funding_need:2500000,funding_purpose:"rebuild",nids_status:"none",nids_method:"",nin_last:""};
+const fresh = (cfg) => ({fitStep:0,role:"client",account:null,biz:{...MARCIA},saved:false,apps:[],ledger:[],chat:[],esc:null,cfg:cfg||DEFAULT_CFG()});
 let S;
-try { S = JSON.parse(localStorage.getItem("dbj-demo-v2")) || fresh(); S.cfg = {...DEFAULT_CFG(), ...S.cfg}; } catch { S = fresh(); }
-const save = () => { try { localStorage.setItem("dbj-demo-v2", JSON.stringify(S)); } catch {} };
+try { S = JSON.parse(localStorage.getItem("dbj-demo-v3")) || fresh(); S.cfg = {...DEFAULT_CFG(), ...S.cfg}; } catch { S = fresh(); }
+const save = () => { try { localStorage.setItem("dbj-demo-v3", JSON.stringify(S)); } catch {} };
 const t = k => (D.locales[S.cfg.lang] || {})[k] || D.locales.en[k] || k;
 
 /* ---------------- Fit (mirrors app/services/fit.py) ---------------- */
@@ -279,7 +286,9 @@ V.home = () => `
 </svg></section>
 <div class="grid"><div class="card"><p class="eyebrow">How it works</p><ol class="steps"><li>${esc(t("step1"))}</li><li>${esc(t("step2"))}</li><li>${esc(t("step3"))}</li><li>${esc(t("step4"))}</li></ol></div>
 <div class="card sand"><p class="eyebrow">Test bench</p><h3>Walk Marcia's path, then change the rules</h3><p class="muted">Marcia, a baker in Santa Cruz, St. Elizabeth, lost her roof and her biggest oven to Hurricane Melissa. Her answers are pre-filled. Open <a href="#tweaks">⚙ Tweaks</a> to change approval rules, scoring and ranking weights, colours and language, and watch the journey change.</p>
-<button class="btn ghost" data-act="reset">Start the demo over</button></div></div>`;
+<button class="btn ghost" data-act="reset">Start the demo over</button></div></div>
+<div class="grid"><div class="card"><p class="eyebrow">Other ways to get help</p><ul class="small"><li><b>Have your National ID (NIDS)?</b> Add the number or a photo of the card and you won't need any other documents.</li><li><b>Prefer to talk to someone?</b> Ask in the assistant and a facilitation officer will call you back the same day.</li><li><b>No data or no phone?</b> Visit a partner office (JBDC, credit union, or a DBJ approved lender). Staff can fill this in with you.</li></ul></div>
+<div class="card"><p class="eyebrow">Stay safe from loan scams</p><ul class="small"><li>We never charge a fee to apply or ask for your password by phone, text or WhatsApp.</li><li>Money only ever goes to your own wallet here, or to your bank account.</li><li>Before you borrow, we show what you pay back in total, not just the monthly amount.</li></ul></div></div>`;
 
 V.account = () => `${track("account")}<div class="card" style="max-width:520px;margin:0 auto"><p class="eyebrow">Step 1 of 4</p><h1>${esc(t("nav_register"))}</h1><p class="muted">Your account keeps your business profile, applications and wallet in one place.</p>
 <form id="acctform"><div id="acerr"></div>${fld("full_name",esc(t("full_name")),`<input type="text" id="full_name" name="full_name" value="Marcia Thompson" autocomplete="off">`)}
@@ -290,23 +299,56 @@ ${fld("pw",esc(t("password")),`<input type="password" id="pw" name="pw" value="D
 <label class="chk"><input type="checkbox" name="share"> <span>Share my business profile with the lender I choose when I apply. <span class="hint">(You can also agree later.)</span></span></label>
 <button class="btn block" type="submit">${esc(t("nav_register"))}</button><p class="small muted" style="text-align:center">Demo only: nothing is sent anywhere. In the repo app the password is hashed and data is stored in a database.</p></form></div>`;
 
-V.business = () => `${track("business")}<p class="eyebrow">Step 1 · Fit</p><h1>${esc(t("step1"))}</h1><p class="muted">Tell your story once. Rough figures are fine.</p>
-<form id="bizform"><div class="card"><h3>Your business</h3>${fld("name","Business name",`<input type="text" id="name" name="name" value="${esc(S.biz.name)}">`)}
-<div class="grid">${fld("sector","Sector",sel("sector",ref.sectors,S.biz.sector))}${fld("parish","Parish",sel("parish",ref.parishes,S.biz.parish))}
-${fld("registration_type","How is it registered?",sel("registration_type",ref.registration_types,S.biz.registration_type))}${fld("business_model","Who are your customers?",sel("business_model",ref.business_models,S.biz.business_model))}</div></div>
-<div class="card"><h3>Size</h3><div class="grid">${num("years_operating","Years in business")}${num("employees","People working","including you")}${num("annual_revenue","Sales in a normal year","J$")}</div></div>
-<div class="card"><h3>Money in and out each month</h3><div class="grid">${num("monthly_inflow","Money in","J$")}${num("monthly_outflow","Money out","stock, rent, wages")}${num("existing_debt_monthly","Loan repayments","if any")}</div>
-${fld("credit_history","Borrowing history",sel("credit_history",ref.credit_history,S.biz.credit_history))}${num("collateral_value","Assets you could pledge","J$, 0 is fine")}
-${chk("tax_compliant","I am up to date with my taxes (or have a Tax Compliance Letter)")}${chk("digital_payments","I accept card or mobile payments")}</div>
-<div class="card"><h3>Ownership</h3>${num("jamaican_owned_pct","% owned by Jamaicans")}${chk("women_owned","Majority owned by women")}${chk("youth_owned","Majority owned by people aged 18 to 35")}${chk("exporter","I export, or sell to overseas customers")}</div>
-<div class="card"><h3>Risks and recovery</h3>${chk("hurricane_affected","My business was damaged or disrupted by Hurricane Melissa")}${num("damage_estimate","Rough cost of the damage","J$")}</div>
-<div class="card"><h3>What do you need?</h3><div class="grid">${num("funding_need","How much do you need?","J$")}${fld("funding_purpose","What is it for?",sel("funding_purpose",ref.purposes,S.biz.funding_purpose))}</div></div>
-<button class="btn block" type="submit">${esc(t("save_continue"))}</button></form>`;
+const why = x => `<p class="why">Why we ask: ${x}</p>`;
+const choices = (name, opts, cur, label) => `<fieldset style="border:0;padding:0;margin:8px 0"><legend style="font-weight:600;margin-bottom:6px">${label}</legend>${Object.entries(opts).map(([k,v]) => `<label class="choice"><input type="radio" name="${name}" value="${esc(k)}" ${k===cur?"checked":""}> <span>${esc(v)}</span></label>`).join("")}</fieldset>`;
+const nidsOK = () => S.biz.nids_status === "verified";
+function trueCost(amount, g, months) { if (!(amount > 0)) return null; months = months || Math.min(g.tenor_max_months || 60, 60);
+  const rate = g.rate_pct || 9, mor = Math.min(g.moratorium_months || 0, months - 1), pay = pmt(amount, rate, months - mor), total = pay * (months - mor) + amount * rate / 1200 * mor;
+  return {months, mor, monthly:pay, total, interest:total - amount}; }
+const costHTML = (amt, c) => c ? `<p class="cost">Borrow <b>${J(amt,1)}</b> over ${+(c.months/12).toFixed(1)} years: about <b>${J(c.monthly)} a month</b>${c.mor?` after ${c.mor} months of interest only`:""}. You pay back <b>${J(c.total)} in total</b>, of which ${J(c.interest)} is interest.</p>` : "";
+function checklist(p) { const free = p.monthly_inflow - p.monthly_outflow - p.existing_debt_monthly; return [
+  [nidsOK(),"National ID (NIDS) added","Add your NIDS number or a photo of the card on the Fit form. Then you won't need any other documents."],
+  [nidsOK() || !!S.biz.trn,"TRN on file","Lenders use it for the identity and credit check. NIDS fills it in for you."],
+  [p.registered,"Business registered","Registering with the Companies Office of Jamaica opens more programmes. JBDC can help for free."],
+  [p.tax_compliant,"Taxes up to date","A Tax Compliance Letter from TAJ speeds up approval."],
+  [free > 0,"More money coming in than going out","Lenders check you can afford the repayment from what is left each month."],
+  [p.digital_payments,"Sales paid by card, bank or mobile money","Digital payments build a record lenders can see, even if you mostly use cash today."]]; }
+V.business = () => { const st = S.fitStep || 0, b = S.biz, on = i => st === i ? "" : "hidden";
+  const left = b.monthly_inflow - b.monthly_outflow - b.existing_debt_monthly;
+  return `${track("business")}<p class="eyebrow">Fit · about 3 minutes</p><h1>${esc(t("step1"))}</h1><p class="muted">Three short steps. Rough figures are fine, and you can leave and come back: your answers stay on this phone until you send them (ID numbers are never kept on the phone).</p>
+<div id="ferr"></div><ol class="fprog">${["1. Your business","2. Your money","3. What you need"].map((x,i)=>`<li class="${i===st?"on":i<st?"done":""}">${x}</li>`).join("")}</ol>
+<form id="bizform">
+<section class="card" ${on(0)}><h2>1. Your business</h2>${fld("name","Business name",`<input type="text" id="name" name="name" value="${esc(b.name)}">`)}
+<div class="grid">${fld("sector","What kind of business?",sel("sector",ref.sectors,b.sector))}${fld("parish","Parish",sel("parish",ref.parishes,b.parish))}</div>
+<div class="grid">${num("years_operating","Years in business","0 if just starting")}${num("employees","People working, including you")}</div>
+${fld("registration_type","Is it registered?",sel("registration_type",ref.registration_types,b.registration_type),"not yet is fine")}
+<div class="idbox"><p style="margin:0 0 6px"><b>National ID (NIDS)</b> <span class="pill ok">Saves paperwork</span></p>
+${nidsOK()?`<p class="small"><b>✓ Verified</b> (${b.nids_method==="number"?"number ending "+esc(b.nin_last):"card photo"}). You don't need to send any other documents.</p>`:b.nids_status==="failed"?`<p class="small" style="color:var(--bad,#b3261e)">NIDS could not confirm that number. Check it, or upload a photo of the card.</p>`:`<p class="small">Add your NIDS number <b>or</b> a photo of your card. Once it's confirmed, you won't need to send an ID, proof of address, TRN or any other documents to apply.</p>`}
+<div class="grid">${fld("nin","Type your NIDS number",`<input type="text" inputmode="numeric" id="nin" name="nin" autocomplete="off" placeholder="e.g. 123 456 789">`,"try one ending 000 to see a failure")}
+${fld("card","Or upload a photo of the card",`<input type="file" id="card" name="card" accept="image/*,application/pdf">`,"demo: the file stays on your device")}</div>
+${why("NIDS confirms who you are in one step, so the lender doesn't need copies of your papers.")}</div>
+<div class="stepnav"><span></span><button class="btn" type="button" data-act="fnext">Next: your money</button></div></section>
+<section class="card" ${on(1)}><h2>2. Your money</h2><p class="small muted">A normal month. Guess if you don't keep records: a lender will help you firm it up.</p>
+<div class="grid">${num("monthly_inflow","Money in","sales in a normal month")}${num("monthly_outflow","Money out","stock, rent, wages, bills")}${num("existing_debt_monthly","Loan payments","each month, 0 if none")}</div>
+<p class="small">Left over each month: <b id="left">${J(left)}</b></p>
+${why("lenders check that a repayment fits in what is left over each month. It is the biggest part of your score.")}
+${choices("credit_history",ref.credit_history,b.credit_history,"Have you borrowed before?")}
+${chk("tax_compliant","My taxes are up to date (or I have a Tax Compliance Letter)")}${chk("digital_payments","Customers can pay me by card, bank transfer or mobile money")}
+<div class="stepnav"><button class="btn ghost" type="button" data-act="fback">Back</button><button class="btn" type="button" data-act="fnext">Next: what you need</button></div></section>
+<section class="card" ${on(2)}><h2>3. What you need</h2><div class="grid">${num("funding_need","How much do you need?","J$")}${fld("funding_purpose","What is it for?",sel("funding_purpose",ref.purposes,b.funding_purpose))}</div>
+${chk("hurricane_affected","Hurricane Melissa damaged or disrupted my business")}${b.hurricane_affected?num("damage_estimate","Rough cost of the damage","J$"):""}
+<p class="small"><b>Tick any that apply.</b> Some programmes are set aside for these owners.</p>
+${chk("women_owned","Mostly owned by women")}${chk("youth_owned","Mostly owned by people aged 18 to 35")}${chk("exporter","I sell overseas, or want to")}
+<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Add more detail (optional, improves your matches)</summary>
+${fld("business_model","Who are your customers?",sel("business_model",ref.business_models,b.business_model))}
+<div class="grid">${num("annual_revenue","Sales in a year","blank = money in × 12")}${num("collateral_value","Things you could pledge","land, vehicle, equipment. 0 is fine")}${num("jamaican_owned_pct","% owned by Jamaicans")}</div></details>
+<div class="stepnav"><button class="btn ghost" type="button" data-act="fback">Back</button><button class="btn" type="submit">${esc(t("save_continue"))}</button></div></section>
+</form><p class="small muted" style="text-align:center">Need a hand? <a href="#ask">Ask a question</a> or ask for a call back from a facilitation officer.</p>`; };
 
 function termsHTML(m) { return `<div class="terms">${m.amount_max?`<span>Up to <b>${J(m.amount_max,1)}</b>${m.amount_min?` (from ${J(m.amount_min,1)})`:""}</span>`:""}${m.rate_pct?`<span><b>${m.rate_pct}%</b> a year</span>`:""}${m.tenor_max_months?`<span>Up to <b>${+(m.tenor_max_months/12).toFixed(1)} yrs</b></span>`:""}${m.moratorium_months?`<span><b>${m.moratorium_months} mo</b> payment break</span>`:""}${m.guarantee_pct?`<span>DBJ guarantee up to <b>${m.guarantee_pct}%</b></span>`:""}</div>${m.indicative?`<p class="small muted">Some terms are indicative (${esc(m.indicative.join(", ").replace(/_/g," "))}). Confirm with the lender.</p>`:""}`; }
 function whyHTML(m) { return `<details><summary>Why this matches, and what you need</summary><ul class="small">${m.met.map(r=>`<li>✓ ${esc(r)}</li>`).join("")}${m.soft.map(r=>`<li>△ ${esc(r)}</li>`).join("")}</ul>
 ${m.score?`<p class="small muted">Rank score ${m.score.toFixed(0)}: ${Object.entries(m.parts).map(([k,v])=>`${k} ${v.toFixed(0)}`).join(", ")}.</p>`:""}
-${m.documents?`<p class="small"><b>Documents:</b> ${esc(m.documents.join(", "))}</p>`:""}<p class="small"><b>Delivered by:</b> ${esc((m.delivered_by||[]).join(", "))}</p>
+${nidsOK()?`<p class="small"><b>Documents:</b> none needed. Your National ID (NIDS) covers it.</p>`:m.documents?`<p class="small"><b>Documents:</b> ${esc(m.documents.join(", "))}. <a href="#business">Add your NIDS ID</a> to skip these.</p>`:""}<p class="small"><b>Delivered by:</b> ${esc((m.delivered_by||[]).join(", "))}</p>
 <p class="small muted">Source: ${m.sources.map(s=>`<a href="${esc(s)}" target="_blank" rel="noopener">${esc(s.split("/")[2])}</a>`).join(", ")} · checked ${esc(m.last_verified)}</p></details>`; }
 const autoOK = g => S.cfg.autoGrades.includes(g);
 
@@ -319,9 +361,10 @@ V.matches = () => {
 <p>${f.size_class[0].toUpperCase()+f.size_class.slice(1)} business · ${esc(ref.sectors[S.biz.sector])} · ${esc(S.biz.parish)}</p>
 <p class="small" style="opacity:.85">${autoOK(f.grade)?"Strong fit. Smaller loans with connected lenders can be approved automatically today.":"A facilitation officer will review your application the same day and help you strengthen it."}</p></div>
 <div class="card"><p class="eyebrow">What lenders will look at</p>${f.factors.map(x=>`<div class="fac"><div class="row"><b>${x.label}</b><span>${Math.round(x.points)}/${x.weight}</span></div><div class="bar"><i style="width:${Math.round(x.score*100)}%"></i></div><div class="small muted">${esc(x.explanation)}${x.tip?` <b>Tip:</b> ${esc(x.tip)}`:""}</div></div>`).join("")}</div></div>
+<div class="card"><p class="eyebrow">Ready to apply? Your checklist</p><ul class="cl">${checklist(p).map(([ok,l,h],i)=>`<li class="${ok?"ok":""}"><span class="mk">${ok?"✓":i+1}</span><div><b>${l}</b>${ok?"":`<div class="small muted">${h}</div>`}</div></li>`).join("")}</ul><p class="small muted" style="margin:8px 0 0">None of these stop you applying. Each one you tick makes approval faster. <a href="#business">Update my answers</a></p></div>
 <h2>${esc(t("financing"))}, best fit first</h2>${fin.length?"":`<div class="card">No loans match yet. See the support below, or <a href="#ask">ask an officer</a> what would help.</div>`}
 ${fin.map((m,i)=>`<div class="card"><div class="rank"><span class="n">${i+1}</span><div style="flex:1"><span class="pill ${m.status==="eligible"?"ok":"warn"}">${esc(m.status==="eligible"?t("eligible"):t("likely"))}</span><span class="pill">${esc(m.agency)}</span>${m.same_day_capable?`<span class="pill acc">Same-day decision</span>`:""}
-<h3>${esc(m.name)}</h3><p class="muted" style="margin:0">${esc(m.summary)}</p>${termsHTML(m)}${whyHTML(m)}
+<h3>${esc(m.name)}</h3><p class="muted" style="margin:0">${esc(m.summary)}</p>${termsHTML(m)}${costHTML(m.offer, trueCost(m.offer, m))}${whyHTML(m)}
 <p style="margin:12px 0 0">${m.canApply?`<a class="btn" href="#apply-${m.id}">${esc(t("apply_now"))}${m.offer?` for ${J(m.offer,1)}`:""}</a>`:`<a class="btn ghost" href="${esc(m.sources[0])}" target="_blank" rel="noopener">${esc(t("how_to_apply"))}</a>`}</p></div></div></div>`).join("")}
 <h2>${esc(t("support"))}</h2><div class="grid">${sup.map(m=>`<div class="card"><span class="pill ${m.status==="eligible"?"ok":"warn"}">${esc(m.status==="eligible"?t("eligible"):t("likely"))}</span><span class="pill">${esc(m.agency)}</span><span class="pill">${m.kind}</span><h3>${esc(m.name)}</h3><p class="small muted" style="margin:0">${esc(m.summary)}</p>${termsHTML(m)}${whyHTML(m)}</div>`).join("")}</div>
 <details class="card"><summary>Programmes you don't qualify for yet (${no.length})</summary><ul class="small">${no.map(m=>`<li><b>${esc(m.name)}</b> (${esc(m.agency)}): ${esc(m.unmet.join("; "))}</li>`).join("")}</ul></details>
@@ -336,14 +379,14 @@ V.apply = id => {
 <div class="grid"><form class="card" id="applyform" data-id="${g.id}"><div id="aerr"></div>
 ${fld("amount","Amount (J$)",`<input type="text" inputmode="numeric" id="amount" name="amount" value="${m.offer}">`, `${g.amount_min?J(g.amount_min)+" to ":"up to "}${J(g.amount_max)}`)}
 ${fld("tenor","Repay over (months)",`<input type="number" id="tenor" name="tenor" min="1" max="${g.tenor_max_months}" value="${tenor}">`,`up to ${g.tenor_max_months}`)}
-<p class="small">Estimated repayment: <b id="est">—</b></p>
+<p class="cost">Estimated repayment: <b id="est">—</b><br>You pay back <b id="tot">—</b> in total.</p>
 ${fld("lender","Lender",sel("lender",g.delivered_by,g.delivered_by[0]))}
 ${fld("purpose","What will you use it for?",`<textarea id="purpose" name="purpose" rows="2">Replace roof and buy a new deck oven</textarea>`,"optional")}
 <label class="chk"><input type="checkbox" name="c1" ${S.account?.share?"checked":""}> <span>Share my business profile with the lender I chose for this application.</span></label>
 <label class="chk"><input type="checkbox" name="c2"> <span>Allow an identity check and a credit bureau check.</span></label>
 <label class="chk"><input type="checkbox" name="c3"> <span>The information I gave is true to the best of my knowledge.</span></label>
 <button class="btn block" type="submit">Submit application</button><p class="small muted" style="text-align:center">Decisions on connected lenders take about a minute. If an officer needs to look, they aim to decide today.</p></form>
-<div><div class="card sand"><p class="eyebrow">Your terms</p>${termsHTML(m)}</div><div class="card"><p class="eyebrow">Documents the lender may ask for</p><ul class="small">${(g.documents||[]).map(d=>`<li>${esc(d)}</li>`).join("")}</ul><p class="small muted">You can send these after approval, before the money is used. Your profile is already shared, so you don't fill in another form.</p></div>
+<div><div class="card sand"><p class="eyebrow">Your terms</p>${termsHTML(m)}</div>${nidsOK()?`<div class="card"><p class="eyebrow">Documents</p><p class="small"><b>✓ None needed.</b> Your National ID (NIDS) was confirmed, so the lender doesn't need copies of your ID, proof of address, TRN or other papers to decide.</p></div>`:`<div class="card"><p class="eyebrow">Documents the lender may ask for</p><ul class="small">${(g.documents||[]).map(d=>`<li>${esc(d)}</li>`).join("")}</ul><p class="small muted">You can send these after approval, before the money is used. Or <a href="#business">add your National ID (NIDS)</a> and skip them all.</p></div>`}
 <div class="card"><p class="eyebrow">Current approval rules</p><p class="small">Auto-approve up to <b>${J(S.cfg.autoLimit)}</b>, grades <b>${S.cfg.autoGrades.join(", ")||"none"}</b>, cash-flow cover at least <b>${S.cfg.minDscr}×</b>. <a href="#tweaks">Change</a></p></div></div></div>`;
 };
 
@@ -452,7 +495,8 @@ function render(keepScroll) {
   const c = $("#chat"); if (c) c.scrollTop = c.scrollHeight;
   const amt = $("#amount");
   if (amt) { const g = D.programmes.find(x => x.id === $("#applyform").dataset.id);
-    const calc = () => { const p = +amt.value.replace(/,/g,""), n = +$("#tenor").value - (g.moratorium_months||0); $("#est").textContent = p > 0 && n > 0 ? `${J(pmt(p, g.rate_pct||9, n))} a month${g.moratorium_months?` after ${g.moratorium_months} months of interest only`:""}` : "—"; };
+    const calc = () => { const p = +amt.value.replace(/,/g,""), n = +$("#tenor").value - (g.moratorium_months||0); $("#est").textContent = p > 0 && n > 0 ? `${J(pmt(p, g.rate_pct||9, n))} a month${g.moratorium_months?` after ${g.moratorium_months} months of interest only`:""}` : "—";
+      const c = n > 0 ? trueCost(p, g, +$("#tenor").value) : null; $("#tot").textContent = c ? `${J(c.total)} (${J(c.interest)} interest)` : "—"; };
     amt.oninput = calc; $("#tenor").oninput = calc; calc(); }
   if (!keepScroll) window.scrollTo(0, 0);
 }
@@ -464,6 +508,18 @@ function ask(q) { q = q.trim(); if (!q) return; S.chat.push({role:"user", text:q
   save(); render(); }
 function escalate() { S.esc = "open"; S.chat.push({role:"system", text:"A DBJ facilitation officer has been asked to join this conversation. They can see your history, so you don't need to repeat yourself."}); }
 const numOf = v => Math.max(0, +String(v).replace(/[,$J\s]/g,"") || 0);
+const TEXT_FIELDS = ["name","sector","parish","registration_type","business_model","credit_history","funding_purpose"];
+function readFit(f) { const fd = new FormData(f), b = S.biz;
+  for (const [k, v] of fd) { if (k === "nin" || k === "card") continue; b[k] = TEXT_FIELDS.includes(k) ? v : numOf(v); }
+  for (const k of ["tax_compliant","digital_payments","women_owned","youth_owned","exporter","hurricane_affected"]) if (f.querySelector(`[name=${k}]`)) b[k] = fd.get(k) === "on";
+  if (!b.annual_revenue && b.monthly_inflow) b.annual_revenue = b.monthly_inflow * 12;
+  const nin = String(fd.get("nin") || "").replace(/[\s-]/g, ""), card = fd.get("card");
+  if (nin) { if (!/^[0-9]{9,12}$/.test(nin)) { $("#ferr").innerHTML = `<div class="errs">Your National ID number should be digits only, as printed on your NIDS card.</div>`; return false; }
+    Object.assign(b, {nids_method:"number", nin_last:nin.slice(-3), nids_status: nin.endsWith("000") ? "failed" : "verified"}); }
+  else if (card && card.size) Object.assign(b, {nids_method:"card", nids_status: card.size < 2000 ? "failed" : "verified"});
+  if (nidsOK() && !b.trn) b.trn = "linked via NIDS";
+  if (!String(b.name || "").trim()) { $("#ferr").innerHTML = `<div class="errs">Enter your business name.</div>`; return false; }
+  return true; }
 
 document.addEventListener("submit", e => { e.preventDefault(); const f = e.target, fd = new FormData(f);
   if (f.id === "acctform") { const pw = String(fd.get("pw")), errs = [];
@@ -472,10 +528,8 @@ document.addEventListener("submit", e => { e.preventDefault(); const f = e.targe
     if (String(fd.get("full_name")).trim().length < 3) errs.push("Enter your full name.");
     if (errs.length) { $("#acerr").innerHTML = `<div class="errs">${errs.map(esc).join("<br>")}</div>`; return; }
     S.account = {name:String(fd.get("full_name")), email:String(fd.get("email")), share:!!fd.get("share"), at:now()}; save(); location.hash = "business"; }
-  if (f.id === "bizform") {
-    for (const [k, v] of fd) S.biz[k] = ["name","sector","parish","registration_type","business_model","credit_history","funding_purpose"].includes(k) ? v : numOf(v);
-    for (const k of ["tax_compliant","digital_payments","women_owned","youth_owned","exporter","hurricane_affected"]) S.biz[k] = fd.get(k) === "on";
-    S.saved = true; save(); location.hash = "matches"; }
+  if (f.id === "bizform") { if (!readFit(f)) return; S.fitStep = 0; S.saved = true; save();
+    if (S.biz.nids_status === "failed") { render(); return; } location.hash = "matches"; toast(nidsOK() ? "Saved. Your National ID was confirmed, so no documents are needed." : "Saved."); }
   if (f.id === "applyform") { const g = D.programmes.find(x => x.id === f.dataset.id), amt = numOf(fd.get("amount")), errs = [];
     if (!(amt > 0)) errs.push("Enter the amount you want to borrow."); if (amt > g.amount_max) errs.push(`The most this programme lends is ${J(g.amount_max)}.`); if (g.amount_min && amt < g.amount_min) errs.push(`The least this programme lends is ${J(g.amount_min)}.`);
     if (!(fd.get("c1") && fd.get("c2") && fd.get("c3"))) errs.push("Please tick all three boxes so the lender can assess your application.");
@@ -490,7 +544,10 @@ document.addEventListener("submit", e => { e.preventDefault(); const f = e.targe
   if (f.id === "askform") ask(fd.get("q"));
   if (f.id === "offform") { const x = $("#oq").value.trim(); if (S.esc === "open") { S.esc = "assigned"; S.chat.push({role:"system", text:"Simone Reid, DBJ facilitation officer, has joined the conversation."}); } if (x) S.chat.push({role:"officer", text:x}); save(); render(); }
 });
-document.addEventListener("input", e => { const f = e.target.form; if (!f || !f.id.startsWith("tw")) return; const C = S.cfg, el = e.target;
+document.addEventListener("change", e => { const f = e.target.form; if (f && f.id === "bizform" && e.target.name === "hurricane_affected") { readFit(f); save(); const y = scrollY; render(true); scrollTo(0, y); } });
+document.addEventListener("input", e => { const f = e.target.form;
+  if (f && f.id === "bizform" && /^(monthly_|existing_)/.test(e.target.name)) { const v = n => numOf(f[n].value); $("#left").textContent = J(v("monthly_inflow") - v("monthly_outflow") - v("existing_debt_monthly")); return; }
+  if (!f || !f.id.startsWith("tw")) return; const C = S.cfg, el = e.target;
   if (f.id === "twflow") { C.autoLimit = numOf(f.autoLimit.value); C.minDscr = +f.minDscr.value || 1.25; C.minBureau = +f.minBureau.value || 600; C.needTax = f.needTax.checked; C.autoGrades = ["A","B","C","D"].filter(g => f["g_"+g].checked); }
   if (f.id === "twscore") { for (const k in C.weights) C.weights[k] = +f["w_"+k].value || 0; for (const k in C.rank) C.rank[k] = +f["r_"+k].value || 0; }
   if (f.id === "twlook") { C.theme = {pri:f.pri.value, acc:f.acc.value, rad:+f.rad.value, fs:+f.fs.value}; C.lang = f.th_lang.value; }
@@ -504,6 +561,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-act]
   if (b.dataset.lang) { S.cfg.lang = b.dataset.lang; save(); return render(true); }
   if (b.dataset.ask) return ask(b.dataset.ask);
   const act = b.dataset.act, i = +b.dataset.i;
+  if (act === "fnext" || act === "fback") { if (!readFit($("#bizform"))) return; S.fitStep = Math.max(0, Math.min(2, (S.fitStep||0) + (act === "fnext" ? 1 : -1))); save(); render(); return; }
   if (act === "reset") { S = fresh(S.cfg); save(); toast("Journey reset. Marcia's answers are filled in again; your tweaks are kept."); location.hash = "home"; render(); }
   if (act === "cfgreset") { S.cfg = DEFAULT_CFG(); save(); render(true); toast("Rules and look reset to the repo defaults."); }
   if (act === "copy") { navigator.clipboard?.writeText(exportText()).then(() => toast("Copied. Paste it to Claude to apply in the repo."), () => toast("Copy blocked here: select the text and copy it.")); }
