@@ -16,6 +16,7 @@ from app.services import decisioning
 from app.services import fit as fitsvc
 from app.services import matching
 from app.services import nids as nidssvc
+from app.services import tiers
 from app.services import wallet as walletsvc
 from app.services import fx
 from app.services.money import fmt, from_cents, repayment_schedule, to_cents
@@ -161,9 +162,10 @@ def matches_page(request: Request, db: Session = Depends(get_db), user: User = D
     found = matching.match(profile, rules)
     for m in found:
         m["documents_needed"] = nidssvc.documents_needed(biz, m["documents"], rules)
+        m["tier"] = tiers.tier_for(m["suggested_amount"] or 0, rules) if m["kind"] == "loan" else None
     groups = matching.split(found)
     return render(request, "client/matches.html", biz=biz, fit=fit, profile=profile,
-                  checklist=fitsvc.readiness_checklist(profile, biz), **groups)
+                  checklist=fitsvc.readiness_checklist(profile, biz), approval_tiers=tiers.tiers(rules), **groups)
 
 
 # ------------------------------------------------------------------ Apply
@@ -183,7 +185,8 @@ def apply_form(programme_id: str, request: Request, db: Session = Depends(get_db
                                                         Consent.withdrawn_at.is_(None))) is not None
     return render(request, "client/apply.html", prog=prog, m=m, biz=biz, lenders=lenders,
                   has_share_consent=has_share_consent, trn_on_file=bool(biz.trn_encrypted),
-                  docs=nidssvc.documents_needed(biz, prog.get("documents", []), rules), errors=[])
+                  docs=nidssvc.documents_needed(biz, prog.get("documents", []), rules),
+                  approval_tiers=tiers.tiers(rules), errors=[])
 
 
 @router.post("/apply/{programme_id}", dependencies=[Depends(verify_csrf)])
@@ -225,7 +228,8 @@ def apply_submit(programme_id: str, request: Request, db: Session = Depends(get_
         m = next(x for x in matching.match(profile, rules) if x["id"] == programme_id)
         return render(request, "client/apply.html", status_code=400, prog=prog, m=m, biz=biz,
                       lenders=prog.get("delivered_by", []), has_share_consent=False, trn_on_file=bool(biz.trn_encrypted),
-                      docs=nidssvc.documents_needed(biz, prog.get("documents", []), rules), errors=errors)
+                      docs=nidssvc.documents_needed(biz, prog.get("documents", []), rules),
+                      approval_tiers=tiers.tiers(rules), errors=errors)
     for purpose_key in ("share_with_lenders", "credit_check"):
         db.add(Consent(user_id=user.id, purpose=purpose_key, policy_version="2026-12"))
     app = Application(reference=decisioning.new_reference(), user_id=user.id, business_id=biz.id,

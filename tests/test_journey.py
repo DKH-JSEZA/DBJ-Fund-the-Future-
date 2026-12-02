@@ -21,30 +21,50 @@ def test_weak_password_rejected(client):
 
 def test_full_same_day_journey(client):
     r = register(client, "baker@test.jm")
-    # Step 2: matches include real recovery and growth programmes, ranked
+    # Step 2: matches include real recovery and growth programmes, ranked, with their decision time
     assert "M5 Business Recovery: R3 Rebuild" in r.text
     assert "Fasst Biz Grant" in r.text
     assert "Credit Enhancement Facility" in r.text
+    assert "Within 10 business days" in r.text
     token = csrf(r.text)
-    # Step 4: apply for an amount under the auto-approve limit -> approved and paid today
-    r = client.post("/apply/dbj-m5-rebuild", data={"amount": "2500000", "tenor_months": "60", "lender": "JN Bank",
-                                                   "consent_share": "true", "consent_bureau": "true",
-                                                   "declaration": "true", "csrf_token": token})
+    # Step 4: a loan in the same-day tier (up to J$50,000) -> approved and paid today
+    r = client.post("/apply/dbj-microfinance", data={"amount": "50000", "tenor_months": "12",
+                                                     "lender": "Dolla Financial",
+                                                     "consent_share": "true", "consent_bureau": "true",
+                                                     "declaration": "true", "csrf_token": token})
     assert r.status_code == 200
     assert "Approved and paid" in r.text, r.text[:2000]
     w = client.get("/api/v1/me/wallet").json()
-    assert w["balance_cents"] == 2_500_000_00
+    assert w["balance_cents"] == 50_000_00
     # Wallet: send part of it to a supplier
     page = client.get("/wallet")
-    r = client.post("/wallet/send", data={"kind": "supplier_payment", "amount": "400000", "bank": "NCB",
+    r = client.post("/wallet/send", data={"kind": "supplier_payment", "amount": "40000", "bank": "NCB",
                                           "account": "0012345678", "payee": "Oven Supplies Ltd", "memo": "Deck oven deposit",
                                           "csrf_token": csrf(page.text)})
     assert "Sent. Reference MOCK-TRF" in r.text
-    assert client.get("/api/v1/me/wallet").json()["balance_cents"] == 2_100_000_00
+    assert client.get("/api/v1/me/wallet").json()["balance_cents"] == 10_000_00
     # Overdraw is refused
     r = client.post("/wallet/send", data={"amount": "99999999", "bank": "NCB", "account": "0012345678",
                                           "csrf_token": csrf(r.text)})
     assert "more than your available balance" in r.text
+
+
+def test_approval_tiers_by_amount(client):
+    from datetime import datetime
+    from app.rules.engine import get_rules
+    from app.services import tiers
+    rules = get_rules()
+    assert [tiers.tier_for(a, rules)["name"] for a in (50_000, 50_001, 250_000, 500_000, 1_000_000)] == \
+        ["same_day", "two_days", "two_days", "five_days", "ten_days"]
+    friday = datetime(2026, 12, 4, 15, 0)
+    assert tiers.due_by(friday, 2).date().isoformat() == "2026-12-08"  # skips the weekend
+    assert tiers.due_by(friday, 0).date().isoformat() == "2026-12-04"
+    # A J$2.5M loan goes to the officer queue with a 10-business-day due date
+    r = register(client, "tier@test.jm")
+    r = client.post("/apply/dbj-m5-rebuild", data={"amount": "2500000", "tenor_months": "60", "lender": "JN Bank",
+                                                   "consent_share": "true", "consent_bureau": "true",
+                                                   "declaration": "true", "csrf_token": csrf(r.text)})
+    assert "Decision expected by" in r.text and "within 10 business days" in r.text.lower()
 
 
 def test_csrf_required(client):

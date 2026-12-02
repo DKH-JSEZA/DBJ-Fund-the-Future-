@@ -12,8 +12,8 @@
 <div class="card"><p class="eyebrow">Applications waiting for you ({{ referred|length }})</p>
 {% if not referred %}<p class="muted">Nothing waiting. 🎉</p>{% endif %}
 {% for a in referred %}{% set hrs = ((now - (a.created_at if a.created_at.tzinfo else a.created_at.replace(tzinfo=now.tzinfo))).total_seconds() / 3600)|round(1) %}
-<div class="factor"><div class="top"><a href="/officer/applications/{{ a.id }}">{{ a.reference }} · {{ users[a.user_id].full_name }}</a><span class="pill {{ 'bad' if hrs > 4 else 'warn' }}">{{ hrs }} h</span></div>
-<div class="small muted">{{ a.programme_name }} · {{ a.amount_cents|money }} · grade {{ a.risk_grade }}</div></div>
+<div class="factor"><div class="top"><a href="/officer/applications/{{ a.id }}">{{ a.reference }} · {{ users[a.user_id].full_name }}</a>{% set due = a.decision_due_at.replace(tzinfo=now.tzinfo) if a.decision_due_at and not a.decision_due_at.tzinfo else a.decision_due_at %}<span class="pill {{ 'bad' if due and due < now else 'warn' }}">{% if due %}{{ 'Overdue · ' if due < now }}due {{ due|dt }}{% else %}{{ hrs }} h{% endif %}</span></div>
+<div class="small muted">{{ a.programme_name }} · {{ a.amount_cents|money }} · grade {{ a.risk_grade }}{% if a.approval_tier %} · {{ a.approval_tier|replace('_', ' ') }} tier{% endif %} · waiting {{ hrs }} h</div></div>
 {% endfor %}</div>
 <div class="card"><p class="eyebrow">Conversations asking for an officer ({{ escalations|length }})</p>
 {% if not escalations %}<p class="muted">No one is waiting.</p>{% endif %}

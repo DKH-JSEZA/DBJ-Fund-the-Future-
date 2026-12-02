@@ -204,3 +204,12 @@ footer.foot{background:var(--navy);color:#c9cfea;border-top:4px solid var(--gold
 .chip span{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.9rem;background:#fff;min-height:44px}
 .chip input:checked+span{background:var(--j,var(--navy));border-color:var(--j,var(--navy));color:#fff}
 .chip input:focus-visible+span{outline:3px solid var(--sun,#F2B544);outline-offset:2px}
+
+/* Approval tiers */
+.pill.tier{display:inline-flex;align-items:center;gap:4px;background:#eef6f6;color:#17706f}
+.pill.tier-two_days{background:#fff4d6;color:#8a5a00}.pill.tier-five_days{background:#fde8dc;color:#9a3f17}.pill.tier-ten_days{background:#eceaf6;color:#4b3a85}
+.tierlist{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tierlist li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:.9rem;border-top:4px solid #17706f}
+.tierlist li.tier-two_days{border-top-color:#d89b1d}.tierlist li.tier-five_days{border-top-color:#C2552F}.tierlist li.tier-ten_days{border-top-color:#6B4FA0}
+.tierlist em{font-style:normal;font-size:.78rem;color:var(--green)}
+.tierline{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:.95rem}

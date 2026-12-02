@@ -3,9 +3,11 @@
 Policy (all thresholds are settings):
 - The system can APPROVE automatically, or REFER to a facilitation officer. It never
   declines automatically: a human makes every decline, with reasons (fair lending).
+- Every application gets an approval tier by amount (approval_tiers in scoring.yaml): same day up to
+  J$50,000, then 2, 5 and 10 business days. Only auto tiers can be approved automatically.
 - Auto-approve when: KYC passes, bureau score >= 600 with no delinquencies, Fit grade A or B,
-  debt-service cover >= 1.25 at the programme's rate and term, amount <= AUTO_APPROVE_LIMIT,
-  and the programme/lender supports same-day digital decisions.
+  debt-service cover >= 1.25 at the programme's rate and term, the amount is in an auto tier and
+  <= AUTO_APPROVE_LIMIT_JMD (an overall safety cap), and the lender supports same-day decisions.
 - On approval: lender books the loan (core banking), funds are disbursed to the wallet.
 """
 import secrets
@@ -20,6 +22,7 @@ from app.models import Application, Business, User, utcnow
 from app.rules.engine import RulePack
 from app.security import audit, decrypt_field
 from app.services import fit as fitsvc
+from app.services import tiers
 from app.services import wallet as walletsvc
 from app.services.money import from_cents
 
@@ -42,6 +45,7 @@ def run_checks(db: Session, app: Application, user: User, biz: Business, rules: 
     dscr, payment = fitsvc.debt_service_cover(profile, from_cents(app.amount_cents), app.rate_pct or 9.0,
                                               max(tenor - app.moratorium_months, 1))
     lender = rules.lender(app.lender)
+    tier = tiers.tier_for(from_cents(app.amount_cents), rules)
 
     checks = {
         "kyc": {"passed": kyc.passed, "reference": kyc.reference, "notes": kyc.notes},
@@ -49,10 +53,13 @@ def run_checks(db: Session, app: Application, user: User, biz: Business, rules: 
         "fit": {"grade": fit["risk_grade"], "score": fit["readiness_score"]},
         "affordability": {"dscr": round(dscr, 2), "monthly_payment": round(payment, 2)},
         "same_day_lender": bool(lender and lender.get("same_day")),
-        "within_auto_limit": app.amount_cents <= settings.auto_approve_limit_jmd * 100,
+        "within_auto_limit": tier.get("auto", False) and app.amount_cents <= settings.auto_approve_limit_jmd * 100,
+        "approval_tier": tier["name"],
         "tax_compliant": biz.tax_compliant,
     }
     app.checks = checks
+    app.approval_tier = tier["name"]
+    app.decision_due_at = tiers.due_by(app.created_at or utcnow(), tier.get("business_days", 0))
     app.risk_grade = fit["risk_grade"]
 
     reasons = []
@@ -65,7 +72,7 @@ def run_checks(db: Session, app: Application, user: User, biz: Business, rules: 
     if dscr < 1.25:
         reasons.append(f"Cash flow covers the repayment {dscr:.2f} times (target 1.25).")
     if not checks["within_auto_limit"]:
-        reasons.append(f"Amounts above J${settings.auto_approve_limit_jmd:,} are reviewed by an officer.")
+        reasons.append(f"Loans of this size are decided by an officer: {tier['label'].lower()}.")
     if not checks["same_day_lender"]:
         reasons.append("This lender is not yet connected for instant decisions.")
     if not biz.tax_compliant:

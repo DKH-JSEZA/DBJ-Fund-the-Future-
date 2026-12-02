@@ -88,6 +88,7 @@ def render(request: Request, name: str, status_code: int = 200, **ctx):
         "currencies": fx.config()["currencies"],
         "cur_symbol": fx.symbol(),
         "fx_line": fx.rate_line(),
+        "fx_from_jmd_rate": fx.from_jmd(1.0),
         "fx_notes": fx.rates().notes,
     }
     base.update(ctx)

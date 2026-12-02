@@ -137,5 +137,9 @@
   "illus_owner": "Dueñas como Marcia",
   "illus_rebuild": "Reconstruir tras Melissa",
   "illus_support": "Personas reales para ayudarle",
-  "pick_all": "marque todas las que correspondan"
+  "pick_all": "marque todas las que correspondan",
+  "how_fast": "Cuánto tardamos en decidir",
+  "up_to": "Hasta",
+  "above": "Más de",
+  "auto_if_checks": "Automático si todo se cumple"
 }

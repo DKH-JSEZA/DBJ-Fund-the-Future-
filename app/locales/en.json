@@ -138,5 +138,9 @@
   "illus_owner": "Owners like Marcia",
   "illus_rebuild": "Rebuilding after Melissa",
   "illus_support": "Real people to help you",
-  "pick_all": "tick all that apply"
+  "pick_all": "tick all that apply",
+  "how_fast": "How fast we decide",
+  "up_to": "Up to",
+  "above": "Above",
+  "auto_if_checks": "Automatic if all checks pass"
 }

@@ -150,6 +150,8 @@ class Application(Base):
     loan_account_ref: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    approval_tier: Mapped[str | None] = mapped_column(String(20))  # from approval_tiers in scoring.yaml
+    decision_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     disbursed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 

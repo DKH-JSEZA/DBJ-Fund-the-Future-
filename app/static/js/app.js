@@ -22,11 +22,14 @@ document.addEventListener("DOMContentLoaded", function () {
   if (amt) {
     var tenor = document.querySelector("[data-estimate-tenor]");
     var out = document.querySelector("[data-estimate-out]"), tot = document.querySelector("[data-estimate-total]");
+    var tierOut = document.querySelector("[data-tier-out]"), toJmd = parseFloat(amt.dataset.toJmd || "1"), tierList = [];
+    try { tierList = JSON.parse(amt.dataset.tiers || "[]"); } catch (e) {}
     var sym = amt.dataset.symbol || "$", rate = parseFloat(amt.dataset.rate || "9"), mor = parseInt(amt.dataset.moratorium || "0", 10);
     var calc = function () {
       var p = parseFloat((amt.value || "0").replace(/,/g, "")), n = parseInt(tenor.value || "60", 10) - mor, r = rate / 1200;
       if (!(p > 0) || !(n > 0)) { out.textContent = "—"; if (tot) tot.textContent = "—"; return; }
       var pay = r ? p * r / (1 - Math.pow(1 + r, -n)) : p / n;
+      if (tierOut) { var jmd = p * toJmd, tr = tierList.filter(function (x) { return x.max_jmd === null || jmd <= x.max_jmd; })[0]; tierOut.textContent = tr ? tr.label + (tr.auto ? " (automatic if all checks pass)" : ", by a facilitation officer") : "—"; }
       if (tot) { var total = pay * n + p * r * mor; tot.textContent = sym + Math.round(total).toLocaleString() + " (" + sym + Math.round(total - p).toLocaleString() + " interest)"; }
       out.textContent = sym + Math.round(pay).toLocaleString() + " a month" + (mor ? " after " + mor + " months of interest only" : "");
     };

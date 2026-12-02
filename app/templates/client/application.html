@@ -7,7 +7,8 @@
   <p class="balance">{{ app.amount_cents|money }}</p><p>is in your wallet now, from {{ app.lender }}.</p>
   <a class="btn" href="/wallet">Open my wallet</a></div>
 {% elif app.status == 'referred' %}
-  <div class="card sand"><p class="eyebrow">With a facilitation officer</p><h3>An officer is reviewing your application today.</h3><p class="muted">{{ app.decision_reason }}</p><p><a href="/assistant">Message the officer</a></p></div>
+  <div class="card sand"><p class="eyebrow">With a facilitation officer</p><h3>{% if app.approval_tier == 'same_day' %}An officer is reviewing your application today.{% else %}An officer is reviewing your application.{% endif %}</h3>
+  {% if app.decision_due_at %}<p class="tierline">{{ icon('clock') }} Decision expected by <b>{{ app.decision_due_at|dt }}</b></p>{% endif %}<p class="muted">{{ app.decision_reason }}</p><p><a href="/assistant">Message the officer</a></p></div>
 {% elif app.status == 'declined' %}
   <div class="card"><p class="eyebrow">Not approved this time</p><p>{{ app.decision_reason }}</p><p><a href="/matches">See other options</a> · <a href="/assistant">Talk to an officer</a></p></div>
 {% else %}

@@ -23,7 +23,8 @@ officer_only = require_role("officer", "admin")
 
 @router.get("")
 def desk(request: Request, db: Session = Depends(get_db), officer: User = Depends(officer_only)):
-    referred = db.scalars(select(Application).where(Application.status == "referred").order_by(Application.created_at)).all()
+    referred = db.scalars(select(Application).where(Application.status == "referred")
+                          .order_by(Application.decision_due_at.is_(None), Application.decision_due_at, Application.created_at)).all()
     escalations = db.scalars(select(Escalation).where(Escalation.status != "resolved").order_by(Escalation.created_at)).all()
     recent = db.scalars(select(Application).order_by(Application.created_at.desc()).limit(15)).all()
     users = {u.id: u for u in db.scalars(select(User))}

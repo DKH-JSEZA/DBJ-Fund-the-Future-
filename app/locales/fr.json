@@ -137,5 +137,9 @@
   "illus_owner": "Des entrepreneuses comme Marcia",
   "illus_rebuild": "Reconstruire après Melissa",
   "illus_support": "De vraies personnes pour vous aider",
-  "pick_all": "cochez tout ce qui s'applique"
+  "pick_all": "cochez tout ce qui s'applique",
+  "how_fast": "Délai de décision",
+  "up_to": "Jusqu'à",
+  "above": "Au-delà de",
+  "auto_if_checks": "Automatique si tout est conforme"
 }

@@ -45,12 +45,14 @@
 <ul class="checklist">{% for c in checklist %}<li class="{{ 'ok' if c.ok }}"><span class="mk">{{ '✓' if c.ok else loop.index }}</span><div><b>{{ c.label }}</b>{% if not c.ok %}<div class="small muted">{{ c.help }}</div>{% endif %}</div></li>{% endfor %}</ul>
 <p class="small muted" style="margin:8px 0 0">{{ t('checklist_foot') }} <a href="/business">{{ t('edit_answers') }}</a></p></div>
 
+<div class="card tiers"><p class="eyebrow">{{ icon('clock') }} {{ t('how_fast') }}</p>
+<ul class="tierlist">{% set ns = namespace(prev=0) %}{% for tr in approval_tiers %}<li class="tier-{{ tr.name }}"><b>{{ tr.label }}</b><span>{% if tr.max_jmd %}{{ t('up_to') }} {{ tr.max_jmd|jmd }}{% else %}{{ t('above') }} {{ ns.prev|jmd }}{% endif %}</span>{% if tr.auto %}<em>{{ t('auto_if_checks') }}</em>{% endif %}</li>{% if tr.max_jmd %}{% set ns.prev = tr.max_jmd %}{% endif %}{% endfor %}</ul></div>
 <h2 style="margin-top:12px">{{ t('financing') }}, {{ t('best_fit_first') }}</h2>
 {% if not financing %}<div class="card">No loans match yet. Look at the support below, or <a href="/assistant">ask an officer</a> what would help.</div>{% endif %}
 {% for m in financing %}
 <div class="card">
   <div class="rank"><span class="n">{{ loop.index }}</span><div style="flex:1">
-    <div class="toolbar"><span class="pill {{ 'ok' if m.status == 'eligible' else 'warn' }}">{{ t('eligible') if m.status == 'eligible' else t('likely') }}</span><span class="pill">{{ m.agency }}</span>{% if m.same_day_capable %}<span class="pill clay">Same-day decision</span>{% endif %}</div>
+    <div class="toolbar"><span class="pill {{ 'ok' if m.status == 'eligible' else 'warn' }}">{{ t('eligible') if m.status == 'eligible' else t('likely') }}</span><span class="pill">{{ m.agency }}</span>{% if m.tier %}<span class="pill tier tier-{{ m.tier.name }}">{{ icon('clock') }} {{ m.tier.label }}</span>{% endif %}</div>
     <h3 style="margin-top:8px">{{ m.name }}</h3>
     <p class="muted" style="margin:0">{{ m.summary }}</p>
     {{ terms(m) }}
