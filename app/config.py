@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     # Google Maps JavaScript API key for pinning a business location. Restrict it to your domain
     # (HTTP referrer) in Google Cloud. Without a key the Fit form uses a built-in Jamaica map instead.
     google_maps_api_key: str = ""
+    whatsapp_number: str = ""
+    # WhatsApp Business Cloud API (Meta). With these set, the FAQ assistant also answers on WhatsApp.
+    whatsapp_token: str = ""
+    whatsapp_phone_number_id: str = ""
+    whatsapp_verify_token: str = ""
+    whatsapp_app_secret: str = ""  # Fund Finder WhatsApp line, international digits e.g. 1876XXXXXXX
     fx_provider: str = "boj"  # boj (live, with snapshot fallback) | snapshot
     fx_source_url: str = "https://boj.org.jm/market/foreign-exchange/counter-rates/"
     fx_cache_hours: float = 6

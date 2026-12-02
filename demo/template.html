@@ -186,6 +186,15 @@ footer .partners a{display:inline-block;padding:6px 12px;border-radius:999px;bac
 footer .partners a:hover{background:#ffffff26;color:#fff}
 footer .fine{padding-top:12px}
 @media (max-width:760px){footer .safe ul{grid-template-columns:1fr}}
+/* Fund Finder tile: choose web chat or WhatsApp */
+.tiles .talk .talkcap{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tiles .talk .tt{display:flex;align-items:center;gap:6px;font-weight:800}
+.tiles .talk .opts{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tiles .talk .opt{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:#fff;color:var(--pri);text-decoration:none;font-weight:700;font-size:.82rem}
+.tiles .talk .opt svg{display:inline!important;width:16px;height:16px;margin:0!important;color:inherit!important}
+.tiles .talk .opt.wa{background:#1f9d55;color:#fff}
+.tiles .talk .opt:hover{filter:brightness(1.08)}
+@media (max-width:560px){.tiles .talk .opts{margin-left:0;width:100%}.tiles .talk .opt{flex:1;justify-content:center}.tiles .talk .tt svg:last-child{display:inline}}
 .notice.picked{display:flex;gap:8px;align-items:center;background:light-dark(#e4f2f2,#14352a);border:1px solid light-dark(#bfdede,#2c6b52);color:light-dark(inherit,#a8e8c6);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chips2 span{background:var(--card);border:1px solid #efdcb4;border-radius:999px;padding:4px 10px;font-size:13px}
 .locbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px}.locbox .ic{color:#C2552F}
@@ -395,6 +404,7 @@ const chk = (name, label) => `<label class="chk"><input type="checkbox" name="${
 
 /* ---------------- views (same screens as app/templates) ---------------- */
 const V = {};
+const WA = () => { const d = String(S.cfg.wa || "").replace(/\D/g, ""); return `https://wa.me/${d}?text=${encodeURIComponent(t("wa_text"))}`; };
 const TILES = () => [[D.photos.owner||D.illus.baker,"tile_start","target","for-"],[D.photos.rebuild||D.illus.builder,"tile_rebuild","hammer","for-rebuild"],
   [D.photos.fisher,"tile_gear","calc","for-equipment"],[D.photos.market,"tile_stock","store","for-restock"],[D.photos.vendor,"tile_training","help","for-training"],
   [D.photos.butcher,"tile_cash","coins","for-working_capital"],[D.photos.support||D.illus.officer,"tile_talk","headset","ask"]].filter(x => x[0]);
@@ -403,7 +413,7 @@ V.home = () => `
 <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="#${S.account?"business":"account"}">${esc(t("cta_start"))} ${ic("arrow")}</a>${S.account?"":`<a class="btn ghost onhero" href="#account">${esc(t("cta_login"))}</a>`}</div></div>
 <!--SCENE--></section>
 <header class="sec-head"><h2>${esc(t("story_title"))}</h2><p class="muted">${esc(t("story_body"))}</p></header>
-<div class="card story"><p class="eyebrow">${esc(t("tiles_title"))}</p><div class="illus tiles many">${TILES().map(([img,cap,i,href])=>`<a class="tile" href="#${href}"><img src="${img}" alt="" width="240" height="200"><span class="cap">${ic(i)} ${esc(t(cap))} ${ic("arrow")}</span></a>`).join("")}</div></div>
+<div class="card story"><p class="eyebrow">${esc(t("tiles_title"))}</p><div class="illus tiles many">${TILES().map(([img,cap,i,href])=>href==="ask"?`<div class="tile talk"><img src="${img}" alt="" width="240" height="200"><div class="cap talkcap"><span class="tt">${ic(i)} ${esc(t(cap))}</span><span class="opts"><a class="opt" href="#ask">${ic("chat")} ${esc(t("web_chat"))}</a><a class="opt wa" href="${WA()}" target="_blank" rel="noopener">${ic("whatsapp")} WhatsApp</a></span></div></div>`:`<a class="tile" href="#${href}"><img src="${img}" alt="" width="240" height="200"><span class="cap">${ic(i)} ${esc(t(cap))} ${ic("arrow")}</span></a>`).join("")}</div></div>
 <section class="card howto"><h2>${esc(t("how_title"))}</h2><ol class="flow">${[["fit","store"],["matches","star"],["ask","chat"],["wallet","wallet"]].map(([k,i],n)=>`<li class="j-${k}"><span class="bub">${ic(i)}<span class="num">${n+1}</span></span><div><b>${esc(t("step"+(n+1)))}</b><span class="sub">${esc(t("step"+(n+1)+"_sub"))}</span></div></li>`).join("")}</ol></section>
 <section class="helpbtns"><h2>${ic("headset")} ${esc(t("help_title"))}</h2><div class="hbrow">
 <a class="hb" href="#${S.account?"business":"account"}">${ic("id")}<span><b>${esc(t("hb_nids"))}</b><small>${esc(t("hb_nids_sub"))}</small></span>${ic("arrow")}</a>

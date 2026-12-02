@@ -67,6 +67,14 @@ def locale_for(request: Request) -> str:
     return code if code in LOCALES else "en"
 
 
+def _whatsapp_url(text: str) -> str:
+    """wa.me link to the Fund Finder WhatsApp line (WHATSAPP_NUMBER). Without a number WhatsApp asks who to send to."""
+    import re
+    from urllib.parse import quote
+    digits = re.sub(r"\D", "", get_settings().whatsapp_number or "")
+    return f"https://wa.me/{digits}?text={quote(text)}" if digits else f"https://wa.me/?text={quote(text)}"
+
+
 def render(request: Request, name: str, status_code: int = 200, **ctx):
     loc = locale_for(request)
     rules = get_rules()
@@ -83,6 +91,7 @@ def render(request: Request, name: str, status_code: int = 200, **ctx):
         "has_logo": _LOGO.exists(),
         "photos": {k: (_PHOTOS / f"{k}.jpg").exists() for k in ("hero", "owner", "rebuild", "support", "fisher", "market", "vendor", "butcher")},
         "maps_key": get_settings().google_maps_api_key,
+        "whatsapp_url": _whatsapp_url(translator(loc)("wa_text")),
         "greeting": _greeting(),
         "journey_done": _journey(getattr(request.state, "user", None)),
         "currency": fx.current(),

@@ -39,7 +39,8 @@
 <header class="sec-head"><h2>{{ t('story_title') }}</h2><p class="muted">{{ t('story_body') }}</p></header>
 <div class="card story"><p class="eyebrow">{{ t('tiles_title') }}</p><div class="illus tiles{{ ' many' if photos.fisher or photos.market }}">
 {% for key, img, cap, ic, href in tiles %}{% if key in ('owner', 'rebuild', 'support') or photos[key] %}
-  <a class="tile" href="{{ href }}"><img src="/static/img/{{ img }}" alt="" width="240" height="200" loading="lazy"><span class="cap">{{ icon(ic) }} {{ t(cap) }} {{ icon('arrow') }}</span></a>
+  {% if key == 'support' %}<div class="tile talk"><img src="/static/img/{{ img }}" alt="" width="240" height="200" loading="lazy"><div class="cap talkcap"><span class="tt">{{ icon(ic) }} {{ t(cap) }}</span><span class="opts"><a class="opt" href="{{ href }}">{{ icon('chat') }} {{ t('web_chat') }}</a><a class="opt wa" href="{{ whatsapp_url }}" target="_blank" rel="noopener">{{ icon('whatsapp') }} WhatsApp</a></span></div></div>
+  {% else %}<a class="tile" href="{{ href }}"><img src="/static/img/{{ img }}" alt="" width="240" height="200" loading="lazy"><span class="cap">{{ icon(ic) }} {{ t(cap) }} {{ icon('arrow') }}</span></a>{% endif %}
 {% endif %}{% endfor %}
 </div>
 </div>

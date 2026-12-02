@@ -308,3 +308,13 @@ html[data-theme=dark] .hero .btn.ghost{background:transparent;color:#fff;border:
 .foot .partners a:hover{background:#ffffff26;color:#fff}
 .foot .fine{padding-top:12px}
 @media (max-width:760px){.foot .safe ul{grid-template-columns:1fr}}
+
+/* Fund Finder tile: choose web chat or WhatsApp */
+.tiles .talk .talkcap{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tiles .talk .tt{display:flex;align-items:center;gap:6px;font-weight:800}
+.tiles .talk .opts{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tiles .talk .opt{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:#fff;color:var(--navy);text-decoration:none;font-weight:700;font-size:.82rem}
+.tiles .talk .opt svg{display:inline!important;width:16px;height:16px;margin:0!important;color:inherit!important}
+.tiles .talk .opt.wa{background:#1f9d55;color:#fff}
+.tiles .talk .opt:hover{filter:brightness(1.08)}
+@media (max-width:560px){.tiles .talk .opts{margin-left:0;width:100%}.tiles .talk .opt{flex:1;justify-content:center}.tiles .talk .tt svg:last-child{display:inline}}

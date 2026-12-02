@@ -104,3 +104,15 @@ officer-assisted applications made on behalf of a walk-in client.
 4. CEF guarantee triage: pre-check guarantee claims so people review the hard ones.
 5. Impact reporter for funders: outcomes, not just dollars out (jobs, revenue at 6 and 12 months).
 6. Offline-tolerant PWA for weak signal after storms.
+
+## Fund Finder on WhatsApp
+
+The home page "Talk to a Fund Finder" tile offers **web chat** or **WhatsApp**. Both use the same assistant, which
+answers only from `config/countries/jm/faqs.yaml` (with Claude if `ANTHROPIC_API_KEY` is set, otherwise the best
+matching FAQ), and cites the source. Typing PERSON on WhatsApp, or asking for a person, gets a hand-off message.
+
+To switch WhatsApp on: create a Meta app with the WhatsApp product, add the business phone number, then set
+`WHATSAPP_TOKEN` (a permanent system-user token), `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`,
+`WHATSAPP_VERIFY_TOKEN` and `WHATSAPP_NUMBER` (the public number, digits only). In Meta, set the webhook callback to
+`https://<site>/webhooks/whatsapp` with the same verify token and subscribe to `messages`. Message text is never
+stored; only message ids and the FAQ ids used are logged. Every webhook call is checked against the app secret.

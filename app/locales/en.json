@@ -154,7 +154,7 @@
   "tile_stock": "Buy stock for my stall",
   "tile_training": "Get training and skills",
   "tile_cash": "Cover this month's costs",
-  "tile_talk": "Talk to a real person",
+  "tile_talk": "Talk to a Fund Finder",
   "preselect_note": "We ticked “{x}” for you. Answer a few quick questions and we'll show what fits.",
   "theme_dark": "Switch to dark mode",
   "theme_light": "Switch to light mode",
@@ -186,10 +186,12 @@
   "how_title": "How it works",
   "hb_nids": "Use my National ID",
   "hb_nids_sub": "Add your NIDS number or card photo. No other documents needed.",
-  "hb_talk": "Talk to an officer",
-  "hb_talk_sub": "Ask in the chat and an officer calls you back the same day.",
+  "hb_talk": "Talk to a Fund Finder",
+  "hb_talk_sub": "Web chat here, or message us on WhatsApp. We reply the same day.",
   "hb_office": "Find a partner office",
   "hb_office_sub": "No data or phone? Staff at JBDC or a credit union can help you fill it in.",
   "partners": "Partner sites",
-  "stay_safe": "Stay safe"
+  "stay_safe": "Stay safe",
+  "web_chat": "Web chat",
+  "wa_text": "Hi, I'd like help finding funding for my business."
 }

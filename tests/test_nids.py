@@ -84,7 +84,7 @@ def test_purpose_required(client):
 
 def test_home_tiles_preselect_purpose(client):
     home = client.get("/")
-    assert "/register?for=training" in home.text and "Talk to a real person" in home.text
+    assert "/register?for=training" in home.text and "Talk to a Fund Finder" in home.text and "https://wa.me/" in home.text
     page = client.get("/register?for=training")
     assert 'name="for" value="training"' in page.text
     r = client.post("/register", data={"full_name": "Tile Test", "email": "tile@test.jm", "password": "Tile-Pass-2026",

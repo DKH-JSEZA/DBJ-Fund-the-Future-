@@ -9,7 +9,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.services import fx
 from app.config import get_settings
-from app.routers import api, auth, client, officer, pages
+from app.routers import api, auth, client, officer, pages, whatsapp
 from app.rules.engine import get_rules
 from app.security import LoginRequired
 from app.web import render
@@ -69,7 +69,7 @@ async def http_error(request: Request, exc: HTTPException):
 
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
-for r in (pages.router, auth.router, client.router, officer.router, api.router):
+for r in (pages.router, auth.router, client.router, officer.router, api.router, whatsapp.router):
     app.include_router(r)
 
 

@@ -153,7 +153,7 @@
   "tile_stock": "Acheter du stock pour mon étal",
   "tile_training": "Formation et compétences",
   "tile_cash": "Couvrir les frais du mois",
-  "tile_talk": "Parler à une vraie personne",
+  "tile_talk": "Parler à un Fund Finder",
   "preselect_note": "Nous avons coché « {x} » pour vous. Répondez à quelques questions et nous vous montrerons ce qui convient.",
   "theme_dark": "Passer en mode sombre",
   "theme_light": "Passer en mode clair",
@@ -185,10 +185,12 @@
   "how_title": "Comment ça marche",
   "hb_nids": "Utiliser ma carte d'identité",
   "hb_nids_sub": "Ajoutez votre numéro NIDS ou une photo de la carte. Aucun autre document.",
-  "hb_talk": "Parler à un conseiller",
-  "hb_talk_sub": "Demandez dans le chat et un conseiller vous rappelle le jour même.",
+  "hb_talk": "Parler à un Fund Finder",
+  "hb_talk_sub": "Chat en ligne ici, ou écrivez-nous sur WhatsApp. Réponse le jour même.",
   "hb_office": "Trouver un bureau partenaire",
   "hb_office_sub": "Pas de données ni de téléphone ? Le personnel de la JBDC ou d'une coopérative vous aide.",
   "partners": "Sites partenaires",
-  "stay_safe": "Restez prudent"
+  "stay_safe": "Restez prudent",
+  "web_chat": "Chat en ligne",
+  "wa_text": "Bonjour, j'aimerais de l'aide pour trouver un financement pour mon entreprise."
 }

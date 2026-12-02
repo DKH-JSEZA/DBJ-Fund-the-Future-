@@ -154,7 +154,7 @@
   "tile_stock": "Buy stock fi mi stall",
   "tile_training": "Get training an skills",
   "tile_cash": "Cover dis month bills",
-  "tile_talk": "Talk to a real person",
+  "tile_talk": "Talk to a Fund Finder",
   "preselect_note": "Wi tick “{x}” fi yuh. Ansa a few quick question an wi show yuh wah fit.",
   "theme_dark": "Tun pon dark mode",
   "theme_light": "Tun pon light mode",
@@ -186,10 +186,12 @@
   "how_title": "How it work",
   "hb_nids": "Use mi National ID",
   "hb_nids_sub": "Put in yuh NIDS number or card picture. Yuh nuh need no odda paper.",
-  "hb_talk": "Talk to a officer",
-  "hb_talk_sub": "Ask inna di chat an a officer call yuh back di same day.",
+  "hb_talk": "Talk to a Fund Finder",
+  "hb_talk_sub": "Web chat yah so, or message wi pon WhatsApp. Wi ansa di same day.",
   "hb_office": "Find a partner office",
   "hb_office_sub": "No data or phone? Staff a JBDC or a credit union can help yuh fill it out.",
   "partners": "Partner site dem",
-  "stay_safe": "Stay safe"
+  "stay_safe": "Stay safe",
+  "web_chat": "Web chat",
+  "wa_text": "Hi, mi waan help fi find funding fi mi business."
 }

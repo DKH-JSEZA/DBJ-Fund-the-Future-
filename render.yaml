@@ -25,3 +25,16 @@ services:
       # deploy; leave it blank to use the built-in Jamaica map. Never commit a real key to the repo.
       - key: GOOGLE_MAPS_API_KEY
         sync: false
+      # Optional: the Fund Finder WhatsApp line, international digits only (e.g. 1876XXXXXXX).
+      - key: WHATSAPP_NUMBER
+        sync: false
+      # Optional: the FAQ assistant on WhatsApp (Meta WhatsApp Business Cloud API). Webhook URL:
+      # https://<your onrender.com address>/webhooks/whatsapp
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false

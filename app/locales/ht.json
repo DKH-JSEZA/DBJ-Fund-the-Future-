@@ -153,7 +153,7 @@
   "tile_stock": "Achte machandiz pou bout mache m",
   "tile_training": "Fòmasyon ak konpetans",
   "tile_cash": "Peye depans mwa sa a",
-  "tile_talk": "Pale ak yon moun tout bon",
+  "tile_talk": "Pale ak yon Fund Finder",
   "preselect_note": "Nou make « {x} » pou ou. Reponn kèk kesyon rapid epi n ap montre ou sa ki bon.",
   "theme_dark": "Pase nan mòd fènwa",
   "theme_light": "Pase nan mòd klè",
@@ -185,10 +185,12 @@
   "how_title": "Kijan sa mache",
   "hb_nids": "Sèvi ak kat idantite m",
   "hb_nids_sub": "Mete nimewo NIDS ou oswa foto kat la. Ou pa bezwen lòt papye.",
-  "hb_talk": "Pale ak yon ofisye",
-  "hb_talk_sub": "Mande nan chat la epi yon ofisye ap rele ou menm jou a.",
+  "hb_talk": "Pale ak yon Fund Finder",
+  "hb_talk_sub": "Chat isit la, oswa ekri nou sou WhatsApp. Nou reponn menm jou a.",
   "hb_office": "Jwenn yon biwo patnè",
   "hb_office_sub": "Pa gen done oswa telefòn? Anplwaye JBDC oswa yon kooperativ ka ede ou.",
   "partners": "Sit patnè yo",
-  "stay_safe": "Rete an sekirite"
+  "stay_safe": "Rete an sekirite",
+  "web_chat": "Chat sou entènèt",
+  "wa_text": "Bonjou, mwen ta renmen èd pou jwenn finansman pou biznis mwen."
 }
