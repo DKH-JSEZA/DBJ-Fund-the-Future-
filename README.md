@@ -46,6 +46,15 @@ Demo logins (password `Demo-Pass-2026`, created only outside production):
 | Officer | `officer@dbj.demo` | Officer desk: referred applications, escalated chats, impact |
 | Admin | `admin@dbj.demo` | Everything an officer sees, plus the audit log |
 
+### Put it online for a demo (about 10 minutes, free)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/DKH-JSEZA/DBJ-Fund-the-Future-/tree/feature/finance-finder)
+
+Sign in to Render with GitHub, press **Deploy Blueprint**, and wait for the build. Render gives you a web address
+(`https://dbj-finance-finder-….onrender.com`). Log in with `marcia@bakery.demo` (business owner) or `officer@dbj.demo`
+(officer), password `Demo-Pass-2026`. The free plan sleeps when idle, so open the address a minute before you present.
+Demo data resets on each restart (see `render.yaml`).
+
 Or with Docker and PostgreSQL: `cp .env.example .env && docker compose up --build`.
 
 Run the tests: `python -m pytest -q`

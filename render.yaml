@@ -1,0 +1,23 @@
+# One-click deploy for demos and judging: https://render.com/deploy?repo=<this repo URL>
+# Runs the real app with demo accounts (password Demo-Pass-2026). Data is reset on each restart (SQLite in /tmp).
+# For a pilot, switch DATABASE_URL to a managed PostgreSQL database and set APP_ENV=production (see docs/HANDOVER.md).
+services:
+  - type: web
+    name: dbj-finance-finder
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    dockerCommand: >-
+      sh -c "alembic upgrade head && python -m scripts.seed &&
+      uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:////tmp/dbj.db
+      - key: UPLOAD_DIR
+        value: /tmp/uploads
+      - key: FX_PROVIDER
+        value: boj
