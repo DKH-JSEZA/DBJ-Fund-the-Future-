@@ -23,7 +23,7 @@ ESCALATION_HINTS = re.compile(
 _WORD = re.compile(r"[a-zà-ÿ0-9$]+", re.I)
 _STOP = set("the a an and or of to for in on is are my i me do does can what how with be it at by from this that you your".split())
 
-LANG_NAMES = {"en": "English", "es": "Spanish", "fr": "French", "ht": "Haitian Kreyòl"}
+LANG_NAMES = {"en": "English", "es": "Spanish", "fr": "French", "ht": "Haitian Creole"}
 
 
 def _tokens(text: str) -> list[str]:

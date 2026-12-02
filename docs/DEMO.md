@@ -23,6 +23,6 @@ tick the three boxes → Submit. About a second later: **Approved and paid.** Th
 officer with a 2-business-day due date. Officer window → approve it → the money lands in Marcia's wallet.
 Open *Wallet*: pay "Oven Supplies Ltd" a deposit. Show the repayment schedule.
 
-**1:50 · Close (10 s).** Switch the currency to US$ and the language to Patwa to show the same screens.
+**1:50 · Close (10 s).** Switch the currency to US$ and the language to Jamaican Patois to show the same screens.
 "Rules are settings, five languages, five currencies, open API, open source. Built for St. Elizabeth, designed
 for the Caribbean."

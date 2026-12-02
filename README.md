@@ -14,7 +14,7 @@
    decision. Approved funds land in the client's wallet, where they can pay suppliers or move to a bank.
 
 Built for St. Elizabeth, designed for the Caribbean: rules are settings, four languages (English, Spanish,
-French, Kreyòl), phone-first with no heavy front-end, an open JSON API, MIT-licensed.
+French, Haitian Creole), phone-first with no heavy front-end, an open JSON API, MIT-licensed.
 
 > **Prototype status.** Identity (KYC), credit bureau, lender core banking and payment rails are **mocks**
 > behind swappable interfaces. A banner says so on every page. Programme terms come from public sources

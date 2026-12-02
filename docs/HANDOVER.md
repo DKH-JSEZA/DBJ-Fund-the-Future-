@@ -74,8 +74,8 @@ officer-assisted applications made on behalf of a walk-in client.
 
 ## Languages, currencies, location and imagery
 
-- **Languages:** English, Jamaican Patwa, Spanish, French and Haitian Kreyòl (`app/locales/*.json`; missing keys fall back
-  to English). The Patwa and Kreyòl strings were drafted for the prototype: have native speakers review them before launch.
+- **Languages:** English, Jamaican Patois, Spanish, French and Haitian Creole (`app/locales/*.json`; missing keys fall back
+  to English). The Patois and Creole strings were drafted for the prototype: have native speakers review them before launch.
 - **Currencies:** USD is the base for rates; people can view and type amounts in USD, JMD, XCD, TTD or GBP.
   Storage, loans and the wallet stay in JMD. Rates come from the Bank of Jamaica daily counter rates (`FX_PROVIDER=boj`,
   cached `FX_CACHE_HOURS`), falling back to the dated snapshot in `config/countries/jm/fx.yaml`, and the page footer
