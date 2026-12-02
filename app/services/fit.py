@@ -146,3 +146,23 @@ def assess(p: dict, rules: RulePack) -> dict:
     grade = next(g["grade"] for g in sc["grades"] if score >= g["min_score"])
     return {"size_class": p["size_class"], "readiness_score": score, "risk_grade": grade,
             "factors": factors, "dscr": round(dscr, 2), "estimated_payment": round(payment, 2)}
+
+
+def readiness_checklist(p: dict, b: Business) -> list[dict]:
+    """A short, plain-language list of what makes an application strong, ticked from the profile."""
+    nids = b.nids_status == "verified"
+    free = p["monthly_inflow"] - p["monthly_outflow"] - p["existing_debt_monthly"]
+    return [
+        {"ok": nids, "label": "National ID (NIDS) added",
+         "help": "Add your NIDS number or a photo of the card on the Fit form. Then you won't need any other documents."},
+        {"ok": nids or bool(b.trn_encrypted), "label": "TRN on file",
+         "help": "Lenders use it for the identity and credit check. NIDS fills it in for you."},
+        {"ok": p["registered"], "label": "Business registered",
+         "help": "Registering with the Companies Office of Jamaica (COJ) opens more programmes. JBDC can help for free."},
+        {"ok": p["tax_compliant"], "label": "Taxes up to date",
+         "help": "A Tax Compliance Letter from TAJ speeds up approval."},
+        {"ok": free > 0, "label": "More money coming in than going out",
+         "help": "Lenders check you can afford the repayment from what is left each month."},
+        {"ok": p["digital_payments"], "label": "Sales paid by card, bank or mobile money",
+         "help": "Digital payments build a record lenders can see, even if you mostly use cash today."},
+    ]

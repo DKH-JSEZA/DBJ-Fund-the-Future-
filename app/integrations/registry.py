@@ -9,6 +9,7 @@ from app.integrations import mocks
 
 _ADAPTERS = {
     "kyc": {"mock": mocks.MockKyc},
+    "nids": {"mock": mocks.MockNids},
     "credit_bureau": {"mock": mocks.MockCreditBureau},
     "core_banking": {"mock": mocks.MockCoreBanking},
     "payments": {"mock": mocks.MockPaymentRail},
@@ -28,6 +29,11 @@ def kyc():
 
 
 @lru_cache
+def nids():
+    return _make("nids", get_settings().nids_provider)
+
+
+@lru_cache
 def credit_bureau():
     return _make("credit_bureau", get_settings().credit_bureau_provider)
 
@@ -44,4 +50,4 @@ def payments():
 
 def using_mocks() -> bool:
     s = get_settings()
-    return "mock" in (s.kyc_provider, s.credit_bureau_provider, s.core_banking_provider, s.payments_provider)
+    return "mock" in (s.kyc_provider, s.nids_provider, s.credit_bureau_provider, s.core_banking_provider, s.payments_provider)

@@ -11,7 +11,8 @@ load = lambda n: yaml.safe_load((d / n).read_text(encoding="utf-8"))
 p, s, r, f, l = (load(n) for n in ("programmes.yaml", "scoring.yaml", "reference.yaml", "faqs.yaml", "lenders.yaml"))
 data = {"programmes": p["programmes"], "version": p["version"], "scoring": s, "ref": r,
         "faqs": [{k: (v.strip() if isinstance(v, str) else v) for k, v in x.items()} for x in f["faqs"]],
-        "lenders": l["lenders"]}
+        "lenders": l["lenders"],
+        "locales": {c: json.loads((root / "app" / "locales" / f"{c}.json").read_text(encoding="utf-8")) for c in ("en", "es", "fr", "ht")}}
 blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 html = (root / "demo" / "template.html").read_text(encoding="utf-8").replace("__DATA__", blob)
 (root / "demo" / "index.html").write_text(html, encoding="utf-8")

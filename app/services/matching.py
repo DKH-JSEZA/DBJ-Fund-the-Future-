@@ -4,6 +4,7 @@ Evaluates every programme and incentive in the rule pack against the client prof
 then ranks the ones that fit. Ranking is transparent: each match carries its score
 breakdown so the client and officer can see why it is first.
 """
+from app.services.money import monthly_payment
 from app.rules.engine import RulePack, evaluate
 
 FINANCE_KINDS = ("loan",)
@@ -30,6 +31,20 @@ def _rank(p: dict, prog: dict, status: str) -> tuple[float, dict]:
     return round(sum(parts.values()), 1), {k: round(v, 1) for k, v in parts.items()}
 
 
+def true_cost(amount: float, prog: dict, months: int | None = None) -> dict | None:
+    """Plain-language cost of a loan: monthly payment and total paid back, at the point of decision."""
+    if not amount or amount <= 0:
+        return None
+    months = months or min(prog.get("tenor_max_months") or 60, 60)
+    rate = prog.get("rate_pct") or 9.0
+    mor = min(prog.get("moratorium_months", 0) or 0, months - 1)
+    payment = monthly_payment(amount, rate, months - mor)
+    interest_only = amount * rate / 1200 * mor
+    total = payment * (months - mor) + interest_only
+    return {"months": months, "rate_pct": rate, "moratorium_months": mor, "monthly": round(payment),
+            "total": round(total), "interest": round(total - amount)}
+
+
 def match(p: dict, rules: RulePack) -> list[dict]:
     out = []
     for prog in rules.programmes:
@@ -50,6 +65,7 @@ def match(p: dict, rules: RulePack) -> list[dict]:
             "documents": prog.get("documents", []), "sources": prog["sources"],
             "last_verified": prog["last_verified"],
             "can_apply_here": prog["kind"] == "loan" and prog.get("same_day_capable", False),
+            "cost": true_cost(offer, prog) if prog["kind"] == "loan" else None,
         })
     status_order = {"eligible": 0, "likely": 1, "not_eligible": 2}
     out.sort(key=lambda m: (status_order[m["status"]], -m["rank_score"]))

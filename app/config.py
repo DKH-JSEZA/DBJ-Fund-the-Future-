@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     assistant_model: str = "claude-opus-5-5"
 
     kyc_provider: str = "mock"
+    nids_provider: str = "mock"
+    upload_dir: str = "data/uploads"
+    upload_max_bytes: int = 3_000_000
     credit_bureau_provider: str = "mock"
     core_banking_provider: str = "mock"
     payments_provider: str = "mock"

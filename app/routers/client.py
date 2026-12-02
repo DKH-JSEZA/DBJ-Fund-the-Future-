@@ -15,8 +15,10 @@ from app.services import assistant as assistant_svc
 from app.services import decisioning
 from app.services import fit as fitsvc
 from app.services import matching
+from app.services import nids as nidssvc
 from app.services import wallet as walletsvc
 from app.services.money import from_cents, repayment_schedule, to_cents
+from app.config import get_settings
 from app.web import render
 
 router = APIRouter(include_in_schema=False)
@@ -46,7 +48,7 @@ def _latest_fit(db: Session, biz: Business) -> FitAssessment | None:
 def business_form(request: Request, db: Session = Depends(get_db), user: User = Depends(_client)):
     biz = _business(db, user)
     return render(request, "client/business.html", biz=biz, trn_masked=mask(decrypt_field(biz.trn_encrypted)) if biz else "",
-                  errors=[])
+                  nin_masked=mask(decrypt_field(biz.nin_encrypted)) if biz else "", errors=[], notes=[])
 
 
 @router.post("/business", dependencies=[Depends(verify_csrf)])
@@ -81,6 +83,8 @@ async def business_save(request: Request, db: Session = Depends(get_db), user: U
             setattr(biz, f + "_cents", max(0, to_cents(form.get(f))))
     except ValueError:
         errors.append("Numbers only, please, in the amount and count fields.")
+    if not biz.annual_revenue_cents and biz.monthly_inflow_cents:
+        biz.annual_revenue_cents = biz.monthly_inflow_cents * 12  # "rough is fine": a normal month times twelve
     for f in BOOL_FIELDS:
         setattr(biz, f, form.get(f) == "on")
     trn = (form.get("trn") or "").replace("-", "").replace(" ", "")
@@ -89,11 +93,29 @@ async def business_save(request: Request, db: Session = Depends(get_db), user: U
             errors.append("Your TRN should be 9 digits.")
         else:
             biz.trn_encrypted = encrypt_field(trn)
+    nin = nidssvc.clean_nin(form.get("nin"))
+    if nin and not nidssvc.nin_valid(nin, rules):
+        errors.append("Your National ID number should be digits only, as printed on your NIDS card.")
+    upload = None
+    card = form.get("nids_card")
+    if not nin and card is not None and getattr(card, "filename", ""):
+        data = await card.read()
+        ctype = (card.content_type or "").split(";")[0]
+        if ctype not in nidssvc.ALLOWED_TYPES:
+            errors.append("Upload the National ID card as a photo (JPG, PNG or WebP) or a PDF.")
+        elif len(data) > get_settings().upload_max_bytes:
+            errors.append("That photo is too large. Try a smaller photo, under 3 MB.")
+        else:
+            upload = (data, ctype)
     if errors:
         db.rollback()
-        return render(request, "client/business.html", status_code=400, biz=biz, trn_masked="", errors=errors)
+        return render(request, "client/business.html", status_code=400, biz=biz, trn_masked="", nin_masked="",
+                      errors=errors, notes=[])
     db.add(biz)
     db.flush()
+    notes = nidssvc.apply(biz, user, nin, upload)
+    if nin or upload:
+        audit(db, user, "nids.checked", "business", biz.id, request=request, method=biz.nids_method, status=biz.nids_status)
     profile = fitsvc.build_profile(biz, rules)
     result = fitsvc.assess(profile, rules)
     matches = matching.match(profile, rules)
@@ -102,6 +124,9 @@ async def business_save(request: Request, db: Session = Depends(get_db), user: U
                          rules_version=rules.version))
     audit(db, user, "business.saved", "business", biz.id, request=request)
     db.commit()
+    if notes:  # NIDS couldn't confirm: say why, keep everything else saved
+        return render(request, "client/business.html", status_code=200, biz=biz,
+                      trn_masked=mask(decrypt_field(biz.trn_encrypted)), nin_masked="", errors=[], notes=notes)
     return RedirectResponse("/matches", status_code=303)
 
 
@@ -114,8 +139,12 @@ def matches_page(request: Request, db: Session = Depends(get_db), user: User = D
     rules = get_rules()
     profile = fitsvc.build_profile(biz, rules)
     fit = fitsvc.assess(profile, rules)
-    groups = matching.split(matching.match(profile, rules))
-    return render(request, "client/matches.html", biz=biz, fit=fit, profile=profile, **groups)
+    found = matching.match(profile, rules)
+    for m in found:
+        m["documents_needed"] = nidssvc.documents_needed(biz, m["documents"], rules)
+    groups = matching.split(found)
+    return render(request, "client/matches.html", biz=biz, fit=fit, profile=profile,
+                  checklist=fitsvc.readiness_checklist(profile, biz), **groups)
 
 
 # ------------------------------------------------------------------ Apply
@@ -134,7 +163,8 @@ def apply_form(programme_id: str, request: Request, db: Session = Depends(get_db
     has_share_consent = db.scalar(select(Consent).where(Consent.user_id == user.id, Consent.purpose == "share_with_lenders",
                                                         Consent.withdrawn_at.is_(None))) is not None
     return render(request, "client/apply.html", prog=prog, m=m, biz=biz, lenders=lenders,
-                  has_share_consent=has_share_consent, trn_on_file=bool(biz.trn_encrypted), errors=[])
+                  has_share_consent=has_share_consent, trn_on_file=bool(biz.trn_encrypted),
+                  docs=nidssvc.documents_needed(biz, prog.get("documents", []), rules), errors=[])
 
 
 @router.post("/apply/{programme_id}", dependencies=[Depends(verify_csrf)])
@@ -162,13 +192,13 @@ def apply_submit(programme_id: str, request: Request, db: Session = Depends(get_
     if not (consent_share and consent_bureau and declaration):
         errors.append("Please tick all three boxes so the lender can assess your application.")
     if not biz.trn_encrypted:
-        errors.append("Add your TRN on the My business page first. Lenders need it for identity and credit checks.")
+        errors.append("Add your TRN or National ID (NIDS) number on the My business page first. Lenders need it for identity and credit checks.")
     if errors:
         profile = fitsvc.build_profile(biz, rules)
         m = next(x for x in matching.match(profile, rules) if x["id"] == programme_id)
         return render(request, "client/apply.html", status_code=400, prog=prog, m=m, biz=biz,
                       lenders=prog.get("delivered_by", []), has_share_consent=False, trn_on_file=bool(biz.trn_encrypted),
-                      errors=errors)
+                      docs=nidssvc.documents_needed(biz, prog.get("documents", []), rules), errors=errors)
     for purpose_key in ("share_with_lenders", "credit_check"):
         db.add(Consent(user_id=user.id, purpose=purpose_key, policy_version="2026-12"))
     app = Application(reference=decisioning.new_reference(), user_id=user.id, business_id=biz.id,
@@ -314,7 +344,8 @@ def privacy_export(request: Request, db: Session = Depends(get_db), user: User =
                 for c in o.__table__.columns if c.name not in skip}
     data = {
         "user": row(user, skip=("password_hash",)),
-        "business": ({**row(biz, skip=("trn_encrypted",)), "trn": decrypt_field(biz.trn_encrypted)} if biz else None),
+        "business": ({**row(biz, skip=("trn_encrypted", "nin_encrypted", "nids_upload_path")),
+                      "trn": decrypt_field(biz.trn_encrypted), "nin": decrypt_field(biz.nin_encrypted)} if biz else None),
         "fit_assessments": [row(f) for f in db.scalars(select(FitAssessment).where(FitAssessment.business_id == (biz.id if biz else "")))],
         "applications": [row(a, skip=("payout_account_encrypted",)) for a in db.scalars(select(Application).where(Application.user_id == user.id))],
         "wallet_entries": [row(e) for e in db.scalars(select(WalletEntry).join(WalletEntry.wallet).where(WalletEntry.wallet.has(user_id=user.id)))],
@@ -338,6 +369,8 @@ def privacy_delete(request: Request, db: Session = Depends(get_db), user: User =
     biz = _business(db, user)
     if biz:
         biz.name, biz.description, biz.trn_encrypted = "Deleted business", "", None
+        biz.nin_encrypted, biz.nids_reference = None, None
+        nidssvc.delete_upload(biz)
     for m in db.scalars(select(ChatMessage).where(ChatMessage.user_id == user.id)):
         db.delete(m)
     for s in db.scalars(select(UserSession).where(UserSession.user_id == user.id)):

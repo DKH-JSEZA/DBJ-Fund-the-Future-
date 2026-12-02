@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.integrations import registry
+from app.integrations.base import KycResult
 from app.models import Application, Business, User, utcnow
 from app.rules.engine import RulePack
 from app.security import audit, decrypt_field
@@ -32,7 +33,10 @@ def run_checks(db: Session, app: Application, user: User, biz: Business, rules: 
     trn = decrypt_field(biz.trn_encrypted)
     profile = fitsvc.build_profile(biz, rules)
     fit = fitsvc.assess(profile, rules)
-    kyc = registry.kyc().verify(user.full_name, trn, user.email)
+    if biz.nids_status == "verified":  # NIDS already confirmed identity, address and TRN
+        kyc = KycResult(passed=True, reference=biz.nids_reference or "NIDS", notes=["Verified with National ID (NIDS)."])
+    else:
+        kyc = registry.kyc().verify(user.full_name, trn, user.email)
     bureau = registry.credit_bureau().report(trn, biz.credit_history)
     tenor = app.tenor_months or 60
     dscr, payment = fitsvc.debt_service_cover(profile, from_cents(app.amount_cents), app.rate_pct or 9.0,

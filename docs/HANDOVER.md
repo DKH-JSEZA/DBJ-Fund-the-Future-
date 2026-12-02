@@ -35,7 +35,8 @@
 
 | Interface | Method(s) | Real-world candidates |
 |---|---|---|
-| `KycProvider` | `verify(full_name, trn, email)` | TAJ TRN validation, national ID (NIDS) when available, a KYC vendor |
+| `KycProvider` | `verify(full_name, trn, email)` | TAJ TRN validation, a KYC vendor (used only when NIDS is not given) |
+| `NidsProvider` | `verify_number(nin, name)`, `verify_card(image, type, name)` | NIRA's NIDS verification service; an ID-document OCR vendor for card photos |
 | `CreditBureau` | `report(trn, declared_history)` | CreditInfo Jamaica, CRIF NM Credit Bureau |
 | `CoreBanking` | `open_loan(lender, ref, amount, rate, tenor)` | Each AFI's loan origination API; DBJ's own system for on-lending and CEF |
 | `PaymentRail` | `disburse(...)`, `transfer_out(...)` | JamClear-RTGS / ACH via the lender; JAM-DEX; WiPay for grants |
@@ -47,13 +48,38 @@ To add one: implement the Protocol, register it in `app/integrations/registry.py
 disbursement sub-account), not a DBJ-held e-money account. If DBJ wants a stored-value wallet, that needs
 Bank of Jamaica payment-service authorisation; the ledger design already supports it.
 
+## Designed for low connectivity and low digital and financial literacy
+
+Lack of data, unfamiliar forms and unfamiliar loan terms tend to stop the same people at the same moment,
+so the Fit step tackles all three together:
+
+- **Short and plain.** Fit is three steps (your business, your money, what you need) with a progress bar,
+  plain-language questions and a "why we ask" line under the hard ones. Detail fields are optional and
+  folded away; yearly sales default to a normal month times twelve.
+- **NIDS replaces paperwork.** Type the National ID number or upload a photo of the card. Once NIDS confirms it,
+  no other documents are needed to apply, the linked TRN is filled in, and NIDS stands in for the KYC check.
+  Configure in `reference.yaml` (`nids.nin_pattern`, `nids.waives_documents`). Card photos are encrypted at rest
+  in `UPLOAD_DIR` (use object storage in production) and removed on erasure.
+- **Save and resume, offline-tolerant.** Answers save on the phone as people type (never ID numbers or files),
+  so a dropped connection loses nothing; sending while offline is held back with a clear message.
+  Server-rendered pages work without JavaScript; card photos are shrunk on the phone before upload.
+- **True cost at the point of decision.** Every loan shows the monthly payment and the total paid back,
+  including interest, and the apply page recalculates it live.
+- **Readiness checklist** on the matches page, with what to do next for each unticked item.
+- **Trust and other ways in.** Home page explains how to spot a loan scam and offers a same-day officer
+  call-back or a partner office where staff complete the form with the person (assisted digital).
+
+Next steps worth funding: USSD/WhatsApp entry for the first questions, zero-rating with telcos, and
+officer-assisted applications made on behalf of a walk-in client.
+
 ## Decisions DBJ needs to make
 
 1. Final programme terms where the catalogue says *indicative* (M5 Reboot and Refinance limits, MFI terms).
 2. Auto-approval policy: limit, minimum grade, minimum bureau score, debt-service cover.
 3. Which lenders connect first for same-day decisions, and the API standard they use.
 4. Which agencies' grant applications to submit directly (e.g. MIIC payout.gov.jm) versus link out.
-5. Who owns and updates `faqs.yaml` and `programmes.yaml` (suggested: DBJ product team, monthly review).
+5. NIDS: confirm the number format and verification API with NIRA, and whether NIDS should waive all documents or only identity ones.
+6. Who owns and updates `faqs.yaml` and `programmes.yaml` (suggested: DBJ product team, monthly review).
 
 ## Roadmap
 

@@ -11,10 +11,10 @@
     <input id="amount" type="text" inputmode="numeric" name="amount" value="{{ '%.0f'|format(m.suggested_amount) }}" required data-estimate-amount data-rate="{{ prog.rate_pct or 9 }}" data-moratorium="{{ prog.moratorium_months or 0 }}"></div>
   <div class="field"><label for="tenor_months">Repay over (months) <span class="hint">up to {{ prog.tenor_max_months }}</span></label>
     <input id="tenor_months" type="number" name="tenor_months" min="1" max="{{ prog.tenor_max_months }}" value="{{ [prog.tenor_max_months or 60, 60]|min }}" data-estimate-tenor></div>
-  <p class="small">Estimated repayment: <b data-estimate-out>—</b></p>
+  <p class="cost">Estimated repayment: <b data-estimate-out>—</b><br>You pay back <b data-estimate-total>—</b> in total.</p>
   <div class="field"><label for="lender">Lender</label><select id="lender" name="lender">{% for l in lenders %}<option>{{ l }}</option>{% endfor %}</select></div>
   <div class="field"><label for="purpose">What will you use it for? <span class="hint">optional</span></label><textarea id="purpose" name="purpose" rows="3" placeholder="e.g. Replace roof and buy a new deck oven"></textarea></div>
-  {% if not trn_on_file %}<div class="errors">Add your TRN on <a href="/business">My business</a> before applying.</div>{% endif %}
+  {% if not trn_on_file %}<div class="errors">Add your TRN or National ID (NIDS) number on <a href="/business">My business</a> before applying.</div>{% endif %}
   <label class="check"><input type="checkbox" name="consent_share" value="true" {{ 'checked' if has_share_consent }}> <span>Share my business profile with the lender I chose for this application.</span></label>
   <label class="check"><input type="checkbox" name="consent_bureau" value="true"> <span>Allow an identity check and a credit bureau check.</span></label>
   <label class="check"><input type="checkbox" name="declaration" value="true"> <span>The information I gave is true to the best of my knowledge.</span></label>
@@ -30,8 +30,12 @@
     </div>
     {% if m.indicative %}<p class="small muted">Indicative: {{ m.indicative|join(', ')|replace('_',' ') }}. The lender confirms final terms.</p>{% endif %}
   </div>
-  <div class="card"><p class="eyebrow">Documents the lender may ask for</p><ul class="small">{% for d in prog.documents or [] %}<li>{{ d }}</li>{% endfor %}</ul>
-  <p class="small muted">You can send these after approval, before the money is used. Your profile is already shared, so you don't fill in another form.</p></div>
+  {% if biz.nids_status == 'verified' %}
+  <div class="card"><p class="eyebrow">Documents</p><p class="small"><b>✓ None needed.</b> Your National ID (NIDS) was confirmed, so the lender doesn't need copies of your ID, proof of address, TRN or other papers to decide.</p></div>
+  {% else %}
+  <div class="card"><p class="eyebrow">Documents the lender may ask for</p><ul class="small">{% for d in docs %}<li>{{ d }}</li>{% endfor %}</ul>
+  <p class="small muted">You can send these after approval, before the money is used. Or <a href="/business">add your National ID (NIDS)</a> and skip them all.</p></div>
+  {% endif %}
 </div>
 </div>
 {% endblock %}

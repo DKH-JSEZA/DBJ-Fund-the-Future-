@@ -6,6 +6,7 @@ _tmp = tempfile.mkdtemp()
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
 os.environ["ANTHROPIC_API_KEY"] = ""  # tests use the offline FAQ mode
 os.environ["APP_ENV"] = "test"
+os.environ["UPLOAD_DIR"] = f"{_tmp}/uploads"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

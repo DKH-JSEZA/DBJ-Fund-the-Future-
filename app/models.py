@@ -71,6 +71,13 @@ class Business(Base):
     owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
     name: Mapped[str] = mapped_column(String(200))
     trn_encrypted: Mapped[str | None] = mapped_column(Text)  # Taxpayer Registration Number, encrypted
+    # National Identification System (NIDS). Either the number is typed in or a photo of the card is uploaded.
+    # A verified NIDS ID replaces the separate ID, address and TRN documents lenders would otherwise ask for.
+    nin_encrypted: Mapped[str | None] = mapped_column(Text)  # National Identification Number, encrypted
+    nids_status: Mapped[str] = mapped_column(String(16), default="none", server_default="none")  # none|verified|failed
+    nids_method: Mapped[str | None] = mapped_column(String(16))  # number|card
+    nids_reference: Mapped[str | None] = mapped_column(String(64))
+    nids_upload_path: Mapped[str | None] = mapped_column(String(255))  # encrypted file on disk
     registration_type: Mapped[str] = mapped_column(String(32), default="sole_trader")  # sole_trader|partnership|company|cooperative|unregistered
     business_model: Mapped[str] = mapped_column(String(32), default="b2c")  # b2c|b2b|mixed|export|social_enterprise
     description: Mapped[str] = mapped_column(Text, default="")

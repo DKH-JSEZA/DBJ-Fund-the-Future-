@@ -4,7 +4,7 @@ import hashlib
 import re
 import secrets
 
-from app.integrations.base import BureauReport, KycResult, LoanAccount, PaymentResult
+from app.integrations.base import BureauReport, KycResult, LoanAccount, NidsResult, PaymentResult
 
 
 def _ref(prefix: str) -> str:
@@ -21,6 +21,22 @@ class MockKyc:
             ok = False
             notes.append("TRN must be 9 digits.")
         return KycResult(passed=ok, reference=_ref("KYC"), notes=notes)
+
+
+class MockNids:
+    """Deterministic NIDS stand-in. A number ending in 000 fails, so demos can show the fallback."""
+    def _trn(self, seed: str) -> str:
+        return str(100_000_000 + int(hashlib.sha256(seed.encode()).hexdigest(), 16) % 899_999_999)
+
+    def verify_number(self, nin, full_name):
+        if nin.endswith("000"):
+            return NidsResult(False, _ref("NIDS"), notes=["NIDS could not confirm that number. Check it, or upload a photo of the card."])
+        return NidsResult(True, _ref("NIDS"), linked_trn=self._trn(nin))
+
+    def verify_card(self, image, content_type, full_name):
+        if len(image) < 2_000:
+            return NidsResult(False, _ref("NIDS"), notes=["The photo was too small to read. Try again in good light."])
+        return NidsResult(True, _ref("NIDS"), linked_trn=self._trn(hashlib.sha256(image).hexdigest()))
 
 
 class MockCreditBureau:

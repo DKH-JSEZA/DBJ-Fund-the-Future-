@@ -41,3 +41,9 @@ credit_history:
   limited: I have little borrowing history
   none: I have never borrowed formally
   adverse: I have missed payments or defaulted
+# National Identification System (NIDS). A verified NIDS ID (number typed in, or a photo of the card)
+# replaces every other document at application time. Confirm the number format with NIRA before go-live.
+nids:
+  nin_pattern: '^[0-9]{9,12}$'
+  waives_documents: true
+  covers: [Photo ID, TRN, Proof of address]

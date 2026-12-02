@@ -7,13 +7,15 @@
   {% if m.moratorium_months %}<span><b>{{ m.moratorium_months }} mo</b> payment break</span>{% endif %}
   {% if m.guarantee_pct %}<span>DBJ guarantee up to <b>{{ m.guarantee_pct }}%</b></span>{% endif %}
 </div>
+{% if m.cost %}<p class="cost">Borrow <b>{{ m.suggested_amount|jmd_short }}</b> over {{ (m.cost.months/12)|round(1)|replace('.0','') }} years: about <b>J${{ '{:,}'.format(m.cost.monthly) }} a month</b>{% if m.cost.moratorium_months %} after {{ m.cost.moratorium_months }} months of interest only{% endif %}. You pay back <b>J${{ '{:,}'.format(m.cost.total) }} in total</b>, of which J${{ '{:,}'.format(m.cost.interest) }} is interest.</p>{% endif %}
 {% if m.indicative %}<p class="small muted">Some terms are indicative ({{ m.indicative|join(', ')|replace('_',' ') }}). Confirm with the lender.</p>{% endif %}
 {% endmacro %}
 {% macro why(m) %}
 <details><summary>Why this matches, and what you need</summary>
   <ul class="small">{% for r in m.met %}<li>✓ {{ r }}</li>{% endfor %}{% for r in m.soft_unmet %}<li>△ {{ r }}</li>{% endfor %}</ul>
   {% if m.rank_parts %}<p class="small muted">Rank score {{ m.rank_score }}/100: purpose {{ m.rank_parts.purpose }}, amount {{ m.rank_parts.amount }}, cost {{ m.rank_parts.cost }}, speed {{ m.rank_parts.speed }}, priority sector {{ m.rank_parts.priority_sector }}, certainty {{ m.rank_parts.certainty }}.</p>{% endif %}
-  {% if m.documents %}<p class="small"><b>Documents:</b> {{ m.documents|join(', ') }}</p>{% endif %}
+  {% if biz.nids_status == 'verified' %}<p class="small"><b>Documents:</b> none needed. Your National ID (NIDS) covers it.</p>
+  {% elif m.documents_needed %}<p class="small"><b>Documents:</b> {{ m.documents_needed|join(', ') }}. <a href="/business">Add your NIDS ID</a> to skip these.</p>{% endif %}
   <p class="small"><b>Delivered by:</b> {{ m.delivered_by|join(', ') }}</p>
   <p class="small muted">Source{{ 's' if m.sources|length > 1 }}: {% for s in m.sources %}<a href="{{ s }}" rel="noopener" target="_blank">{{ s.split('/')[2] }}</a>{{ ', ' if not loop.last }}{% endfor %} · checked {{ m.last_verified }}</p>
 </details>
@@ -38,6 +40,10 @@
     {% endfor %}
   </div>
 </div>
+
+<div class="card"><p class="eyebrow">Ready to apply? Your checklist</p>
+<ul class="checklist">{% for c in checklist %}<li class="{{ 'ok' if c.ok }}"><span class="mk">{{ '✓' if c.ok else loop.index }}</span><div><b>{{ c.label }}</b>{% if not c.ok %}<div class="small muted">{{ c.help }}</div>{% endif %}</div></li>{% endfor %}</ul>
+<p class="small muted" style="margin:8px 0 0">None of these stop you applying. Each one you tick makes approval faster. <a href="/business">Update my answers</a></p></div>
 
 <h2 style="margin-top:12px">{{ t('financing') }}, best fit first</h2>
 {% if not financing %}<div class="card">No loans match yet. Look at the support below, or <a href="/assistant">ask an officer</a> what would help.</div>{% endif %}

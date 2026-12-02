@@ -14,6 +14,14 @@ class KycResult:
 
 
 @dataclass
+class NidsResult:
+    verified: bool
+    reference: str
+    linked_trn: str | None = None   # NIDS links the TRN, so the applicant needn't send it separately
+    notes: list[str] = field(default_factory=list)
+
+
+@dataclass
 class BureauReport:
     score: int            # 300..850 style score
     open_accounts: int
@@ -36,6 +44,13 @@ class PaymentResult:
 
 class KycProvider(Protocol):
     def verify(self, full_name: str, trn: str | None, email: str) -> KycResult: ...
+
+
+class NidsProvider(Protocol):
+    """National Identification System (NIDS), run by the National Identification and Registration
+    Authority. A real adapter calls the NIRA verification service with the applicant's consent."""
+    def verify_number(self, nin: str, full_name: str) -> NidsResult: ...
+    def verify_card(self, image: bytes, content_type: str, full_name: str) -> NidsResult: ...
 
 
 class CreditBureau(Protocol):

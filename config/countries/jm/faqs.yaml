@@ -256,3 +256,45 @@ faqs:
       your case, suggest a better-fitting programme, or point you to grants such as GEMINI
       that help you become loan-ready.
     source: platform
+
+  - id: platform-nids
+    institution: Finance Finder
+    q: Do I need to send documents? What does my National ID (NIDS) do?
+    a: >-
+      If you add your National ID (NIDS) number, or a photo of your NIDS card, on the Fit form,
+      you don't need to send any other documents to apply. NIDS confirms who you are, your
+      address and your linked TRN in one step. Without NIDS, the lender may ask for a photo ID,
+      your TRN, proof of address and items such as quotations, which you can send after approval.
+      The number and photo are stored encrypted and shared only with the lender you choose.
+    source: https://opm.gov.jm/portfolios/national-identification-system/
+
+  - id: platform-true-cost
+    institution: Finance Finder
+    q: How much will a loan really cost me?
+    a: >-
+      Look at the total you pay back, not only the monthly payment. Every loan here shows
+      the monthly payment and the total paid back over the full term, including interest.
+      A longer term lowers the monthly payment but raises the total. A payment break
+      (moratorium) means you pay only interest for those months. Borrow only what the
+      money left over each month can comfortably repay.
+    source: https://dbankjm.com/
+
+  - id: platform-scams
+    institution: Finance Finder
+    q: How do I know a lender or loan app is real and not a scam?
+    a: >-
+      Real lenders never charge a fee before you get a loan, never ask for your password or
+      one-time code, and do not pressure you to decide today. Check that the lender is a DBJ
+      approved financial institution, a credit union, or a microfinance institution licensed
+      by the Bank of Jamaica. If unsure, ask a facilitation officer here before you sign.
+    source: https://boj.org.jm/
+
+  - id: platform-offline
+    institution: Finance Finder
+    q: My signal is weak or I run out of data. Will I lose my answers?
+    a: >-
+      No. The Fit form saves your answers on your phone as you type, so you can close it and
+      come back later. ID numbers are never stored on the phone. Pages are kept light and ID
+      photos are shrunk before they upload. You can also visit a partner office (JBDC, a
+      credit union or a DBJ approved lender) where staff can complete it with you.
+    source: https://dbankjm.com/
