@@ -17,9 +17,12 @@ it the MIIC Fasst Biz grant, GEMINI, the CEF. Open *Why this matches* to show th
 Type "Can I talk to a person?" → the officer is asked to join. Officer window → desk shows the conversation → reply.
 Marcia sees the officer's reply in the same thread.
 
-**1:25 · Apply, approve, paid (25 s).** Back to *My matches* → **Apply now for J$2.5M** → JN Bank → tick the three
-boxes → Submit. About a second later: **Approved and paid. J$2,500,000 is in your wallet.** Open *Wallet*: pay
-"Oven Supplies Ltd" a J$400,000 deposit. Show the repayment schedule.
+**1:25 · Apply, approve, paid (25 s).** Point at *How fast we decide*: same day up to J$50,000, then 2, 5 and 10
+business days. Apply for the **DBJ Microfinance Loan** with J$50,000 for flour and packaging → tick the three boxes →
+Submit. About a second later: **Approved and paid.** Then apply for the **M5 R3 Rebuild** for J$2.5M: it goes to the
+officer with a 10-business-day due date. Officer window → approve it → the money lands in Marcia's wallet.
+Open *Wallet*: pay "Oven Supplies Ltd" a deposit. Show the repayment schedule.
 
-**1:50 · Close (10 s).** Officer window refresh: J$2.5M disbursed, 100% same day. "Rules are settings, four
-languages, open API, open source. Built for St. Elizabeth, designed for the Caribbean."
+**1:50 · Close (10 s).** Switch the currency to US$ and the language to Patwa to show the same screens.
+"Rules are settings, five languages, five currencies, open API, open source. Built for St. Elizabeth, designed
+for the Caribbean."

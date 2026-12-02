@@ -148,6 +148,14 @@ body{background:var(--bg)}
 .chip{display:inline-flex;margin:0 6px 8px 0;cursor:pointer}.chip input{position:absolute;opacity:0;width:1px;height:1px}
 .chip span{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;background:var(--card);min-height:44px}
 .chip input:checked+span{background:var(--j,var(--pri));border-color:var(--j,var(--pri));color:#fff}.chip input:focus-visible+span{outline:3px solid #F2B544;outline-offset:2px}
+.pill.tier{display:inline-flex;align-items:center;gap:4px;background:#eef6f6;color:#17706f}
+.pill.tier-two_days{background:#fff4d6;color:#8a5a00}.pill.tier-five_days{background:#fde8dc;color:#9a3f17}.pill.tier-ten_days{background:#eceaf6;color:#4b3a85}
+.tierlist{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tierlist li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:14px;border-top:4px solid #17706f}
+.tierlist li.tier-two_days{border-top-color:#d89b1d}.tierlist li.tier-five_days{border-top-color:#C2552F}.tierlist li.tier-ten_days{border-top-color:#6B4FA0}
+.tierlist em{font-style:normal;font-size:12px;color:#2F6B4F}.tierline{display:flex;align-items:center;gap:6px;margin:6px 0 0}
+.tiered{display:grid;gap:6px}.trow{display:grid;grid-template-columns:1.6fr 1fr .6fr auto;gap:6px;align-items:center}.trow input{min-height:40px;padding:6px 8px}
+@media (max-width:520px){.trow{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -185,7 +193,7 @@ const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`
 
 /* ---------------- settings you can tweak (defaults = the repo's rule pack) ---------------- */
 const DEFAULT_CFG = () => ({
-  autoLimit: 5000000, minDscr: 1.25, autoGrades: ["A","B"], minBureau: 600, needTax: true,
+  autoLimit: 5000000, tiers: JSON.parse(JSON.stringify(SC.approval_tiers)), minDscr: 1.25, autoGrades: ["A","B"], minBureau: 600, needTax: true,
   weights: {...SC.weights},
   rank: {purpose:30, amount:20, cost:15, speed:15, priority:10, certainty:10},
   theme: {pri:"#14505C", acc:"#C26A2B", rad:12, fs:16}, lang: "en", cur: D.fx.default || "USD"
@@ -193,8 +201,8 @@ const DEFAULT_CFG = () => ({
 const MARCIA = {name:"Sweet Bread Corner Bakery",sector:"agro_processing",parish:"St. Elizabeth",registration_type:"sole_trader",business_model:"b2c",years_operating:6,employees:4,annual_revenue:9600000,monthly_inflow:850000,monthly_outflow:560000,existing_debt_monthly:0,collateral_value:300000,credit_history:"limited",tax_compliant:true,jamaican_owned_pct:100,women_owned:true,youth_owned:false,exporter:false,digital_payments:true,hurricane_affected:true,damage_estimate:3200000,funding_need:2500000,funding_purpose:"rebuild",funding_purposes:["rebuild","equipment"],nids_status:"none",nids_method:"",nin_last:""};
 const fresh = (cfg) => ({fitStep:0,role:"client",account:null,biz:{...MARCIA},saved:false,apps:[],ledger:[],chat:[],esc:null,cfg:cfg||DEFAULT_CFG()});
 let S;
-try { S = JSON.parse(localStorage.getItem("dbj-demo-v5")) || fresh(); S.cfg = {...DEFAULT_CFG(), ...S.cfg}; } catch { S = fresh(); }
-const save = () => { try { localStorage.setItem("dbj-demo-v5", JSON.stringify(S)); } catch {} };
+try { S = JSON.parse(localStorage.getItem("dbj-demo-v6")) || fresh(); S.cfg = {...DEFAULT_CFG(), ...S.cfg}; } catch { S = fresh(); }
+const save = () => { try { localStorage.setItem("dbj-demo-v6", JSON.stringify(S)); } catch {} };
 const t = k => (D.locales[S.cfg.lang] || {})[k] || D.locales.en[k] || k;
 
 /* ---------------- Fit (mirrors app/services/fit.py) ---------------- */
@@ -270,11 +278,18 @@ function decide(app, p, fit) {
   if (bureau < C.minBureau || p.credit_history === "adverse") r.push("Credit bureau report needs an officer's review.");
   if (!C.autoGrades.includes(fit.grade)) r.push(`Fit grade ${fit.grade} needs an officer's review.`);
   if (d < C.minDscr) r.push(`Cash flow covers the repayment ${d.toFixed(2)} times (target ${C.minDscr}).`);
-  if (app.amount > C.autoLimit) r.push(`Amounts above ${J(C.autoLimit)} are reviewed by an officer.`);
+  const tr = tierFor(app.amount); app.tier = tr.name; app.tierLabel = tr.label; app.due = dueBy(tr.business_days || 0).toISOString();
+  if (!tr.auto || app.amount > C.autoLimit) r.push(`Loans of this size are decided by an officer: ${tr.label.toLowerCase()}.`);
   if (C.needTax && !p.tax_compliant) r.push("A Tax Compliance Letter is needed before disbursement.");
   if (r.length) { app.status = "referred"; app.reason = r.join(" "); }
   else approve(app, "system", "Automatically approved: all same-day checks passed.");
 }
+const TIERS = () => (S.cfg.tiers && S.cfg.tiers.length ? S.cfg.tiers : SC.approval_tiers);
+const tierFor = amt => TIERS().find(x => x.max_jmd == null || amt <= x.max_jmd) || TIERS()[TIERS().length - 1];
+function dueBy(days) { const d = new Date(); while ([0,6].includes(d.getDay())) d.setDate(d.getDate() + 1); let n = days; while (n > 0) { d.setDate(d.getDate() + 1); if (![0,6].includes(d.getDay())) n--; } d.setHours(17,0,0,0); return d; }
+const fmtDue = d => new Date(d).toLocaleString("en-JM", {weekday:"short", day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"});
+const tierPill = tr => `<span class="pill tier tier-${tr.name}">${ic("clock")} ${esc(tr.label)}</span>`;
+const tiersCard = () => { let prev = 0; return `<div class="card"><p class="eyebrow">${ic("clock")} ${esc(t("how_fast"))}</p><ul class="tierlist">${TIERS().map(tr => { const li = `<li class="tier-${tr.name}"><b>${esc(tr.label)}</b><span>${tr.max_jmd != null ? `${esc(t("up_to"))} ${J(tr.max_jmd)}` : `${esc(t("above"))} ${J(prev)}`}</span>${tr.auto ? `<em>${esc(t("auto_if_checks"))}</em>` : ""}</li>`; if (tr.max_jmd != null) prev = tr.max_jmd; return li; }).join("")}</ul></div>`; };
 function approve(app, by, reason) {
   Object.assign(app, {status:"disbursed", by, reason, decidedAt:now(), paidAt:now(), loanRef:rid("SIM-LN-")});
   S.ledger.unshift({kind:"Loan paid in", amount:app.amount, desc:`${app.name} via ${app.lender}`, ref:rid("SIM-DSB-"), at:now()});
@@ -438,8 +453,8 @@ V.matches = () => {
 <p class="small" style="opacity:.85">${autoOK(f.grade)?"Strong fit. Smaller loans with connected lenders can be approved automatically today.":"A facilitation officer will review your application the same day and help you strengthen it."}</p></div>
 <div class="card"><p class="eyebrow">${esc(t("what_lenders_look_at"))}</p>${f.factors.map(x=>`<div class="fac"><div class="row"><b>${x.label}</b><span>${Math.round(x.points)}/${x.weight}</span></div><div class="bar"><i style="width:${Math.round(x.score*100)}%"></i></div><div class="small muted">${esc(x.explanation)}${x.tip?` <b>Tip:</b> ${esc(x.tip)}`:""}</div></div>`).join("")}</div></div>
 <div class="card"><p class="eyebrow">${ic("shield")} ${esc(t("checklist_title"))}</p><ul class="cl">${checklist(p).map(([ok,l,h],i)=>`<li class="${ok?"ok":""}"><span class="mk">${ok?"✓":i+1}</span><div><b>${l}</b>${ok?"":`<div class="small muted">${h}</div>`}</div></li>`).join("")}</ul><p class="small muted" style="margin:8px 0 0">${esc(t("checklist_foot"))} <a href="#business">${esc(t("edit_answers"))}</a></p></div>
-<h2>${esc(t("financing"))}, ${esc(t("best_fit_first"))}</h2>${fin.length?"":`<div class="card">No loans match yet. See the support below, or <a href="#ask">ask an officer</a> what would help.</div>`}
-${fin.map((m,i)=>`<div class="card"><div class="rank"><span class="n">${i+1}</span><div style="flex:1"><span class="pill ${m.status==="eligible"?"ok":"warn"}">${esc(m.status==="eligible"?t("eligible"):t("likely"))}</span><span class="pill">${esc(m.agency)}</span>${m.same_day_capable?`<span class="pill acc">Same-day decision</span>`:""}
+${tiersCard()}<h2>${esc(t("financing"))}, ${esc(t("best_fit_first"))}</h2>${fin.length?"":`<div class="card">No loans match yet. See the support below, or <a href="#ask">ask an officer</a> what would help.</div>`}
+${fin.map((m,i)=>`<div class="card"><div class="rank"><span class="n">${i+1}</span><div style="flex:1"><span class="pill ${m.status==="eligible"?"ok":"warn"}">${esc(m.status==="eligible"?t("eligible"):t("likely"))}</span><span class="pill">${esc(m.agency)}</span>${m.offer?tierPill(tierFor(m.offer)):""}
 <h3>${esc(m.name)}</h3><p class="muted" style="margin:0">${esc(m.summary)}</p>${termsHTML(m)}${costHTML(m.offer, trueCost(m.offer, m))}${whyHTML(m)}
 <p style="margin:12px 0 0">${m.canApply?`<a class="btn primary" href="#apply-${m.id}">${esc(t("apply_now"))}${m.offer?` · ${J(m.offer,1)}`:""} ${ic("arrow")}</a>`:`<a class="btn ghost" href="${esc(m.sources[0])}" target="_blank" rel="noopener">${esc(t("how_to_apply"))}</a>`}</p></div></div></div>`).join("")}
 <h2>${esc(t("support"))}</h2><div class="grid">${sup.map(m=>`<div class="card"><span class="pill ${m.status==="eligible"?"ok":"warn"}">${esc(m.status==="eligible"?t("eligible"):t("likely"))}</span><span class="pill">${esc(m.agency)}</span><span class="pill">${m.kind}</span><h3>${esc(m.name)}</h3><p class="small muted" style="margin:0">${esc(m.summary)}</p>${termsHTML(m)}${whyHTML(m)}</div>`).join("")}</div>
@@ -455,7 +470,7 @@ V.apply = id => {
 <div class="grid"><form class="card" id="applyform" data-id="${g.id}"><div id="aerr"></div>
 ${fld("amount",`Amount (${SYM()})`,`<input type="text" inputmode="numeric" id="amount" name="amount" value="${Math.round(fromJMD(m.offer))}">`, `${g.amount_min?J(g.amount_min)+" to ":"up to "}${J(g.amount_max)}`)}
 ${fld("tenor","Repay over (months)",`<input type="number" id="tenor" name="tenor" min="1" max="${g.tenor_max_months}" value="${tenor}">`,`up to ${g.tenor_max_months}`)}
-<p class="cost">Estimated repayment: <b id="est">—</b><br>You pay back <b id="tot">—</b> in total.</p>
+<p class="cost">Estimated repayment: <b id="est">—</b><br>You pay back <b id="tot">—</b> in total.</p><p class="tierline">${ic("clock")} Decision: <b id="tierout">—</b></p>
 ${fld("lender","Lender",sel("lender",g.delivered_by,g.delivered_by[0]))}
 ${fld("purpose","What will you use it for?",`<textarea id="purpose" name="purpose" rows="2">Replace roof and buy a new deck oven</textarea>`,"optional")}
 <label class="chk"><input type="checkbox" name="c1" ${S.account?.share?"checked":""}> <span>Share my business profile with the lender I chose for this application.</span></label>
@@ -463,7 +478,7 @@ ${fld("purpose","What will you use it for?",`<textarea id="purpose" name="purpos
 <label class="chk"><input type="checkbox" name="c3"> <span>The information I gave is true to the best of my knowledge.</span></label>
 <button class="btn block primary" type="submit">${ic("send")} Submit application</button><p class="small muted" style="text-align:center">Decisions on connected lenders take about a minute. If an officer needs to look, they aim to decide today.</p></form>
 <div><div class="card sand"><p class="eyebrow">Your terms</p>${termsHTML(m)}</div>${nidsOK()?`<div class="card"><p class="eyebrow">Documents</p><p class="small"><b>✓ None needed.</b> Your National ID (NIDS) was confirmed, so the lender doesn't need copies of your ID, proof of address, TRN or other papers to decide.</p></div>`:`<div class="card"><p class="eyebrow">Documents the lender may ask for</p><ul class="small">${(g.documents||[]).map(d=>`<li>${esc(d)}</li>`).join("")}</ul><p class="small muted">You can send these after approval, before the money is used. Or <a href="#business">add your National ID (NIDS)</a> and skip them all.</p></div>`}
-<div class="card"><p class="eyebrow">Current approval rules</p><p class="small">Auto-approve up to <b>${J(S.cfg.autoLimit)}</b>, grades <b>${S.cfg.autoGrades.join(", ")||"none"}</b>, cash-flow cover at least <b>${S.cfg.minDscr}×</b>. <a href="#tweaks">Change</a></p></div></div></div>`;
+<div class="card"><p class="eyebrow">Current approval rules</p><p class="small">Automatic only in the <b>${esc(TIERS().filter(x=>x.auto).map(x=>x.label).join(", ")||"none")}</b> tier (up to ${J((TIERS().find(x=>x.auto)||{}).max_jmd||0)}), grades <b>${S.cfg.autoGrades.join(", ")||"none"}</b>, cash-flow cover at least <b>${S.cfg.minDscr}×</b>. <a href="#tweaks">Change</a></p></div></div></div>`;
 };
 
 const STATUS = {referred:["With an officer","warn"],disbursed:["Paid to wallet","ok"],declined:["Not approved","bad"]};
@@ -474,7 +489,7 @@ V.app = i => { const a = S.apps[i]; if (!a) return V.apps();
   const sch = a.status === "disbursed" ? schedule(a) : [];
   return `${track("apps")}${jhead("apps", a.name, a.ref)}
 ${a.status==="disbursed"?`<div class="card dark pop"><p class="eyebrow">Approved and paid</p><p class="bal">${J(a.amount)}</p><p>is in your wallet now, from ${esc(a.lender)}.</p><a class="btn" href="#wallet">Open my wallet</a></div>`
- : a.status==="referred"?`<div class="card sand"><p class="eyebrow">With a facilitation officer</p><h3>An officer is reviewing your application today.</h3><p class="muted">${esc(a.reason)}</p><p class="small">Switch to <b>Officer</b> at the top to play the officer.</p></div>`
+ : a.status==="referred"?`<div class="card sand"><p class="eyebrow">With a facilitation officer</p><h3>${a.tier==="same_day"?"An officer is reviewing your application today.":"An officer is reviewing your application."}</h3>${a.due?`<p class="tierline">${ic("clock")} Decision expected by <b>${fmtDue(a.due)}</b> (${esc(a.tierLabel)})</p>`:""}<p class="muted">${esc(a.reason)}</p><p class="small">Switch to <b>Officer</b> at the top to play the officer.</p></div>`
  : `<div class="card"><p class="eyebrow">Not approved this time</p><p>${esc(a.reason)}</p><p><a href="#matches">See other options</a> · <a href="#ask">Talk to an officer</a></p></div>`}
 <div class="grid"><div class="card"><p class="eyebrow">Progress</p><ul class="tl"><li class="done">Submitted · ${a.at}</li><li class="done">Identity, credit and cash-flow checks</li>
 <li class="${a.decidedAt?"done":"now"}">Decision${a.decidedAt?` · ${a.decidedAt} (${a.by==="system"?"automatic":"officer"})`:""}</li><li class="${a.paidAt?"done":""}">Paid to wallet${a.paidAt?` · ${a.paidAt}`:""}</li></ul>
@@ -502,12 +517,12 @@ V.ask = () => `${track("ask")}<div class="askhead">${jhead("ask", t("nav_assista
 <form id="askform" style="margin-top:12px">${fld("q",`<span class="hint">${esc(t("ask_placeholder"))}</span>`,`<textarea id="q" name="q" rows="2"></textarea>`)}<button class="btn" type="submit">${esc(t("send"))}</button>
 ${S.esc?"":` <button class="btn ghost" type="button" data-act="escalate">${esc(t("talk_officer"))}</button>`}</form></div>`;
 
-V.desk = () => { const rf = S.apps.filter(a => a.status === "referred"), paid = S.apps.filter(a => a.status === "disbursed");
+V.desk = () => { const rf = S.apps.filter(a => a.status === "referred").sort((x, y) => (x.due || "").localeCompare(y.due || "")), paid = S.apps.filter(a => a.status === "disbursed");
   return `<p class="eyebrow">Facilitation officer desk</p><h1>Good day, Simone</h1>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="card kpi"><div class="v">${S.account?1:0}</div><div class="l">Businesses signed up</div></div><div class="card kpi"><div class="v">${J(paid.reduce((a,b)=>a+b.amount,0),1)}</div><div class="l">Disbursed (${paid.length} loans)</div></div>
 <div class="card kpi"><div class="v">${paid.length?100:0}%</div><div class="l">Funded same day</div></div><div class="card kpi"><div class="v">${paid.length?Math.round(100*paid.filter(a=>a.by==="system").length/paid.length):0}%</div><div class="l">Decided automatically</div></div></div>
-<div class="grid"><div class="card"><p class="eyebrow">Applications waiting for you (${rf.length})</p>${rf.length?"":`<p class="muted">Nothing waiting. Tip: as Marcia, apply for more than ${J(S.cfg.autoLimit,1)}, or tighten the rules in <a href="#tweaks">Tweaks</a>.</p>`}
-${rf.map(a=>{const i=S.apps.indexOf(a);return `<div class="fac"><div class="row"><b>${a.ref} · Marcia Thompson</b><span class="pill warn">today</span></div><p class="small muted" style="margin:2px 0">${esc(a.name)} · ${J(a.amount)} · grade ${a.checks.grade} · cover ${a.checks.dscr}×</p><p class="small"><b>Why it was referred:</b> ${esc(a.reason)}</p>
+<div class="grid"><div class="card"><p class="eyebrow">Applications waiting for you (${rf.length})</p>${rf.length?"":`<p class="muted">Nothing waiting. Tip: as Marcia, apply for more than ${J((TIERS().find(x=>x.auto)||{}).max_jmd||0)} (outside the same-day tier), or tighten the rules in <a href="#tweaks">Tweaks</a>.</p>`}
+${rf.map(a=>{const i=S.apps.indexOf(a);return `<div class="fac"><div class="row"><b>${a.ref} · Marcia Thompson</b><span class="pill ${a.due && new Date(a.due) < new Date() ? "bad" : "warn"}">${a.due ? (new Date(a.due) < new Date() ? "Overdue · " : "") + "due " + fmtDue(a.due) : "today"}</span></div><p class="small muted" style="margin:2px 0">${esc(a.name)} · ${J(a.amount)} · grade ${a.checks.grade} · cover ${a.checks.dscr}×</p><p class="small"><b>Why it was referred:</b> ${esc(a.reason)}</p>
 <textarea id="note-${i}" rows="2" placeholder="Note to the client (required to decline: explain what would change the answer)" style="width:100%;margin:6px 0"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green" data-act="approve" data-i="${i}">Approve and disburse</button><button class="btn red" data-act="decline" data-i="${i}">Decline with reason</button></div></div>`}).join("")}</div>
 <div class="card"><p class="eyebrow">Conversations asking for an officer ${S.esc?`<span class="pill ${S.esc==="open"?"warn":"ok"}">${S.esc}</span>`:""}</p>${S.esc?`${chatHTML(true)}<form id="offform" style="margin-top:10px"><textarea id="oq" rows="2" style="width:100%" placeholder="Reply to Marcia"></textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" type="submit">${S.esc==="assigned"?"Send reply":"Take over and reply"}</button><button class="btn ghost" type="button" data-act="resolve">Mark resolved</button></div></form>`:`<p class="muted">No one is waiting. As Marcia, press "Talk to an officer" in Ask a question.</p>`}</div></div>
 <div class="card"><p class="eyebrow">Impact snapshot</p><p class="small">Women-owned businesses: <b>${S.biz.women_owned&&S.account?1:0}</b> · Hurricane-affected: <b>${S.biz.hurricane_affected&&S.account?1:0}</b> · Parish: <b>${esc(S.biz.parish)}</b></p></div>`; };
@@ -521,6 +536,10 @@ const RL = {purpose:"Purpose match",amount:"Amount covered",cost:"Cost (rate)",s
 function exportText() { const C = S.cfg;
   return `# .env (repo root)
 AUTO_APPROVE_LIMIT_JMD=${C.autoLimit}
+
+# config/countries/jm/scoring.yaml -> approval_tiers
+approval_tiers:
+${TIERS().map(tr=>`  - {name: ${tr.name}, label: "${tr.label}", max_jmd: ${tr.max_jmd ?? "null"}, business_days: ${tr.business_days}, auto: ${tr.auto}}`).join("\n")}
 
 # config/countries/jm/scoring.yaml -> weights
 weights:
@@ -541,8 +560,11 @@ V.tweaks = () => { const C = S.cfg, ws = Object.values(C.weights).reduce((a,b)=>
   const preview = S.saved ? (() => { const p = profile(S.biz), f = assess(p), top = match(p).filter(m=>m.status!=="no"&&m.kind==="loan").slice(0,3); return `<p class="small">Marcia now scores <b>${f.score}</b>, grade <b>${f.grade}</b>. Top loans: ${top.map((m,i)=>`${i+1}. ${esc(m.name)}`).join(" · ")}</p>`; })() : `<p class="small muted">Save Marcia's business first to preview the effect here.</p>`;
   return `<p class="eyebrow">Test bench</p><h1>⚙ Tweaks</h1><p class="muted">Change the rules and the look, then walk the journey again. Changes apply instantly and stay in this browser. When you like a setting, copy it below and ask Claude to apply it to the repo.</p>
 <div class="card sand" id="preview">${preview}</div>
-<div class="grid"><form class="card" id="twflow"><h3>Same-day approval rules</h3>
-${fld("t_limit","Auto-approve up to (J$)",`<input type="text" inputmode="numeric" id="t_limit" name="autoLimit" value="${C.autoLimit}">`)}
+<div class="grid"><form class="card" id="twflow"><h3>Approval rules and timelines</h3>
+<label>Approval tiers by loan size <span class="hint">limits in J$; amounts show in your currency elsewhere</span></label>
+<div class="tiered">${TIERS().map((tr,i)=>`<div class="trow"><input type="text" name="tl_${i}" value="${esc(tr.label)}" aria-label="Tier ${i+1} name"><input type="text" inputmode="numeric" name="tm_${i}" value="${tr.max_jmd ?? ""}" placeholder="and above" aria-label="Up to J$"><input type="number" min="0" max="60" name="td_${i}" value="${tr.business_days}" aria-label="Business days"><label class="chk" style="margin:0"><input type="checkbox" name="ta_${i}" ${tr.auto?"checked":""}> auto</label></div>`).join("")}</div>
+<p class="small muted" style="margin-top:4px">Columns: name · up to (J$, blank = and above) · business days (0 = same day) · can approve automatically.</p>
+<input type="hidden" name="autoLimit" value="${C.autoLimit}">
 ${fld("t_dscr","Minimum cash-flow cover",`<input type="number" step="0.05" min="0.5" max="3" id="t_dscr" name="minDscr" value="${C.minDscr}">`,"times the monthly repayment")}
 ${fld("t_bur","Minimum credit bureau score",`<input type="number" min="300" max="850" id="t_bur" name="minBureau" value="${C.minBureau}">`)}
 <label>Grades that can be auto-approved</label><div style="display:flex;gap:14px;flex-wrap:wrap">${["A","B","C","D"].map(g=>`<label class="chk"><input type="checkbox" name="g_${g}" ${C.autoGrades.includes(g)?"checked":""}> ${g}</label>`).join("")}</div>
@@ -572,6 +594,7 @@ function render(keepScroll) {
   const amt = $("#amount");
   if (amt) { const g = D.programmes.find(x => x.id === $("#applyform").dataset.id);
     const calc = () => { const p = toJMD(+amt.value.replace(/[^0-9.]/g,"")), n = +$("#tenor").value - (g.moratorium_months||0); $("#est").textContent = p > 0 && n > 0 ? `${J(pmt(p, g.rate_pct||9, n))} a month${g.moratorium_months?` after ${g.moratorium_months} months of interest only`:""}` : "—";
+      const tr = p > 0 ? tierFor(p) : null; $("#tierout").textContent = tr ? tr.label + (tr.auto ? " (automatic if all checks pass)" : ", by a facilitation officer") : "—";
       const c = n > 0 ? trueCost(p, g, +$("#tenor").value) : null; $("#tot").textContent = c ? `${J(c.total)} (${J(c.interest)} interest)` : "—"; };
     amt.oninput = calc; $("#tenor").oninput = calc; calc(); }
   if (!keepScroll) window.scrollTo(0, 0);
@@ -617,7 +640,7 @@ document.addEventListener("submit", e => { e.preventDefault(); const f = e.targe
     if (!(fd.get("c1") && fd.get("c2") && fd.get("c3"))) errs.push("Please tick all three boxes so the lender can assess your application.");
     if (errs.length) { $("#aerr").innerHTML = `<div class="errs">${errs.map(esc).join("<br>")}</div>`; return; }
     const p = profile(S.biz), a = {ref:rid("DBJ-"), id:g.id, name:g.name, lender:fd.get("lender"), amount:amt, tenor:Math.min(+fd.get("tenor")||60, g.tenor_max_months||60), moratorium:g.moratorium_months||0, rate:g.rate_pct||9, guarantee:g.guarantee_pct||0, at:now()};
-    decide(a, p, assess(p)); S.apps.unshift(a); save(); location.hash = "app-0"; toast(a.status === "disbursed" ? `Approved. ${J(a.amount)} is in your wallet.` : "Sent to a facilitation officer for a same-day decision."); }
+    decide(a, p, assess(p)); S.apps.unshift(a); save(); location.hash = "app-0"; toast(a.status === "disbursed" ? `Approved. ${J(a.amount)} is in your wallet.` : `Sent to a facilitation officer. Decision ${(a.tierLabel||"").toLowerCase()}.`); }
   if (f.id === "sendform") { const amt = Math.round(toJMD(numOf(fd.get("amt")))), acct = String(fd.get("acct"));
     const err = !(amt > 0) ? "Enter an amount above zero." : amt > balance() ? "That is more than your available balance." : !/^\d{6,20}$/.test(acct) ? "Account number must be 6 to 20 digits." : "";
     if (err) { $("#serr").innerHTML = `<div class="errs">${esc(err)}</div>`; return; }
@@ -630,7 +653,8 @@ document.addEventListener("change", e => { const f = e.target.form; if (f && f.i
 document.addEventListener("input", e => { const f = e.target.form;
   if (f && f.id === "bizform" && /^(monthly_|existing_)/.test(e.target.name)) { const v = n => numOf(f[n].value); $("#left").textContent = J(v("monthly_inflow") - v("monthly_outflow") - v("existing_debt_monthly")); return; }
   if (!f || !f.id.startsWith("tw")) return; const C = S.cfg, el = e.target;
-  if (f.id === "twflow") { C.autoLimit = numOf(f.autoLimit.value); C.minDscr = +f.minDscr.value || 1.25; C.minBureau = +f.minBureau.value || 600; C.needTax = f.needTax.checked; C.autoGrades = ["A","B","C","D"].filter(g => f["g_"+g].checked); }
+  if (f.id === "twflow") { C.autoLimit = numOf(f.autoLimit.value);
+    C.tiers = TIERS().map((tr, i) => ({name: tr.name, label: f["tl_"+i].value || tr.label, max_jmd: f["tm_"+i].value.trim() === "" ? null : numOf(f["tm_"+i].value), business_days: Math.max(0, +f["td_"+i].value || 0), auto: f["ta_"+i].checked})); C.minDscr = +f.minDscr.value || 1.25; C.minBureau = +f.minBureau.value || 600; C.needTax = f.needTax.checked; C.autoGrades = ["A","B","C","D"].filter(g => f["g_"+g].checked); }
   if (f.id === "twscore") { for (const k in C.weights) C.weights[k] = +f["w_"+k].value || 0; for (const k in C.rank) C.rank[k] = +f["r_"+k].value || 0; }
   if (f.id === "twlook") { C.theme = {pri:f.pri.value, acc:f.acc.value, rad:+f.rad.value, fs:+f.fs.value}; C.lang = f.th_lang.value; C.cur = f.th_cur.value; }
   save(); chrome("tweaks");
