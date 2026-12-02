@@ -23,7 +23,7 @@
 <h1>{{ biz.name }}</h1>
 <div class="grid g2">
   <div class="card dark">
-    <p class="eyebrow" style="color:var(--clay)">{{ t('readiness') }}</p>
+    <p class="eyebrow" style="color:var(--gold-light)">{{ t('readiness') }}</p>
     <div style="display:flex;align-items:flex-end;gap:18px"><span class="score">{{ fit.readiness_score }}</span><span class="grade">{{ t('grade') }} {{ fit.risk_grade }}</span></div>
     <p style="margin:.8em 0 0">{{ fit.size_class|capitalize }} business · {{ ref.sectors[biz.sector] }} · {{ biz.parish }}</p>
     {% if fit.risk_grade in ['A','B'] %}<p class="small" style="color:#cfe9da">Strong fit. Smaller loans with connected lenders can be approved automatically today.</p>

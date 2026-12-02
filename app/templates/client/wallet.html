@@ -3,8 +3,8 @@
 {% block content %}
 <p class="eyebrow">{{ t('nav_wallet') }}</p>
 {% if msg %}<div class="notice">{{ msg }}</div>{% endif %}{% if err %}<div class="errors">{{ err }}</div>{% endif %}
-<div class="card dark"><p class="eyebrow" style="color:var(--clay)">{{ t('wallet_balance') }}</p><p class="balance">{{ balance|money }}</p>
-<p class="small" style="color:#cbbfb3;margin:0">Held by your lender on your behalf. Move it to your bank or pay suppliers directly.</p></div>
+<div class="card dark"><p class="eyebrow" style="color:var(--gold-light)">{{ t('wallet_balance') }}</p><p class="balance">{{ balance|money }}</p>
+<p class="small" style="color:#c9cfea;margin:0">Held by your lender on your behalf. Move it to your bank or pay suppliers directly.</p></div>
 <div class="grid g2">
 <form class="card" method="post" action="/wallet/send">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

@@ -12,6 +12,7 @@ from app.integrations.registry import using_mocks
 from app.rules.engine import get_rules
 from app.services.money import fmt
 
+_LOGO = Path(__file__).parent / "static" / "img" / "logo.png"  # drop DBJ's official logo here
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 templates.env.filters["money"] = fmt
 templates.env.filters["money_short"] = lambda c: fmt(c, short=True)
@@ -51,6 +52,7 @@ def render(request: Request, name: str, status_code: int = 200, **ctx):
         "locales": LOCALES,
         "ref": rules.reference,
         "mock_mode": using_mocks(),
+        "has_logo": _LOGO.exists(),
     }
     base.update(ctx)
     return templates.TemplateResponse(request, name, base, status_code=status_code)

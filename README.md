@@ -55,6 +55,12 @@ Set `ANTHROPIC_API_KEY` in `.env` to have Claude (`claude-opus-5-5`) write groun
 the assistant still works: it returns the best-matching FAQ answer. Only non-identifying facts (sector,
 size, parish, needs) are sent to the model; never names, emails, TRNs or account numbers.
 
+## Brand
+
+The interface uses DBJ's navy (#293780) and gold (#8D6E26), sampled from the DBJ logo. To show the official
+logo in the header, add it as `app/static/img/logo.png`. Colours are CSS variables at the top of
+`app/static/css/app.css`.
+
 ## Architecture
 
 ```

@@ -3,7 +3,7 @@
 <p class="eyebrow">{{ app.reference }}</p>
 <h1>{{ app.programme_name }}</h1>
 {% if app.status == 'disbursed' %}
-  <div class="card dark"><p class="eyebrow" style="color:var(--clay)">Approved and paid</p>
+  <div class="card dark"><p class="eyebrow" style="color:var(--gold-light)">Approved and paid</p>
   <p class="balance">{{ app.amount_cents|money }}</p><p>is in your wallet now, from {{ app.lender }}.</p>
   <a class="btn" href="/wallet">Open my wallet</a></div>
 {% elif app.status == 'referred' %}
