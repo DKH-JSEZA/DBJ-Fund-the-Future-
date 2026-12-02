@@ -196,5 +196,14 @@
   "incentives_title": "Avantaj taks ak ladwàn ou ka jwenn",
   "incentives_sub": "Yo diminye taks ak frè ladwàn ou peye, pou plis lajan rete nan biznis la. Yo mache ansanm ak nenpòt sibvansyon oswa prè.",
   "tax_duty_relief": "Soulajman taks ak ladwàn",
-  "how_to_claim": "Kijan pou reklame l"
+  "how_to_claim": "Kijan pou reklame l",
+  "split_title": "Separe lajan ou plizyè fason",
+  "split_sub": "Mete yon kantite bò kote chak fason ou vle itilize. Sa ou pa separe rete nan bous ou.",
+  "supplier_name": "Non founisè a",
+  "send_rest": "Voye sa ki rete a",
+  "split_allocated": "Separe",
+  "split_left": "Rete nan bous",
+  "split_send": "Voye tout",
+  "send_one": "Oswa voye nan yon sèl kote",
+  "send_one_sub": "Sèvi ak fòm anba a pou yon sèl peman."
 }

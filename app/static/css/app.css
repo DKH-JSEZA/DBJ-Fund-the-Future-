@@ -318,3 +318,15 @@ html[data-theme=dark] .hero .btn.ghost{background:transparent;color:#fff;border:
 .tiles .talk .opt.wa{background:#1f9d55;color:#fff}
 .tiles .talk .opt:hover{filter:brightness(1.08)}
 @media (max-width:560px){.tiles .talk .opts{margin-left:0;width:100%}.tiles .talk .opt{flex:1;justify-content:center}.tiles .talk .tt svg:last-child{display:inline}}
+
+/* Wallet: split across several ways */
+.split .srow{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.split .sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.split .sh svg{width:20px;height:20px;color:var(--navy)}
+.split .sh .chk{margin:0 0 0 auto;display:flex;gap:6px;align-items:center;font-weight:600}
+.split .sf{display:grid;grid-template-columns:140px 1fr 1fr 1fr;gap:8px;align-items:center}
+.split .sf a{font-weight:600;display:inline-flex;gap:4px;align-items:center}.split .sf a svg{width:16px;height:16px}
+.split input[data-amt]{font-weight:800}
+.split .stotal{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0}
+.split .sbar{height:10px;border-radius:6px;background:var(--sand);overflow:hidden;margin:0 0 12px}.split .sbar i{display:block;height:100%;background:var(--green);transition:width .2s}
+.split .sbar.over i{background:var(--red)}
+@media (max-width:760px){.split .sf{grid-template-columns:1fr 1fr}.split .sf [data-amt]{grid-column:1/-1}}

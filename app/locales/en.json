@@ -197,5 +197,14 @@
   "incentives_title": "Tax and duty incentives you may qualify for",
   "incentives_sub": "These lower the taxes and import duties you pay, so more of your money stays in the business. They work alongside any grant or loan.",
   "tax_duty_relief": "Tax and duty relief",
-  "how_to_claim": "How to claim"
+  "how_to_claim": "How to claim",
+  "split_title": "Share your money across different ways",
+  "split_sub": "Put an amount next to each way you want to use. Anything you don't allocate stays in your wallet.",
+  "supplier_name": "Supplier's name",
+  "send_rest": "Send whatever is left",
+  "split_allocated": "Allocated",
+  "split_left": "Left in wallet",
+  "split_send": "Send it all",
+  "send_one": "Or send to just one place",
+  "send_one_sub": "Use the form below to make a single payment."
 }

@@ -6,6 +6,28 @@
 {% if msg %}<div class="notice">{{ msg }}</div>{% endif %}{% if err %}<div class="errors">{{ err }}</div>{% endif %}
 <div class="card dark"><p class="eyebrow" style="color:var(--gold-light)">{{ t('wallet_balance') }}</p><p class="balance">{{ balance|money }}</p>
 <p class="small" style="color:#c9cfea;margin:0">Held by your lender on your behalf. Move it to your bank or pay suppliers directly.</p></div>
+<form class="card split" method="post" action="/wallet/split" data-split data-balance="{{ (balance / 100)|in_cur }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <p class="eyebrow">{{ icon('coins') }} {{ t('split_title') }}</p>
+  <p class="small muted" style="margin-top:0">{{ t('split_sub') }}</p>
+  <div class="srow"><div class="sh">{{ icon('send') }} <b>{{ t('pay_supplier') }}</b></div>
+    <div class="sf"><input type="text" inputmode="decimal" name="sup_amount" placeholder="{{ cur_symbol }} 0" aria-label="{{ t('pay_supplier') }}" data-amt>
+    <input type="text" name="sup_payee" placeholder="{{ t('supplier_name') }}"><select name="sup_bank">{% for b in banks %}<option>{{ b }}</option>{% endfor %}</select><input type="text" inputmode="numeric" name="sup_account" placeholder="Account number"></div></div>
+  <div class="srow"><div class="sh">{{ icon('wallet') }} <b>{{ t('send_prepaid') }}</b></div>
+    <div class="sf"><input type="text" inputmode="decimal" name="card_amount" placeholder="{{ cur_symbol }} 0" aria-label="{{ t('send_prepaid') }}" data-amt>
+    <select name="card_bank">{% for b in banks if b != 'Credit union' %}<option>{{ b }}</option>{% endfor %}</select><input type="text" name="card_pickup" value="{{ pickup_default }}" placeholder="{{ t('pickup_where') }}"><a class="small" href="{{ near_url }}" target="_blank" rel="noopener">{{ icon('pin') }} {{ t('find_bank_near') }}</a></div></div>
+  <div class="srow"><div class="sh">{{ icon('phone') }} <b>{{ t('send_jamdex') }}</b></div>
+    <div class="sf"><input type="text" inputmode="decimal" name="jd_amount" placeholder="{{ cur_symbol }} 0" aria-label="{{ t('send_jamdex') }}" data-amt>
+    <input type="tel" name="jd_phone" value="{{ user.phone or '' }}" placeholder="876 555 0123"><select name="jd_provider"><option>Lynk</option><option>Another JAM-DEX wallet</option></select></div></div>
+  <div class="srow"><div class="sh">{{ icon('store') }} <b>{{ t('transfer') }}</b> <label class="chk small"><input type="checkbox" name="bank_rest" value="1" data-rest> {{ t('send_rest') }}</label></div>
+    <div class="sf"><input type="text" inputmode="decimal" name="bank_amount" placeholder="{{ cur_symbol }} 0" aria-label="{{ t('transfer') }}" data-amt data-bankamt>
+    <select name="bank_bank">{% for b in banks %}<option>{{ b }}</option>{% endfor %}</select><input type="text" inputmode="numeric" name="bank_account" placeholder="Account number"></div></div>
+  <div class="stotal"><span>{{ t('split_allocated') }} <b data-alloc>{{ cur_symbol }}0</b></span><span>{{ t('split_left') }} <b data-left>{{ balance|money }}</b></span></div>
+  <div class="sbar"><i data-sbar style="width:0"></i></div>
+  <button class="btn block" type="submit">{{ icon('send') }} {{ t('split_send') }}</button>
+</form>
+<details class="card" style="margin-bottom:16px"><summary><b>{{ t('send_one') }}</b></summary>
+<p class="small muted">{{ t('send_one_sub') }}</p></details>
 <div class="grid g2">
 <form class="card" method="post" action="/wallet/send">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

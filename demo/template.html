@@ -56,7 +56,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 16px 110px}
 :focus-visible{outline:3px solid var(--accl);outline-offset:2px}
 label{display:block;font-weight:600;margin:0 0 4px}.hint{font-weight:400;color:var(--muted);font-size:14px}
 .f{margin:0 0 14px}
-input[type=text],input[type=number],input[type=email],input[type=password],select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:16px var(--sans);background:var(--card);color:var(--ink)}
+input[type=text],input[type=number],input[type=email],input[type=password],input[type=tel],select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:16px var(--sans);background:var(--card);color:var(--ink)}
 input[type=color]{width:56px;height:40px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
 input[type=range]{width:100%;accent-color:var(--acc)}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:8px 0;cursor:pointer}.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--pri)}
@@ -195,6 +195,18 @@ footer .fine{padding-top:12px}
 .tiles .talk .opt.wa{background:#1f9d55;color:#fff}
 .tiles .talk .opt:hover{filter:brightness(1.08)}
 @media (max-width:560px){.tiles .talk .opts{margin-left:0;width:100%}.tiles .talk .opt{flex:1;justify-content:center}.tiles .talk .tt svg:last-child{display:inline}}
+/* Wallet: split across several ways */
+.split .srow{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.split .sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.split .sh svg{width:20px;height:20px;color:var(--pri)}
+.split .sh .chk{margin:0 0 0 auto;display:flex;gap:6px;align-items:center;font-weight:600}
+.split .sf{display:grid;grid-template-columns:140px 1fr 1fr 1fr;gap:8px;align-items:center}
+.split .sf a{font-weight:600;display:inline-flex;gap:4px;align-items:center}.split .sf a svg{width:16px;height:16px}
+.split input[data-amt]{font-weight:800}
+.split .stotal{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0}
+.split .sbar{height:10px;border-radius:6px;background:var(--sand);overflow:hidden;margin:0 0 12px}.split .sbar i{display:block;height:100%;background:var(--green);transition:width .2s}
+.split .sbar.over i{background:var(--red)}
+@media (max-width:760px){.split .sf{grid-template-columns:1fr 1fr}.split .sf [data-amt]{grid-column:1/-1}}
+.chk{display:flex;gap:6px;align-items:center}
 .notice.picked{display:flex;gap:8px;align-items:center;background:light-dark(#e4f2f2,#14352a);border:1px solid light-dark(#bfdede,#2c6b52);color:light-dark(inherit,#a8e8c6);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chips2 span{background:var(--card);border:1px solid #efdcb4;border-radius:999px;padding:4px 10px;font-size:13px}
 .locbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px}.locbox .ic{color:#C2552F}
@@ -562,9 +574,23 @@ ${a.status==="disbursed"?`<div class="card dark pop"><p class="eyebrow">Approved
 <div class="card"><p class="eyebrow">Checks</p><table><tbody><tr><td>Identity</td><td>Passed (simulated)</td></tr><tr><td>Credit bureau score</td><td>${a.checks.bureau}</td></tr><tr><td>Fit grade</td><td>${a.checks.grade} (${a.checks.score}/100)</td></tr><tr><td>Cash-flow cover</td><td>${a.checks.dscr}× (estimated ${J(a.checks.pay)} a month)</td></tr></tbody></table></div></div>
 ${sch.length?`<details class="card"><summary>Repayment schedule (${sch.length} months)</summary><table><thead><tr><th>Month</th><th class="num">Payment</th><th class="num">Interest</th><th class="num">Balance</th></tr></thead><tbody>${sch.map(r=>`<tr><td>${r.m}</td><td class="num">${J(r.pay)}</td><td class="num">${J(r.i)}</td><td class="num">${J(r.bal)}</td></tr>`).join("")}</tbody></table></details>`:""}`; };
 
+const splitSync = () => { const f = $("#splitform"); if (!f) return; const bal = fromJMD(balance()), bank = f.querySelector("[data-bankamt]"), rest = f.querySelector("[data-rest]").checked;
+  let others = 0; f.querySelectorAll("[data-amt]").forEach(el => { if (el !== bank) others += numOf(el.value) || 0; });
+  bank.readOnly = rest; if (rest) bank.value = Math.max(Math.round(bal - others), 0);
+  const alloc = others + (numOf(bank.value) || 0), left = bal - alloc;
+  f.querySelector("[data-alloc]").textContent = J(toJMD(alloc)); f.querySelector("[data-left]").textContent = (left < 0 ? "−" : "") + J(toJMD(Math.abs(left)));
+  const bar = f.querySelector("[data-sbar]"); bar.style.width = Math.min(100, bal ? alloc / bal * 100 : 0) + "%"; bar.parentNode.classList.toggle("over", left < -0.5); };
 const BANKS = ["JN Bank","NCB","Scotiabank Jamaica","Sagicor Bank","First Global Bank","JMMB Bank","CIBC Caribbean","Credit union"];
 V.wallet = () => { const loans = S.apps.filter(a => a.status === "disbursed");
   return `${track("wallet")}${jhead("wallet", t("nav_wallet"))}<div class="card dark"><p class="eyebrow">${esc(t("wallet_balance"))}</p><p class="bal">${J(balance())}</p><p class="small" style="opacity:.85;margin:0">Held by your lender on your behalf. Move it to your bank or pay suppliers directly.</p></div>
+<form class="card split" id="splitform"><p class="eyebrow">${ic("coins")} ${esc(t("split_title"))}</p><p class="small muted" style="margin-top:0">${esc(t("split_sub"))}</p><div id="sperr"></div>
+<div class="srow"><div class="sh">${ic("send")} <b>${esc(t("pay_supplier"))}</b></div><div class="sf"><input type="text" inputmode="decimal" name="sup_amount" placeholder="${SYM()} 0" value="${Math.round(fromJMD(500000))}" data-amt aria-label="${esc(t("pay_supplier"))}"><input type="text" name="sup_payee" value="Oven Supplies Ltd">${sel("sup_bank",BANKS,"NCB")}<input type="text" inputmode="numeric" name="sup_account" value="0012345678"></div></div>
+<div class="srow"><div class="sh">${ic("wallet")} <b>${esc(t("send_prepaid"))}</b></div><div class="sf"><input type="text" inputmode="decimal" name="card_amount" placeholder="${SYM()} 0" value="${Math.round(fromJMD(300000))}" data-amt aria-label="${esc(t("send_prepaid"))}">${sel("card_bank",BANKS.filter(b=>b!=="Credit union"),"JN Bank")}<input type="text" name="card_pickup" value="Santa Cruz"><a class="small" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("bank near "+(S.biz.location_lat?S.biz.location_lat+","+S.biz.location_lng:S.biz.parish+", Jamaica"))}" target="_blank" rel="noopener">${ic("pin")} ${esc(t("find_bank_near"))}</a></div></div>
+<div class="srow"><div class="sh">${ic("phone")} <b>${esc(t("send_jamdex"))}</b></div><div class="sf"><input type="text" inputmode="decimal" name="jd_amount" placeholder="${SYM()} 0" data-amt aria-label="${esc(t("send_jamdex"))}"><input type="tel" name="jd_phone" value="876 555 0123">${sel("jd_provider",["Lynk","Another JAM-DEX wallet"],"Lynk")}</div></div>
+<div class="srow"><div class="sh">${ic("store")} <b>${esc(t("transfer"))}</b> <label class="chk small"><input type="checkbox" name="bank_rest" data-rest checked> ${esc(t("send_rest"))}</label></div><div class="sf"><input type="text" inputmode="decimal" name="bank_amount" placeholder="${SYM()} 0" data-amt data-bankamt aria-label="${esc(t("transfer"))}">${sel("bank_bank",BANKS,"JN Bank")}<input type="text" inputmode="numeric" name="bank_account" value="0099887766"></div></div>
+<div class="stotal"><span>${esc(t("split_allocated"))} <b data-alloc></b></span><span>${esc(t("split_left"))} <b data-left></b></span></div><div class="sbar"><i data-sbar style="width:0"></i></div>
+<button class="btn block" type="submit">${ic("send")} ${esc(t("split_send"))}</button></form>
+<details class="card" style="margin-bottom:16px"><summary><b>${esc(t("send_one"))}</b></summary><p class="small muted">${esc(t("send_one_sub"))}</p></details>
 <div class="grid"><form class="card" id="sendform"><p class="eyebrow">Send money</p><div id="serr"></div>
 <fieldset class="choices sendway"><legend>${esc(t("send_how"))}</legend>${[["bank","store","transfer","send_bank_sub"],["supplier","send","pay_supplier","send_supplier_sub"],["prepaid","wallet","send_prepaid","send_prepaid_sub"],["jamdex","phone","send_jamdex","send_jamdex_sub"]].map(([k,i,l,sub])=>`<label class="choice way"><input type="radio" name="kind" value="${k}" ${(S.sendKind||"supplier")===k?"checked":""}> <span>${ic(i)} <b>${esc(t(l))}</b><small>${esc(t(sub))}</small></span></label>`).join("")}</fieldset>
 ${fld("payee",esc(t("pay_to")),`<input type="text" id="payee" name="payee" value="${(S.sendKind||"supplier")==="supplier"?"Oven Supplies Ltd":esc(S.account?.name||"Marcia Thompson")}">`,esc(t("pay_to_hint")))}
@@ -661,7 +687,7 @@ function render(keepScroll) {
   if (h.startsWith("apply-")) { html = V.apply(h.slice(6)); view = "matches"; }
   else if (h.startsWith("app-")) { html = V.app(+h.slice(4)); view = "apps"; }
   else html = (V[h] || V.home)();
-  chrome(view); $("#app").innerHTML = html;
+  chrome(view); $("#app").innerHTML = html; splitSync();
   const c = $("#chat"); if (c) c.scrollTop = c.scrollHeight;
   const amt = $("#amount");
   if (amt) { const g = D.programmes.find(x => x.id === $("#applyform").dataset.id);
@@ -695,6 +721,7 @@ function readFit(f) { const fd = new FormData(f), b = S.biz;
 
 document.addEventListener("change", e => {
   if (e.target.id === "langsel") { S.cfg.lang = e.target.value; save(); render(true); }
+  if (e.target.closest && e.target.closest("#splitform")) { splitSync(); }
   if (e.target.name === "kind" && e.target.closest("#sendform")) { S.sendKind = e.target.value; render(true); return; }
   if (e.target.id === "cursel") { if (location.hash === "#business" && $("#bizform")) readFit($("#bizform")); S.cfg.cur = e.target.value; save(); render(true); toast(fxLine()); }
 });
@@ -714,6 +741,16 @@ document.addEventListener("submit", e => { e.preventDefault(); const f = e.targe
     if (errs.length) { $("#aerr").innerHTML = `<div class="errs">${errs.map(esc).join("<br>")}</div>`; return; }
     const p = profile(S.biz), a = {ref:rid("DBJ-"), id:g.id, name:g.name, lender:fd.get("lender"), amount:amt, tenor:Math.min(+fd.get("tenor")||60, g.tenor_max_months||60), moratorium:g.moratorium_months||0, rate:g.rate_pct||9, guarantee:g.guarantee_pct||0, at:now()};
     decide(a, p, assess(p)); S.apps.unshift(a); save(); location.hash = "app-0"; toast(a.status === "disbursed" ? `Approved. ${J(a.amount)} is in your wallet.` : `Sent to a facilitation officer. Decision ${(a.tierLabel||"").toLowerCase()}.`); }
+  if (f.id === "splitform") { splitSync(); const amt = k => Math.round(toJMD(numOf(fd.get(k)) || 0)), acctOK = a => /^\d{6,20}$/.test(String(a||""));
+    const legs = [["Paid supplier", amt("sup_amount"), `${fd.get("sup_payee")} · ${fd.get("sup_bank")} ••••${String(fd.get("sup_account")).slice(-4)}`, acctOK(fd.get("sup_account")) ? "" : "Supplier account number must be 6 to 20 digits.", "SIM-TRF-"],
+      ["Prepaid card", amt("card_amount"), `pick up at ${fd.get("card_bank")}, ${fd.get("card_pickup")}`, String(fd.get("card_pickup")||"").trim().length >= 3 ? "" : "Choose the branch or town for the card.", "SIM-PPC-"],
+      ["JAM-DEX wallet", amt("jd_amount"), `${fd.get("jd_provider")} ••••${String(fd.get("jd_phone")).replace(/\D/g,"").slice(-4)}`, /^1?(876|658)\d{7}$/.test(String(fd.get("jd_phone")||"").replace(/\D/g,"")) ? "" : "Enter the mobile number linked to the JAM-DEX wallet.", "SIM-JMD-"],
+      ["Sent to bank", amt("bank_amount"), `${fd.get("bank_bank")} ••••${String(fd.get("bank_account")).slice(-4)}`, acctOK(fd.get("bank_account")) ? "" : "Bank account number must be 6 to 20 digits.", "SIM-TRF-"]].filter(l => l[1] > 0);
+    const total = legs.reduce((a, l) => a + l[1], 0), bad = legs.find(l => l[3]);
+    const err = !legs.length ? "Put an amount next to at least one way to send." : total > balance() + 1 ? "That adds up to more than your balance." : bad ? "Nothing was sent. " + bad[3] : "";
+    if (err) { $("#sperr").innerHTML = `<div class="errs">${esc(err)}</div>`; return; }
+    const refs = legs.map(l => { const r = rid(l[4]); S.ledger.unshift({kind:l[0], amount:-Math.min(l[1], balance()), desc:`${l[0]} · ${l[2]}`, ref:r, at:now()}); return r; });
+    save(); render(); toast(`Done. Sent in ${refs.length} parts.`); return; }
   if (f.id === "sendform") { const k = String(fd.get("kind")), amt = Math.round(toJMD(numOf(fd.get("amt")))), acct = String(fd.get("acct")||""), ph = String(fd.get("phone")||"").replace(/\D/g,""), pk = String(fd.get("pickup")||"").trim();
     const err = !(amt > 0) ? "Enter an amount above zero." : amt > balance() ? "That is more than your available balance."
       : (k === "bank" || k === "supplier") && !/^\d{6,20}$/.test(acct) ? "Account number must be 6 to 20 digits."
@@ -729,7 +766,7 @@ document.addEventListener("submit", e => { e.preventDefault(); const f = e.targe
   if (f.id === "offform") { const x = $("#oq").value.trim(); if (S.esc === "open") { S.esc = "assigned"; S.chat.push({role:"system", text:"Simone Reid, DBJ facilitation officer, has joined the conversation."}); } if (x) S.chat.push({role:"officer", text:x}); save(); render(); }
 });
 document.addEventListener("change", e => { const f = e.target.form; if (f && f.id === "bizform" && e.target.name === "hurricane_affected") { readFit(f); save(); const y = scrollY; render(true); scrollTo(0, y); } });
-document.addEventListener("input", e => { const f = e.target.form;
+document.addEventListener("input", e => { const f = e.target.form; if (f && f.id === "splitform") splitSync();
   if (f && f.id === "bizform" && /^(monthly_|existing_)/.test(e.target.name)) { const v = n => numOf(f[n].value); $("#left").textContent = J(v("monthly_inflow") - v("monthly_outflow") - v("existing_debt_monthly")); return; }
   if (!f || !f.id.startsWith("tw")) return; const C = S.cfg, el = e.target;
   if (f.id === "twflow") { C.autoLimit = numOf(f.autoLimit.value);

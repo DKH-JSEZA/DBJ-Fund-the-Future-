@@ -230,3 +230,23 @@ document.addEventListener("DOMContentLoaded", function () {
     setTimeout(function () { go(fallback); }, 7000);
   });
 })();
+
+// Wallet split: live total, what's left, and "send the rest to my bank".
+(function () {
+  var f = document.querySelector("[data-split]");
+  if (!f) return;
+  var num = function (v) { var n = parseFloat(String(v || "").replace(/[^0-9.]/g, "")); return isNaN(n) ? 0 : n; };
+  var bal = num(f.dataset.balance), sym = (f.querySelector("[data-amt]").placeholder || "").replace(/\s*0$/, "");
+  var money = function (n) { return sym + " " + n.toLocaleString(undefined, { maximumFractionDigits: 2 }); };
+  var sync = function () {
+    var rest = f.querySelector("[data-rest]").checked, bank = f.querySelector("[data-bankamt]"), others = 0;
+    f.querySelectorAll("[data-amt]").forEach(function (el) { if (el !== bank) others += num(el.value); });
+    bank.readOnly = rest; if (rest) bank.value = Math.max(bal - others, 0).toFixed(2);
+    var alloc = others + num(bank.value), left = bal - alloc;
+    f.querySelector("[data-alloc]").textContent = money(alloc);
+    f.querySelector("[data-left]").textContent = money(left);
+    var bar = f.querySelector("[data-sbar]"); bar.style.width = Math.min(100, bal ? alloc / bal * 100 : 0) + "%";
+    bar.parentNode.classList.toggle("over", left < -0.005);
+  };
+  f.addEventListener("input", sync); f.addEventListener("change", sync); sync();
+})();

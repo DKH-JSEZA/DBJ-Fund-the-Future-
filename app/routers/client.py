@@ -288,6 +288,46 @@ def wallet_page(request: Request, db: Session = Depends(get_db), user: User = De
                   pickup_default=(biz.parish if biz else ""))
 
 
+@router.post("/wallet/split", dependencies=[Depends(verify_csrf)])
+async def wallet_split(request: Request, db: Session = Depends(get_db), user: User = Depends(_client)):
+    """Share the wallet across several destinations in one go: supplier, prepaid card, JAM-DEX and own bank.
+    Every part is checked first; if any part fails, nothing is sent."""
+    f = await request.form()
+    w = walletsvc.get_or_create_wallet(db, user)
+    bal = walletsvc.balance_cents(db, w)
+
+    def amt(key: str) -> int:
+        raw = str(f.get(key, "")).strip()
+        return fx.parse_to_jmd_cents(raw) if raw else 0
+    try:
+        legs = [("supplier_payment", amt("sup_amount"), str(f.get("sup_bank", "")), str(f.get("sup_account", "")),
+                 str(f.get("sup_payee", "")) or "Supplier", str(f.get("sup_memo", ""))),
+                ("prepaid_card", amt("card_amount"), str(f.get("card_bank", "JN Bank")), str(f.get("card_pickup", "")),
+                 user.full_name, ""),
+                ("jamdex", amt("jd_amount"), str(f.get("jd_provider", "Lynk")), str(f.get("jd_phone", "")), user.full_name, "")]
+    except ValueError:
+        return RedirectResponse("/wallet?err=Enter valid amounts.", status_code=303)
+    others = sum(a for _, a, *_ in legs)
+    bank_amt = (bal - others) if f.get("bank_rest") else (amt("bank_amount") if str(f.get("bank_amount", "")).strip() else 0)
+    legs.append(("transfer_out", max(bank_amt, 0), str(f.get("bank_bank", "")), str(f.get("bank_account", "")), user.full_name, "To my bank"))
+    legs = [leg for leg in legs if leg[1] > 0]
+    if not legs:
+        return RedirectResponse("/wallet?err=Put an amount next to at least one way to send.", status_code=303)
+    if sum(leg[1] for leg in legs) > bal:
+        return RedirectResponse("/wallet?err=That adds up to more than your balance.", status_code=303)
+    refs = []
+    try:
+        for kind, a, bank, acct, payee, memo in legs:
+            e = walletsvc.send_out(db, w, a, kind, bank.strip()[:80], acct.strip(), payee.strip()[:120], memo.strip()[:120])
+            refs.append(e.external_ref)
+    except (walletsvc.InsufficientFunds, walletsvc.PaymentFailed) as ex:
+        db.rollback()
+        return RedirectResponse(f"/wallet?err=Nothing was sent. {ex}", status_code=303)
+    audit(db, user, "wallet.split", "wallet", w.id, request=request, parts=len(refs), total_cents=sum(leg[1] for leg in legs))
+    db.commit()
+    return RedirectResponse(f"/wallet?msg=Done. Sent in {len(refs)} parts: {', '.join(refs)}", status_code=303)
+
+
 @router.post("/wallet/send", dependencies=[Depends(verify_csrf)])
 def wallet_send(request: Request, db: Session = Depends(get_db), user: User = Depends(_client),
                 kind: str = Form("transfer_out"), amount: str = Form(...), bank: str = Form(""),

@@ -196,5 +196,14 @@
   "incentives_title": "Incentivos fiscales y aduaneros para los que puede calificar",
   "incentives_sub": "Reducen los impuestos y aranceles que paga, para que más dinero se quede en el negocio. Se combinan con subvenciones o préstamos.",
   "tax_duty_relief": "Alivio fiscal y aduanero",
-  "how_to_claim": "Cómo solicitarlo"
+  "how_to_claim": "Cómo solicitarlo",
+  "split_title": "Reparta su dinero de varias formas",
+  "split_sub": "Ponga un monto junto a cada forma que quiera usar. Lo que no asigne queda en su billetera.",
+  "supplier_name": "Nombre del proveedor",
+  "send_rest": "Enviar lo que quede",
+  "split_allocated": "Asignado",
+  "split_left": "Queda en la billetera",
+  "split_send": "Enviar todo",
+  "send_one": "O enviar a un solo lugar",
+  "send_one_sub": "Use el formulario de abajo para un solo pago."
 }

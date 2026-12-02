@@ -196,5 +196,14 @@
   "incentives_title": "Incitations fiscales et douanières possibles",
   "incentives_sub": "Elles réduisent vos impôts et droits de douane, pour garder plus d'argent dans l'entreprise. Cumulables avec une subvention ou un prêt.",
   "tax_duty_relief": "Allègement fiscal et douanier",
-  "how_to_claim": "Comment en bénéficier"
+  "how_to_claim": "Comment en bénéficier",
+  "split_title": "Répartissez votre argent de plusieurs façons",
+  "split_sub": "Indiquez un montant pour chaque façon souhaitée. Le reste reste dans votre portefeuille.",
+  "supplier_name": "Nom du fournisseur",
+  "send_rest": "Envoyer le reste",
+  "split_allocated": "Réparti",
+  "split_left": "Reste dans le portefeuille",
+  "split_send": "Tout envoyer",
+  "send_one": "Ou envoyer à un seul endroit",
+  "send_one_sub": "Utilisez le formulaire ci-dessous pour un seul paiement."
 }

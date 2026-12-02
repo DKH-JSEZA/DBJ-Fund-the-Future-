@@ -56,6 +56,26 @@ def test_full_same_day_journey(client):
                                           "csrf_token": csrf(r.text)})
     assert "mobile number linked" in r.text
     assert client.get("/api/v1/me/wallet").json()["balance_cents"] == 3_000_00
+    # Split: J$1,000 to a supplier, J$500 on a prepaid card, the rest to my bank, all at once
+    page = client.get("/wallet")
+    assert "Share your money across different ways" in page.text
+    r = client.post("/wallet/split", data={"sup_amount": "5000", "sup_payee": "Flour Co", "sup_bank": "NCB",
+                                           "sup_account": "0012345678", "card_amount": "500", "card_bank": "JN Bank",
+                                           "card_pickup": "Santa Cruz", "bank_rest": "1", "bank_bank": "NCB",
+                                           "bank_account": "0099887766", "csrf_token": csrf(page.text)})
+    assert "adds up to more than your balance" in r.text
+    r = client.post("/wallet/split", data={"sup_amount": "1000", "sup_payee": "Flour Co", "sup_bank": "NCB",
+                                           "sup_account": "12", "card_amount": "500", "card_pickup": "Santa Cruz",
+                                           "bank_rest": "1", "bank_bank": "NCB", "bank_account": "0099887766",
+                                           "csrf_token": csrf(r.text)})
+    assert "Nothing was sent" in r.text
+    assert client.get("/api/v1/me/wallet").json()["balance_cents"] == 3_000_00
+    r = client.post("/wallet/split", data={"sup_amount": "1000", "sup_payee": "Flour Co", "sup_bank": "NCB",
+                                           "sup_account": "0012345678", "card_amount": "500", "card_bank": "JN Bank",
+                                           "card_pickup": "Santa Cruz", "bank_rest": "1", "bank_bank": "NCB",
+                                           "bank_account": "0099887766", "csrf_token": csrf(r.text)})
+    assert "Sent in 3 parts" in r.text
+    assert client.get("/api/v1/me/wallet").json()["balance_cents"] == 0
     # Overdraw is refused
     r = client.post("/wallet/send", data={"amount": "99999999", "bank": "NCB", "account": "0012345678",
                                           "csrf_token": csrf(r.text)})
