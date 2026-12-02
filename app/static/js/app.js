@@ -250,3 +250,25 @@ document.addEventListener("DOMContentLoaded", function () {
   };
   f.addEventListener("input", sync); f.addEventListener("change", sync); sync();
 })();
+
+// Repayment calculator: same maths as the lender's schedule (interest-only months, then equal payments).
+(function () {
+  var c = document.querySelector("[data-calc]");
+  if (!c) return;
+  var v = function (k) { var n = parseFloat(String(c.querySelector('[data-c="' + k + '"]').value || "").replace(/[^0-9.]/g, "")); return isNaN(n) ? 0 : n; };
+  var sym = (document.querySelector('[data-c="amt"]').closest(".field").querySelector("label").textContent.match(/\(([^)]*)\)/) || [, ""])[1];
+  var fmt = function (n) { return sym + " " + n.toLocaleString(undefined, { maximumFractionDigits: 0 }); };
+  var out = function (k) { return c.querySelector('[data-o="' + k + '"]'); };
+  var run = function () {
+    var P = v("amt"), r = v("rate") / 1200, n = Math.max(1, Math.round(v("months"))), mor = Math.min(Math.round(v("mor")), n - 1), rows = [], bal = P;
+    for (var m = 1; m <= mor; m++) rows.push([m, bal * r, bal * r, 0, bal]);
+    var k = n - mor, pay = r ? bal * r / (1 - Math.pow(1 + r, -k)) : bal / k;
+    for (m = mor + 1; m <= n; m++) { var i = bal * r, p = Math.min(pay - i, bal); bal = Math.max(bal - p, 0); rows.push([m, i + p, i, p, bal]); }
+    var total = rows.reduce(function (a, x) { return a + x[1]; }, 0);
+    out("monthly").textContent = fmt(pay); out("total").textContent = fmt(total); out("interest").textContent = fmt(total - P);
+    out("mornote").textContent = mor ? "First " + mor + " months: about " + fmt(P * r) + " a month (interest only)." : "";
+    var csv = "Month,Payment,Interest,Principal,Balance\n" + rows.map(function (x) { return [x[0]].concat(x.slice(1).map(function (y) { return y.toFixed(2); })).join(","); }).join("\n");
+    out("csv").href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+  };
+  c.addEventListener("input", run); run();
+})();

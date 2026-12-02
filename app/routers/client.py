@@ -275,17 +275,54 @@ def wallet_page(request: Request, db: Session = Depends(get_db), user: User = De
     db.commit()
     entries = db.scalars(select(WalletEntry).where(WalletEntry.wallet_id == w.id).order_by(WalletEntry.created_at.desc())).all()
     loans = db.scalars(select(Application).where(Application.user_id == user.id, Application.status == "disbursed")).all()
-    next_payments = []
-    for a in loans:
-        sched = repayment_schedule(from_cents(a.amount_cents), a.rate_pct, a.tenor_months, a.moratorium_months)
-        next_payments.append({"app": a, "first": sched[0] if sched else None,
-                              "after_moratorium": sched[a.moratorium_months] if len(sched) > a.moratorium_months else None})
+    next_payments = [{"app": a, **walletsvc.loan_tracker(db, w, a)} for a in loans]
     biz = _business(db, user)
     where = f"{biz.location_lat},{biz.location_lng}" if biz and biz.location_lat else (f"{biz.parish}, Jamaica" if biz else "Jamaica")
     near_url = "https://www.google.com/maps/search/?api=1&query=" + quote(f"bank near {where}")
     return render(request, "client/wallet.html", balance=walletsvc.balance_cents(db, w), entries=entries,
                   next_payments=next_payments, msg=msg, err=err, banks=BANKS, near_url=near_url,
                   pickup_default=(biz.parish if biz else ""))
+
+
+@router.post("/wallet/repay", dependencies=[Depends(verify_csrf)])
+def wallet_repay(request: Request, db: Session = Depends(get_db), user: User = Depends(_client),
+                 app_id: str = Form(...), amount: str = Form(...)):
+    app = db.get(Application, app_id)
+    if not app or app.user_id != user.id or app.status != "disbursed":
+        raise HTTPException(404, "Loan not found.")
+    w = walletsvc.get_or_create_wallet(db, user)
+    try:
+        e = walletsvc.repay(db, w, app, fx.parse_to_jmd_cents(amount))
+    except (walletsvc.InsufficientFunds, walletsvc.PaymentFailed) as ex:
+        db.rollback()
+        return RedirectResponse(f"/wallet?err={ex}#loans", status_code=303)
+    except ValueError:
+        return RedirectResponse("/wallet?err=Enter a valid amount.#loans", status_code=303)
+    audit(db, user, "loan.repayment", "application", app.id, request=request, amount_cents=-e.amount_cents, ref=e.external_ref)
+    db.commit()
+    return RedirectResponse(f"/wallet?msg=Payment received by {app.lender}. Reference {e.external_ref}#loans", status_code=303)
+
+
+@router.get("/applications/{app_id}/schedule.csv")
+def schedule_csv(app_id: str, db: Session = Depends(get_db), user: User = Depends(_client)):
+    import csv
+    import io
+    app = db.get(Application, app_id)
+    if not app or app.user_id != user.id or app.status not in ("approved", "disbursed"):
+        raise HTTPException(404, "Application not found.")
+    tr = walletsvc.loan_tracker(db, walletsvc.get_or_create_wallet(db, user), app)
+    buf = io.StringIO()
+    wr = csv.writer(buf)
+    wr.writerow([f"Repayment schedule: {app.programme_name}", app.reference, app.lender])
+    wr.writerow([f"Amount J${from_cents(app.amount_cents):,.2f}", f"Rate {app.rate_pct}% a year", f"{app.tenor_months} months",
+                 f"{app.moratorium_months} months interest-only" if app.moratorium_months else ""])
+    wr.writerow(["Month", "Due date", "Payment (J$)", "Interest (J$)", "Principal (J$)", "Balance after (J$)", "Status"])
+    for r in tr["schedule"]:
+        wr.writerow([r["month"], r["due"].date().isoformat(), f"{r['payment']:.2f}", f"{r['interest']:.2f}",
+                     f"{r['principal']:.2f}", f"{r['balance']:.2f}", r["status"]])
+    wr.writerow(["Total", "", f"{tr['total']:.2f}", "", "", "", f"Paid so far J${tr['paid']:,.2f}"])
+    return Response(buf.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="repayment-schedule-{app.reference}.csv"'})
 
 
 @router.post("/wallet/split", dependencies=[Depends(verify_csrf)])

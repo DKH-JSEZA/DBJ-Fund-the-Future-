@@ -98,6 +98,18 @@ def test_approval_tiers_by_amount(client):
                                                    "consent_share": "true", "consent_bureau": "true",
                                                    "declaration": "true", "csrf_token": csrf(r.text)})
     assert "Approved and paid" in r.text, r.text[:1500]
+    # Loan tracker on the wallet: pay J$100,000 back, then download the schedule
+    page = client.get("/wallet")
+    assert "Loan tracker" in page.text and "Repayment calculator" in page.text
+    import re as _re
+    app_id = _re.search(r'name="app_id" value="([^"]+)"', page.text).group(1)
+    r = client.post("/wallet/repay", data={"app_id": app_id, "amount": "100000", "csrf_token": csrf(page.text)})
+    assert "Payment received by JN Bank" in r.text
+    assert client.get("/api/v1/me/wallet").json()["balance_cents"] == 2_400_000_00
+    csv_text = client.get(f"/applications/{app_id}/schedule.csv").text
+    assert csv_text.startswith("Repayment schedule") and "Due date" in csv_text and "Paid so far J$100,000.00" in csv_text
+    r = client.post("/wallet/repay", data={"app_id": app_id, "amount": "99999999", "csrf_token": csrf(r.text)})
+    assert "more than" in r.text
     # J$3M goes to the officer queue with a 2-business-day due date
     page = client.get("/apply/dbj-m5-rebuild")
     r = client.post("/apply/dbj-m5-rebuild", data={"amount": "3000000", "tenor_months": "60", "lender": "JN Bank",

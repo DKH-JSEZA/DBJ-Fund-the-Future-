@@ -207,6 +207,13 @@ footer .fine{padding-top:12px}
 .split .sbar.over i{background:var(--red)}
 @media (max-width:760px){.split .sf{grid-template-columns:1fr 1fr}.split .sf [data-amt]{grid-column:1/-1}}
 .chk{display:flex;gap:6px;align-items:center}
+/* Loan tracker and calculator */
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 8px}.lgrid div{background:var(--sand);border-radius:10px;padding:8px 10px}
+.lgrid small{display:block;color:var(--muted);font-size:.75rem}.lgrid b{font-size:1.05rem}
+.lbar{height:10px;border-radius:6px;background:var(--sand);overflow:hidden}.lbar i{display:block;height:100%;background:var(--green)}
+.payrow{display:flex;gap:8px;align-items:center}.payrow input{max-width:180px;font-weight:800}
+.btn.small{padding:7px 12px;font-size:.85rem}
+@media (max-width:480px){.lgrid{grid-template-columns:1fr 1fr}}
 .notice.picked{display:flex;gap:8px;align-items:center;background:light-dark(#e4f2f2,#14352a);border:1px solid light-dark(#bfdede,#2c6b52);color:light-dark(inherit,#a8e8c6);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chips2 span{background:var(--card);border:1px solid #efdcb4;border-radius:999px;padding:4px 10px;font-size:13px}
 .locbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px}.locbox .ic{color:#C2552F}
@@ -373,6 +380,20 @@ function schedule(a) { const rows = []; let bal = a.amount; const r = a.rate/120
   const n = Math.max(a.tenor - a.moratorium, 1), pay = pmt(bal, a.rate, n);
   for (let m = a.moratorium+1; m <= a.moratorium+n; m++) { const i = bal*r, pr = Math.min(pay-i, bal); bal = Math.max(bal-pr, 0); rows.push({m, pay:i+pr, i, bal}); }
   return rows; }
+const addM = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x.toLocaleDateString("en-GB", {day:"2-digit", month:"short", year:"numeric"}); };
+function tracker(a) { const rows = schedule(a), paid = (S.repaid || {})[a.ref] || 0, total = rows.reduce((x, r) => x + r.pay, 0); let cum = 0, next = null, made = 0;
+  rows.forEach(r => { cum += r.pay; r.due = addM(a.ts || Date.now(), r.m); r.st = paid + .5 >= cum ? "paid" : paid > cum - r.pay ? "part" : "due"; if (r.st === "paid") made++; else if (!next) next = {due:r.due, still:cum - paid}; });
+  const csv = "Month,Due date,Payment (J$),Interest (J$),Principal (J$),Balance after (J$),Status\n" + rows.map(r => [r.m, r.due, r.pay.toFixed(2), r.i.toFixed(2), (r.pay - r.i).toFixed(2), r.bal.toFixed(2), r.st].join(",")).join("\n");
+  return {rows, paid, total, remaining: Math.max(total - paid, 0), pct: total ? Math.min(100, Math.round(paid / total * 100)) : 100, next, made, csv: "data:text/csv;charset=utf-8," + encodeURIComponent(csv)}; }
+const calcRun = () => { const c = $("#calc"); if (!c) return; const v = k => numOf(c.querySelector(`[data-c="${k}"]`).value) || 0, o = k => c.querySelector(`[data-o="${k}"]`);
+  const P = v("amt"), r = v("rate") / 1200, n = Math.max(1, Math.round(v("months"))), mor = Math.min(Math.round(v("mor")), n - 1), rows = []; let bal = P;
+  for (let m = 1; m <= mor; m++) rows.push([m, bal*r, bal*r, 0, bal]);
+  const k = n - mor, pay = r ? bal*r / (1 - Math.pow(1 + r, -k)) : bal / k;
+  for (let m = mor + 1; m <= n; m++) { const i = bal*r, p = Math.min(pay - i, bal); bal = Math.max(bal - p, 0); rows.push([m, i+p, i, p, bal]); }
+  const total = rows.reduce((a, x) => a + x[1], 0), f = x => J(toJMD(x));
+  o("monthly").textContent = f(pay); o("total").textContent = f(total); o("interest").textContent = f(total - P);
+  o("mornote").textContent = mor ? `First ${mor} months: about ${f(P*r)} a month (interest only).` : "";
+  o("csv").href = "data:text/csv;charset=utf-8," + encodeURIComponent("Month,Payment,Interest,Principal,Balance\n" + rows.map(x => [x[0], ...x.slice(1).map(y => y.toFixed(2))].join(",")).join("\n")); };
 const balance = () => S.ledger.reduce((a, e) => a + e.amount, 0);
 
 /* ---------------- shared bits ---------------- */
@@ -600,7 +621,17 @@ ${S.sendKind==="prepaid"?`<div class="grid">${fld("pbank",esc(t("pickup_bank")),
 ${S.sendKind==="jamdex"?`<div class="grid">${fld("phone",esc(t("jamdex_phone")),`<input type="tel" id="phone" name="phone" value="876 555 0123">`)}${fld("wprov",esc(t("jamdex_provider")),sel("wprov",["Lynk","Another JAM-DEX wallet"],"Lynk"))}</div><p class="small muted" style="margin-top:0">${esc(t("jamdex_note"))}</p>`:""}
 <div class="grid">${fld("amt",`Amount (${SYM()})`,`<input type="text" inputmode="numeric" id="amt" name="amt" value="${Math.round(fromJMD(400000))}">`)}${fld("memo","Note",`<input type="text" id="memo" name="memo" value="${(S.sendKind||"supplier")==="supplier"?"Deck oven deposit":""}">`)}</div>
 <button class="btn block" type="submit">${esc(t("send"))}</button></form>
-<div>${loans.map(a => { const s = schedule(a); return `<div class="card sand"><p class="eyebrow">Repayments · ${a.ref}</p><p style="margin:0">${esc(a.name)}, ${J(a.amount)} from ${esc(a.lender)}</p>${a.moratorium?`<p class="small">First ${a.moratorium} months: about <b>${J(s[0].pay)}</b> a month (interest only).</p>`:""}<p class="small">Then about <b>${J(s[a.moratorium]?.pay)}</b> a month.</p><a class="small" href="#app-${S.apps.indexOf(a)}">Full schedule</a></div>`; }).join("") || `<div class="card sand"><p class="muted" style="margin:0">Approved financing will appear here with its repayment plan.</p></div>`}</div></div>
+<div>${loans.map(a => { const tr = tracker(a), k = S.apps.indexOf(a); return `<div class="card loan"><p class="eyebrow">${ic("doc")} ${esc(t("loan_tracker"))} · ${a.ref}</p><h3 style="margin:0 0 4px">${esc(a.name)}</h3>
+<p class="small muted" style="margin:0 0 10px">${J(a.amount)} ${esc(t("from"))} ${esc(a.lender)} · ${a.rate}% · ${a.tenor} ${esc(t("months"))}${a.moratorium?` · ${a.moratorium} ${esc(t("months_interest_only"))}`:""}</p>
+<div class="lgrid"><div><small>${esc(t("repaid"))}</small><b>${J(tr.paid)}</b></div><div><small>${esc(t("still_owe"))}</small><b>${J(tr.remaining)}</b></div><div><small>${esc(t("payments_made"))}</small><b>${tr.made} / ${tr.rows.length}</b></div></div>
+<div class="sbar lbar"><i style="width:${tr.pct}%"></i></div>
+${tr.next?`<p class="small" style="margin:8px 0">${esc(t("next_payment"))}: <b>${J(tr.next.still)}</b> ${esc(t("due"))} <b>${tr.next.due}</b></p><form class="payrow" id="repay-${k}"><input type="text" inputmode="decimal" name="amt" value="${Math.round(fromJMD(tr.next.still))}" aria-label="${esc(t("pay_amount"))}"><button class="btn" type="submit">${ic("coins")} ${esc(t("make_payment"))}</button></form><div id="rperr-${k}"></div>`:`<p class="small" style="margin:8px 0"><b>${esc(t("loan_paid_off"))}</b></p>`}
+<p class="small" style="margin:8px 0 0"><a class="btn ghost small" download="repayment-schedule-${a.ref}.csv" href="${tr.csv}">${ic("doc")} ${esc(t("download_schedule"))}</a> <a class="small" href="#app-${k}">${esc(t("view_schedule"))}</a></p></div>`; }).join("") || `<div class="card sand"><p class="muted" style="margin:0">Approved financing will appear here with its repayment plan.</p></div>`}
+<div class="card calc" id="calc"><p class="eyebrow">${ic("calc")} ${esc(t("calc_title"))}</p><p class="small muted" style="margin-top:0">${esc(t("calc_sub"))}</p>
+<div class="grid">${fld("c_amt",`${esc(t("calc_amount"))} (${SYM()})`,`<input type="text" inputmode="decimal" id="c_amt" data-c="amt" value="${Math.round(fromJMD(2500000))}">`)}${fld("c_rate",esc(t("calc_rate")),`<input type="number" step="0.1" id="c_rate" data-c="rate" value="7">`)}</div>
+<div class="grid">${fld("c_m",esc(t("calc_months")),`<input type="number" id="c_m" data-c="months" value="60">`)}${fld("c_mor",esc(t("calc_moratorium")),`<input type="number" id="c_mor" data-c="mor" value="0">`)}</div>
+<div class="lgrid"><div><small>${esc(t("calc_monthly"))}</small><b data-o="monthly"></b></div><div><small>${esc(t("calc_total"))}</small><b data-o="total"></b></div><div><small>${esc(t("calc_interest"))}</small><b data-o="interest"></b></div></div><p class="small muted" data-o="mornote" style="margin:6px 0"></p>
+<a class="btn ghost small" href="#" data-o="csv" download="repayment-schedule.csv">${ic("doc")} ${esc(t("download_schedule"))}</a></div></div></div>
 <div class="card"><p class="eyebrow">Activity</p>${S.ledger.length?`<table><thead><tr><th>Details</th><th class="num">Amount</th></tr></thead><tbody>${S.ledger.map(e=>`<tr><td><b>${esc(e.kind)}</b><br><span class="small muted">${esc(e.desc)} · ${esc(e.at)} · ${esc(e.ref)}</span></td><td class="num ${e.amount>0?"in":""}">${e.amount>0?"+":"−"}${J(Math.abs(e.amount))}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No activity yet. Approved financing will appear here.</p>`}</div>`; };
 
 const SUGG = ["Can I really get my money today?","I don't have collateral. Can DBJ help?","What help is there for businesses hit by Hurricane Melissa?","What documents do I need to apply?"];
@@ -687,7 +718,7 @@ function render(keepScroll) {
   if (h.startsWith("apply-")) { html = V.apply(h.slice(6)); view = "matches"; }
   else if (h.startsWith("app-")) { html = V.app(+h.slice(4)); view = "apps"; }
   else html = (V[h] || V.home)();
-  chrome(view); $("#app").innerHTML = html; splitSync();
+  chrome(view); $("#app").innerHTML = html; splitSync(); calcRun();
   const c = $("#chat"); if (c) c.scrollTop = c.scrollHeight;
   const amt = $("#amount");
   if (amt) { const g = D.programmes.find(x => x.id === $("#applyform").dataset.id);
@@ -741,6 +772,11 @@ document.addEventListener("submit", e => { e.preventDefault(); const f = e.targe
     if (errs.length) { $("#aerr").innerHTML = `<div class="errs">${errs.map(esc).join("<br>")}</div>`; return; }
     const p = profile(S.biz), a = {ref:rid("DBJ-"), id:g.id, name:g.name, lender:fd.get("lender"), amount:amt, tenor:Math.min(+fd.get("tenor")||60, g.tenor_max_months||60), moratorium:g.moratorium_months||0, rate:g.rate_pct||9, guarantee:g.guarantee_pct||0, at:now()};
     decide(a, p, assess(p)); S.apps.unshift(a); save(); location.hash = "app-0"; toast(a.status === "disbursed" ? `Approved. ${J(a.amount)} is in your wallet.` : `Sent to a facilitation officer. Decision ${(a.tierLabel||"").toLowerCase()}.`); }
+  if (f.id.startsWith("repay-")) { const k = +f.id.slice(6), a = S.apps[k], tr = tracker(a), amt = Math.round(toJMD(numOf(fd.get("amt")) || 0));
+    const err = !(amt > 0) ? "Enter an amount above zero." : amt > balance() ? "That is more than your available balance." : amt > tr.remaining + 1 ? "That is more than you still owe on this loan." : "";
+    if (err) { $("#rperr-"+k).innerHTML = `<div class="errs">${esc(err)}</div>`; return; }
+    const r = rid("SIM-RPY-"); S.repaid = S.repaid || {}; S.repaid[a.ref] = (S.repaid[a.ref] || 0) + amt;
+    S.ledger.unshift({kind:"Repayment", amount:-amt, desc:`Loan repayment ${a.ref} · ${a.lender}`, ref:r, at:now()}); save(); render(true); toast(`Payment received by ${a.lender}. Reference ${r}`); return; }
   if (f.id === "splitform") { splitSync(); const amt = k => Math.round(toJMD(numOf(fd.get(k)) || 0)), acctOK = a => /^\d{6,20}$/.test(String(a||""));
     const legs = [["Paid supplier", amt("sup_amount"), `${fd.get("sup_payee")} · ${fd.get("sup_bank")} ••••${String(fd.get("sup_account")).slice(-4)}`, acctOK(fd.get("sup_account")) ? "" : "Supplier account number must be 6 to 20 digits.", "SIM-TRF-"],
       ["Prepaid card", amt("card_amount"), `pick up at ${fd.get("card_bank")}, ${fd.get("card_pickup")}`, String(fd.get("card_pickup")||"").trim().length >= 3 ? "" : "Choose the branch or town for the card.", "SIM-PPC-"],
@@ -766,7 +802,7 @@ document.addEventListener("submit", e => { e.preventDefault(); const f = e.targe
   if (f.id === "offform") { const x = $("#oq").value.trim(); if (S.esc === "open") { S.esc = "assigned"; S.chat.push({role:"system", text:"Simone Reid, DBJ facilitation officer, has joined the conversation."}); } if (x) S.chat.push({role:"officer", text:x}); save(); render(); }
 });
 document.addEventListener("change", e => { const f = e.target.form; if (f && f.id === "bizform" && e.target.name === "hurricane_affected") { readFit(f); save(); const y = scrollY; render(true); scrollTo(0, y); } });
-document.addEventListener("input", e => { const f = e.target.form; if (f && f.id === "splitform") splitSync();
+document.addEventListener("input", e => { const f = e.target.form; if (f && f.id === "splitform") splitSync(); if (e.target.closest && e.target.closest("#calc")) calcRun();
   if (f && f.id === "bizform" && /^(monthly_|existing_)/.test(e.target.name)) { const v = n => numOf(f[n].value); $("#left").textContent = J(v("monthly_inflow") - v("monthly_outflow") - v("existing_debt_monthly")); return; }
   if (!f || !f.id.startsWith("tw")) return; const C = S.cfg, el = e.target;
   if (f.id === "twflow") { C.autoLimit = numOf(f.autoLimit.value);

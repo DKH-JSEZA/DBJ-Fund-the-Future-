@@ -61,13 +61,36 @@
   <button class="btn block" type="submit">Send</button>
 </form>
 <div>
+<div id="loans"></div>
 {% for n in next_payments %}
-<div class="card sand"><p class="eyebrow">Repayments · {{ n.app.reference }}</p>
-<p style="margin:0">{{ n.app.programme_name }}, {{ n.app.amount_cents|money }} from {{ n.app.lender }}</p>
-{% if n.app.moratorium_months %}<p class="small">First {{ n.app.moratorium_months }} months: about <b>{{ n.first.payment|jmd }}</b> a month (interest only).</p>{% endif %}
-{% if n.after_moratorium %}<p class="small">Then about <b>{{ n.after_moratorium.payment|jmd }}</b> a month.</p>{% endif %}
-<a class="small" href="/applications/{{ n.app.id }}">Full schedule</a></div>
+<div class="card loan">
+  <p class="eyebrow">{{ icon('doc') }} {{ t('loan_tracker') }} · {{ n.app.reference }}</p>
+  <h3 style="margin:0 0 4px">{{ n.app.programme_name }}</h3>
+  <p class="small muted" style="margin:0 0 10px">{{ n.app.amount_cents|money }} {{ t('from') }} {{ n.app.lender }} · {{ n.app.rate_pct }}% · {{ n.app.tenor_months }} {{ t('months') }}{% if n.app.moratorium_months %} · {{ n.app.moratorium_months }} {{ t('months_interest_only') }}{% endif %}</p>
+  <div class="lgrid"><div><small>{{ t('repaid') }}</small><b>{{ n.paid|jmd }}</b></div><div><small>{{ t('still_owe') }}</small><b>{{ n.remaining|jmd }}</b></div><div><small>{{ t('payments_made') }}</small><b>{{ n.months_paid }} / {{ n.schedule|length }}</b></div></div>
+  <div class="sbar lbar"><i style="width:{{ n.pct }}%"></i></div>
+  {% if n.next %}<p class="small" style="margin:8px 0">{{ t('next_payment') }}: <b>{{ n.next.still|jmd }}</b> {{ t('due') }} <b>{{ n.next.due.strftime('%d %b %Y') }}</b></p>
+  <form method="post" action="/wallet/repay" class="payrow">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="app_id" value="{{ n.app.id }}">
+    <input type="text" inputmode="decimal" name="amount" value="{{ n.next.still|in_cur }}" aria-label="{{ t('pay_amount') }}">
+    <button class="btn" type="submit">{{ icon('coins') }} {{ t('make_payment') }}</button>
+  </form>{% else %}<p class="notice" style="margin:8px 0">{{ t('loan_paid_off') }}</p>{% endif %}
+  <p class="small" style="margin:8px 0 0"><a class="btn ghost small" href="/applications/{{ n.app.id }}/schedule.csv">{{ icon('doc') }} {{ t('download_schedule') }}</a> <a class="small" href="/applications/{{ n.app.id }}">{{ t('view_schedule') }}</a></p>
+</div>
 {% endfor %}
+<div class="card calc" data-calc>
+  <p class="eyebrow">{{ icon('calc') }} {{ t('calc_title') }}</p>
+  <p class="small muted" style="margin-top:0">{{ t('calc_sub') }}</p>
+  <div class="grid g2">
+    <div class="field"><label>{{ t('calc_amount') }} ({{ cur_symbol }})</label><input type="text" inputmode="decimal" data-c="amt" value="{{ 2500000|in_cur }}"></div>
+    <div class="field"><label>{{ t('calc_rate') }}</label><input type="number" step="0.1" min="0" max="40" data-c="rate" value="7"></div>
+    <div class="field"><label>{{ t('calc_months') }}</label><input type="number" min="1" max="240" data-c="months" value="60"></div>
+    <div class="field"><label>{{ t('calc_moratorium') }}</label><input type="number" min="0" max="24" data-c="mor" value="0"></div>
+  </div>
+  <div class="lgrid"><div><small>{{ t('calc_monthly') }}</small><b data-o="monthly"></b></div><div><small>{{ t('calc_total') }}</small><b data-o="total"></b></div><div><small>{{ t('calc_interest') }}</small><b data-o="interest"></b></div></div>
+  <p class="small muted" data-o="mornote" style="margin:6px 0"></p>
+  <a class="btn ghost small" href="#" data-o="csv" download="repayment-schedule.csv">{{ icon('doc') }} {{ t('download_schedule') }}</a>
+</div>
 </div>
 </div>
 <div class="card"><p class="eyebrow">Activity</p>
