@@ -63,7 +63,7 @@ def match(p: dict, rules: RulePack) -> list[dict]:
             "moratorium_months": prog.get("moratorium_months", 0), "guarantee_pct": prog.get("guarantee_pct", 0),
             "indicative": prog.get("indicative", []), "delivered_by": prog.get("delivered_by", []),
             "same_day_capable": prog.get("same_day_capable", False),
-            "documents": prog.get("documents", []), "sources": prog["sources"],
+            "documents": prog.get("documents", []), "sources": prog["sources"], "apply_url": prog.get("apply_url") or prog["sources"][0],
             "last_verified": prog["last_verified"],
             "can_apply_here": prog["kind"] == "loan" and prog.get("same_day_capable", False),
             "cost": true_cost(offer, prog) if prog["kind"] == "loan" else None,
@@ -77,6 +77,7 @@ def split(matches: list[dict]) -> dict:
     fits = [m for m in matches if m["status"] != "not_eligible"]
     return {
         "financing": [m for m in fits if m["kind"] in FINANCE_KINDS],
-        "support": [m for m in fits if m["kind"] in SUPPORT_KINDS],
+        "grants": [m for m in fits if m["kind"] == "grant"],
+        "support": [m for m in fits if m["kind"] in SUPPORT_KINDS and m["kind"] != "grant"],
         "not_eligible": [m for m in matches if m["status"] == "not_eligible"],
     }

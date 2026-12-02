@@ -248,10 +248,12 @@ programmes:
     agency: MIIC
     kind: grant
     summary: >-
-      Up to J$100,000 for self-employed people whose tools, equipment or stock were damaged
-      or lost in Hurricane Melissa. Apply at payout.gov.jm, RADA or JBDC offices; paid via WiPay.
+      Up to J$100,000 for self-employed tradespeople whose tools, equipment or stock were damaged
+      or lost in Hurricane Melissa. Part of MIIC's J$500M MSME Restoration Grant Programme. Apply online,
+      or at RADA or JBDC offices; MIIC pays approved suppliers for you.
     amount_max: 100000
-    purposes: [any]
+    purposes: [rebuild, equipment, restock]
+    apply_url: https://melissabizrelief.miic.gov.jm/?page_id=200
     delivered_by: [MIIC via payout.gov.jm]
     same_day_capable: false
     conditions:
@@ -259,6 +261,7 @@ programmes:
       - {field: registration_type, op: in, value: [sole_trader, unregistered], reason: "For self-employed individuals"}
     documents: [Photo ID, TRN, Photos of damage]
     sources:
+      - https://melissabizrelief.miic.gov.jm/
       - https://jis.gov.jm/restoration-grant-programme-launched-to-assist-msmes-affected-by-hurricane-melissa/
     last_verified: "2026-12-02"
 
@@ -268,10 +271,12 @@ programmes:
     agency: MIIC
     kind: grant
     summary: >-
-      Up to J$350,000, depending on size and sector, to restore premises, tools and equipment
-      after Hurricane Melissa. For micro and small businesses.
+      Up to J$350,000, depending on size and sector, to repair premises or replace damaged tools and
+      equipment after Hurricane Melissa. For registered or semi-formal micro and small businesses.
+      Part of MIIC's J$500M MSME Restoration Grant Programme; MIIC pays approved suppliers for you.
     amount_max: 350000
-    purposes: [any]
+    purposes: [rebuild, equipment, premises]
+    apply_url: https://melissabizrelief.miic.gov.jm/?page_id=200
     delivered_by: [MIIC via payout.gov.jm]
     same_day_capable: false
     conditions:
@@ -280,6 +285,7 @@ programmes:
       - {field: annual_revenue, op: lte, value: 75000000, reason: "Annual turnover up to J$75M"}
     documents: [Photo ID, TRN, Business registration, Photos of damage]
     sources:
+      - https://melissabizrelief.miic.gov.jm/
       - https://jis.gov.jm/restoration-grant-programme-launched-to-assist-msmes-affected-by-hurricane-melissa/
     last_verified: "2026-12-02"
 

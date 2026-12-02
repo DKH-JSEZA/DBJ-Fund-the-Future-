@@ -29,7 +29,7 @@
   "grade": "Nivel",
   "size": "Tamaño",
   "financing": "Financiamiento que puedes solicitar",
-  "support": "Subvenciones, garantías e incentivos fiscales",
+  "support": "Garantías, incentivos fiscales y otra ayuda",
   "apply_now": "Solicitar",
   "how_to_apply": "Cómo solicitar",
   "eligible": "Calificas",
@@ -156,5 +156,9 @@
   "tile_talk": "Hablar con una persona",
   "preselect_note": "Marcamos “{x}” por usted. Responda unas preguntas rápidas y le mostraremos lo que encaja.",
   "theme_dark": "Cambiar a modo oscuro",
-  "theme_light": "Cambiar a modo claro"
+  "theme_light": "Cambiar a modo claro",
+  "grants_title": "Subvenciones: dinero que no se devuelve",
+  "grants_sub": "Revíselas primero. Son gratuitas y puede combinar una subvención con un préstamo.",
+  "no_repay": "Sin devolución",
+  "apply_grant": "Solicitar esta subvención"
 }

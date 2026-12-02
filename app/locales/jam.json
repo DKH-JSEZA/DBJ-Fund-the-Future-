@@ -30,7 +30,7 @@
   "grade": "Grade",
   "size": "Business size",
   "financing": "Loan weh yuh can apply fah",
-  "support": "Grant, guarantee an tax break",
+  "support": "Guarantee, tax break an odda help",
   "apply_now": "Apply now",
   "how_to_apply": "How fi apply",
   "eligible": "Yuh qualify",
@@ -157,5 +157,9 @@
   "tile_talk": "Talk to a real person",
   "preselect_note": "Wi tick “{x}” fi yuh. Ansa a few quick question an wi show yuh wah fit.",
   "theme_dark": "Tun pon dark mode",
-  "theme_light": "Tun pon light mode"
+  "theme_light": "Tun pon light mode",
+  "grants_title": "Grant: money yuh nuh haffi pay back",
+  "grants_sub": "Check dese first. Dem free, an yuh can tek a grant an a loan same time.",
+  "no_repay": "Nuh pay back",
+  "apply_grant": "Apply fi dis grant"
 }

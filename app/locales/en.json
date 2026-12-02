@@ -30,7 +30,7 @@
   "grade": "Grade",
   "size": "Business size",
   "financing": "Financing you can apply for",
-  "support": "Grants, guarantees and tax incentives",
+  "support": "Guarantees, tax incentives and other help",
   "apply_now": "Apply now",
   "how_to_apply": "How to apply",
   "eligible": "You qualify",
@@ -157,5 +157,9 @@
   "tile_talk": "Talk to a real person",
   "preselect_note": "We ticked “{x}” for you. Answer a few quick questions and we'll show what fits.",
   "theme_dark": "Switch to dark mode",
-  "theme_light": "Switch to light mode"
+  "theme_light": "Switch to light mode",
+  "grants_title": "Grants: money you don't pay back",
+  "grants_sub": "Check these first. They're free, and you can take a grant and a loan together.",
+  "no_repay": "No repayment",
+  "apply_grant": "Apply for this grant"
 }

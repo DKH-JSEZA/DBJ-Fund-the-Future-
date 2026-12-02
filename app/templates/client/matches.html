@@ -47,6 +47,17 @@
 
 <div class="card tiers"><p class="eyebrow">{{ icon('clock') }} {{ t('how_fast') }}</p>
 <ul class="tierlist">{% set ns = namespace(prev=0) %}{% for tr in approval_tiers %}<li class="tier-{{ tr.name }}"><b>{{ tr.label }}</b><span>{% if tr.max_jmd %}{{ t('up_to') }} {{ tr.max_jmd|jmd }}{% else %}{{ t('above') }} {{ ns.prev|jmd }}{% endif %}</span>{% if tr.auto %}<em>{{ t('auto_if_checks') }}</em>{% endif %}</li>{% if tr.max_jmd %}{% set ns.prev = tr.max_jmd %}{% endif %}{% endfor %}</ul></div>
+{% if grants %}<h2 style="margin-top:12px">{{ icon('coins') }} {{ t('grants_title') }}</h2>
+<p class="muted" style="margin-top:0">{{ t('grants_sub') }}</p>
+<div class="grid g2">{% for m in grants %}
+<div class="card grant">
+  <div class="toolbar"><span class="pill {{ 'ok' if m.status == 'eligible' else 'warn' }}">{{ t('eligible') if m.status == 'eligible' else t('likely') }}</span><span class="pill">{{ m.agency }}</span><span class="pill ok">{{ t('no_repay') }}</span></div>
+  <h3 style="margin-top:8px">{{ m.name }}</h3>
+  <p class="muted small" style="margin:0">{{ m.summary }}</p>
+  {{ terms(m) }}
+  {{ why(m) }}
+  <p style="margin:12px 0 0"><a class="btn" href="{{ m.apply_url }}" target="_blank" rel="noopener">{{ t('apply_grant') }} {{ icon('arrow') }}</a></p>
+</div>{% endfor %}</div>{% endif %}
 <h2 style="margin-top:12px">{{ t('financing') }}, {{ t('best_fit_first') }}</h2>
 {% if not financing %}<div class="card">No loans match yet. Look at the support below, or <a href="/assistant">ask an officer</a> what would help.</div>{% endif %}
 {% for m in financing %}
@@ -57,7 +68,7 @@
     <p class="muted" style="margin:0">{{ m.summary }}</p>
     {{ terms(m) }}
     {{ why(m) }}
-    <p style="margin:12px 0 0">{% if m.can_apply_here %}<a class="btn primary" href="/apply/{{ m.id }}">{{ t('apply_now') }}{% if m.suggested_amount %} · {{ m.suggested_amount|jmd_short }}{% endif %} {{ icon('arrow') }}</a>{% else %}<a class="btn ghost" href="{{ m.sources[0] }}" target="_blank" rel="noopener">{{ t('how_to_apply') }}</a>{% endif %}</p>
+    <p style="margin:12px 0 0">{% if m.can_apply_here %}<a class="btn primary" href="/apply/{{ m.id }}">{{ t('apply_now') }}{% if m.suggested_amount %} · {{ m.suggested_amount|jmd_short }}{% endif %} {{ icon('arrow') }}</a>{% else %}<a class="btn ghost" href="{{ m.apply_url }}" target="_blank" rel="noopener">{{ t('how_to_apply') }}</a>{% endif %}</p>
   </div></div>
 </div>
 {% endfor %}

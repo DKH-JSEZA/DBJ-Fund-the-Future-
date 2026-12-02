@@ -29,7 +29,7 @@
   "grade": "Note",
   "size": "Taille",
   "financing": "Financements accessibles",
-  "support": "Subventions, garanties et incitations fiscales",
+  "support": "Garanties, incitations fiscales et autres aides",
   "apply_now": "Demander",
   "how_to_apply": "Comment faire la demande",
   "eligible": "Éligible",
@@ -156,5 +156,9 @@
   "tile_talk": "Parler à une vraie personne",
   "preselect_note": "Nous avons coché « {x} » pour vous. Répondez à quelques questions et nous vous montrerons ce qui convient.",
   "theme_dark": "Passer en mode sombre",
-  "theme_light": "Passer en mode clair"
+  "theme_light": "Passer en mode clair",
+  "grants_title": "Subventions : de l'argent à ne pas rembourser",
+  "grants_sub": "Regardez-les d'abord. Elles sont gratuites et cumulables avec un prêt.",
+  "no_repay": "Sans remboursement",
+  "apply_grant": "Demander cette subvention"
 }

@@ -29,7 +29,7 @@
   "grade": "Nivo",
   "size": "Gwosè",
   "financing": "Finansman ou ka mande",
-  "support": "Sibvansyon, garanti ak avantaj taks",
+  "support": "Garanti, avantaj taks ak lòt èd",
   "apply_now": "Fè demann",
   "how_to_apply": "Kijan pou fè demann",
   "eligible": "Ou kalifye",
@@ -156,5 +156,9 @@
   "tile_talk": "Pale ak yon moun tout bon",
   "preselect_note": "Nou make « {x} » pou ou. Reponn kèk kesyon rapid epi n ap montre ou sa ki bon.",
   "theme_dark": "Pase nan mòd fènwa",
-  "theme_light": "Pase nan mòd klè"
+  "theme_light": "Pase nan mòd klè",
+  "grants_title": "Sibvansyon : lajan ou pa remèt",
+  "grants_sub": "Gade yo an premye. Yo gratis, epi ou ka pran yon sibvansyon ak yon prè ansanm.",
+  "no_repay": "Pa gen ranbousman",
+  "apply_grant": "Aplike pou sibvansyon sa a"
 }
