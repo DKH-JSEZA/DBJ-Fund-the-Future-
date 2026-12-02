@@ -59,10 +59,13 @@
 {% endfor %}</nav>{% endif %}{% endif %}
 {% block content %}{% endblock %}</div></main>
 <footer class="foot"><div class="wrap">
-  {{ t('footer_note') }}
+  <div class="safe"><p class="ft">{{ icon('shield') }} {{ t('stay_safe') }}</p>
+    <ul><li>{{ t('scam_1') }}</li><li>{{ t('scam_2') }}</li><li>{{ t('scam_3') }}</li></ul></div>
+  <div class="partners"><p class="ft">{{ icon('globe') }} {{ t('partners') }}</p><nav aria-label="{{ t('partners') }}"><a href="https://dbankjm.com" target="_blank" rel="noopener">DBJ</a><a href="https://www.miic.gov.jm" target="_blank" rel="noopener">MIIC</a><a href="https://www.eximbankja.com" target="_blank" rel="noopener">EXIM Bank</a><a href="https://www.jbdc.net" target="_blank" rel="noopener">JBDC</a><a href="https://dobusinessjamaica.com" target="_blank" rel="noopener">JAMPRO</a><a href="https://www.jseza.com" target="_blank" rel="noopener">JSEZA</a><a href="https://www.jamaicatax.gov.jm" target="_blank" rel="noopener">TAJ</a><a href="https://www.heart-nsta.org" target="_blank" rel="noopener">HEART/NSTA Trust</a><a href="https://www.jsif.org" target="_blank" rel="noopener">JSIF</a><a href="https://boj.org.jm" target="_blank" rel="noopener">Bank of Jamaica</a><a href="https://www.pioj.gov.jm" target="_blank" rel="noopener">PIOJ</a></nav></div>
+  <div class="fine">{{ t('footer_note') }}
   {% if photos.hero or photos.owner %}<div class="fx">Photos: Leon Campbell, Andrzj Brown, Josue Isai Ramos Figueroa, Virginia Johnson and Rock Staar on Unsplash; Chukwuka Prosper, AJ Collins Artistry and Kampus Production on Pexels.</div>{% endif %}
   <div class="fx">{{ t('rates') }}: {{ fx_line }}{% for n in fx_notes %} · {{ n }}{% endfor %}</div>
-  {% if user %}· <a href="/privacy">{{ t('nav_privacy') }}</a>{% endif %} · <a href="/api/docs">Open API</a>
+  {% if user %}· <a href="/privacy">{{ t('nav_privacy') }}</a>{% endif %} · <a href="/api/docs">Open API</a></div>
 </div></footer>
 </body>
 </html>

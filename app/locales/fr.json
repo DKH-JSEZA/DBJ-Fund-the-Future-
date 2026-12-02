@@ -177,5 +177,18 @@
   "jamdex_phone": "Numéro mobile du portefeuille",
   "jamdex_provider": "Portefeuille",
   "jamdex_note": "JAM-DEX est le dollar numérique de la Banque de Jamaïque. Il arrive immédiatement, sans frais d'envoi.",
-  "loc_search": "Cherchez votre adresse ou le nom de l'entreprise"
+  "loc_search": "Cherchez votre adresse ou le nom de l'entreprise",
+  "step1_sub": "3 minutes sur votre téléphone. Des chiffres approximatifs suffisent.",
+  "step2_sub": "Subventions et prêts, le meilleur d'abord, avec le coût réel.",
+  "step3_sub": "Des réponses à toute heure, ou un vrai conseiller.",
+  "step4_sub": "Petits prêts décidés le jour même, versés dans votre portefeuille.",
+  "how_title": "Comment ça marche",
+  "hb_nids": "Utiliser ma carte d'identité",
+  "hb_nids_sub": "Ajoutez votre numéro NIDS ou une photo de la carte. Aucun autre document.",
+  "hb_talk": "Parler à un conseiller",
+  "hb_talk_sub": "Demandez dans le chat et un conseiller vous rappelle le jour même.",
+  "hb_office": "Trouver un bureau partenaire",
+  "hb_office_sub": "Pas de données ni de téléphone ? Le personnel de la JBDC ou d'une coopérative vous aide.",
+  "partners": "Sites partenaires",
+  "stay_safe": "Restez prudent"
 }

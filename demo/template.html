@@ -96,7 +96,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 pre{background:var(--sand);border-radius:10px;padding:12px;font-size:13px;white-space:pre-wrap;overflow-x:auto;margin:8px 0}
 .tw{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px 10px;align-items:center}.tw input{min-height:38px}
 .tabbar{display:none}
-footer{background:var(--pri);color:#cfe3e6;border-top:4px solid var(--acc);font-size:13px}footer .in{color:inherit;max-width:1080px;margin:0 auto;padding:16px 16px 120px}footer a{color:var(--accl)}
+footer{background:#1d2c6b;color:#cfe3e6;border-top:4px solid var(--acc);font-size:13px}footer .in{color:inherit;max-width:1080px;margin:0 auto;padding:16px 16px 120px}footer a{color:var(--accl)}
 @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}.pop{animation:pop .45s ease}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
 @media (max-width:760px){
@@ -149,6 +149,43 @@ body{background:var(--bg)}
 @media (max-width:560px){.tiles .tile{background:var(--card)}.tiles .cap{position:static;border-radius:0;padding:8px;font-size:12.5px;gap:5px}.tiles .cap svg{width:15px;height:15px}.tiles .cap svg:last-child{display:none}}
 .sendway{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;padding:0;margin:0 0 12px}.sendway legend{grid-column:1/-1}.choice.way{margin:0;align-items:flex-start}.choice.way span{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.choice.way small{flex-basis:100%;color:var(--muted);font-weight:400;font-size:12.5px}.choice.way svg{width:20px;height:20px}
 @media (max-width:480px){.sendway{grid-template-columns:1fr}}
+/* How it works: a wide, four-step infographic */
+.howto{padding:22px 18px}
+.howto h2{text-align:center;margin:0 0 18px}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative}
+.flow::before{content:"";position:absolute;top:38px;left:12.5%;right:12.5%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--j-fit),var(--j-matches),var(--j-ask),var(--j-wallet));opacity:.55}
+.flow li{position:relative;text-align:center;padding:0 4px}
+.flow .bub{position:relative;z-index:1;width:78px;height:78px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--j);color:#fff;box-shadow:0 0 0 6px var(--card),0 8px 18px -8px #0007}
+.flow .bub svg{width:34px;height:34px}
+.flow .num{position:absolute;top:-4px;right:-4px;width:26px;height:26px;border-radius:50%;background:var(--card);color:var(--j);font:800 .85rem/1 var(--sans);display:grid;place-items:center;box-shadow:0 0 0 2px var(--j)}
+.flow b{display:block;font-size:1.02rem;line-height:1.25;margin-bottom:4px}
+.flow span.sub{display:block;font-size:.86rem;color:var(--muted);line-height:1.35}
+@media (max-width:700px){
+  .flow{grid-template-columns:1fr;gap:16px}
+  .flow::before{top:10px;bottom:10px;left:38px;right:auto;width:4px;height:auto;background:linear-gradient(180deg,var(--j-fit),var(--j-matches),var(--j-ask),var(--j-wallet))}
+  .flow li{display:grid;grid-template-columns:78px 1fr;gap:14px;align-items:center;text-align:left}
+  .flow .bub{margin:0}
+}
+/* Help as buttons */
+.helpbtns{margin:6px 0 16px}.helpbtns h2{display:flex;align-items:center;gap:8px;margin:0 0 10px}.helpbtns h2 svg{width:24px;height:24px}
+.hbrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hb{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);text-decoration:none;color:var(--ink);box-shadow:0 2px 0 #0001,0 8px 18px -12px #0005;transition:transform .12s,border-color .15s}
+.hb:hover,.hb:focus-visible{transform:translateY(-2px);border-color:var(--pri)}
+.hb>svg{width:26px;height:26px;flex:none;color:var(--pri)}.hb>svg:last-child{width:18px;height:18px;margin-left:auto;color:var(--acc)}
+.hb span{display:flex;flex-direction:column;gap:3px}.hb b{font-size:1rem}.hb small{color:var(--muted);font-size:.82rem;line-height:1.35}
+@media (max-width:760px){.hbrow{grid-template-columns:1fr}}
+/* Footer: security tips and partner links on the blue band */
+footer .ft{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:800;color:#fff;font-size:.95rem;letter-spacing:.02em}
+footer .ft svg{width:20px;height:20px;color:var(--accl)}
+footer .safe{padding:4px 0 14px;border-bottom:1px solid #ffffff22}
+footer .safe ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+footer .safe li{background:#ffffff12;border-radius:10px;padding:10px 12px;color:#e6e9f8;font-size:.85rem;line-height:1.4}
+footer .partners{padding:14px 0;border-bottom:1px solid #ffffff22}
+footer .partners nav{display:flex;flex-wrap:wrap;gap:8px}
+footer .partners a{display:inline-block;padding:6px 12px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff33;color:#cfe0ff;text-decoration:none;font-weight:600;font-size:.82rem}
+footer .partners a:hover{background:#ffffff26;color:#fff}
+footer .fine{padding-top:12px}
+@media (max-width:760px){footer .safe ul{grid-template-columns:1fr}}
 .notice.picked{display:flex;gap:8px;align-items:center;background:light-dark(#e4f2f2,#14352a);border:1px solid light-dark(#bfdede,#2c6b52);color:light-dark(inherit,#a8e8c6);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:600}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chips2 span{background:var(--card);border:1px solid #efdcb4;border-radius:999px;padding:4px 10px;font-size:13px}
 .locbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px}.locbox .ic{color:#C2552F}
@@ -187,7 +224,7 @@ body{background:var(--bg)}
   <div class="pickers"><button type="button" class="themebtn" id="themebtn" aria-label="Dark mode"></button><label class="pick"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><select id="langsel" aria-label="Language"></select></label><label class="pick"><select id="cursel" aria-label="Currency"></select></label></div>
 </div></header>
 <main id="app"><p>Loading…</p></main>
-<footer><div class="in"><div id="fxline" style="margin-bottom:6px;font-weight:600"></div><div class="credit">Photos: Leon Campbell, Andrzj Brown, Josue Isai Ramos Figueroa, Virginia Johnson and Rock Staar on Unsplash; Chukwuka Prosper, AJ Collins Artistry and Kampus Production on Pexels.</div>Programme terms come from public DBJ, MIIC, EXIM, TAJ, JSEZA, JAMPRO and JBDC sources, checked 2 December 2026; terms marked indicative must be confirmed with the lender. This demo mirrors the open-source app's screens and rules in your browser. The repo app stores data in a database with real accounts and carries the bank's colours.</div></footer>
+<footer><div class="in"><div id="footsafe"></div><div class="partners"><p class="ft"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg> <span id="ptitle">Partner sites</span></p><nav><a href="https://dbankjm.com" target="_blank" rel="noopener">DBJ</a><a href="https://www.miic.gov.jm" target="_blank" rel="noopener">MIIC</a><a href="https://www.eximbankja.com" target="_blank" rel="noopener">EXIM Bank</a><a href="https://www.jbdc.net" target="_blank" rel="noopener">JBDC</a><a href="https://dobusinessjamaica.com" target="_blank" rel="noopener">JAMPRO</a><a href="https://www.jseza.com" target="_blank" rel="noopener">JSEZA</a><a href="https://www.jamaicatax.gov.jm" target="_blank" rel="noopener">TAJ</a><a href="https://www.heart-nsta.org" target="_blank" rel="noopener">HEART/NSTA Trust</a><a href="https://www.jsif.org" target="_blank" rel="noopener">JSIF</a><a href="https://boj.org.jm" target="_blank" rel="noopener">Bank of Jamaica</a><a href="https://www.pioj.gov.jm" target="_blank" rel="noopener">PIOJ</a></nav></div><div id="fxline" style="margin-bottom:6px;font-weight:600"></div><div class="credit">Photos: Leon Campbell, Andrzj Brown, Josue Isai Ramos Figueroa, Virginia Johnson and Rock Staar on Unsplash; Chukwuka Prosper, AJ Collins Artistry and Kampus Production on Pexels.</div>Programme terms come from public DBJ, MIIC, EXIM, TAJ, JSEZA, JAMPRO and JBDC sources, checked 2 December 2026; terms marked indicative must be confirmed with the lender. This demo mirrors the open-source app's screens and rules in your browser. The repo app stores data in a database with real accounts and carries the bank's colours.</div></footer>
 <nav class="tabbar" id="tabs" aria-label="Main"></nav>
 <div id="toast" class="toast" hidden></div>
 <script>
@@ -329,6 +366,7 @@ function chrome(view) {
   $("#nav").innerHTML = (client && !S.account ? [["account",t("nav_register")]] : client ? CLIENT_NAV() : OFFICER_NAV()).map(([k,l]) => `<a href="#${k}" class="${view===k?"on":""}">${esc(l)}</a>`).join("");
   $("#tabs").className = "tabbar" + (client && S.account ? " show" : "");
   $("#tabs").innerHTML = CLIENT_NAV().map(([k,l]) => `<a href="#${k}" class="${view===k?"on":""}">${svg(k)}${esc(l)}</a>`).join("");
+  $("#footsafe").innerHTML = `<div class="safe"><p class="ft">${ic("shield")} ${esc(t("stay_safe"))}</p><ul><li>${esc(t("scam_1"))}</li><li>${esc(t("scam_2"))}</li><li>${esc(t("scam_3"))}</li></ul></div>`; $("#ptitle").textContent = t("partners");
   $("#r-client").classList.toggle("on", client); $("#r-officer").classList.toggle("on", !client);
   $("#gear").classList.toggle("on", view === "tweaks");
   $("#langsel").innerHTML = Object.entries(LANGS).map(([c,n]) => `<option value="${c}" ${S.cfg.lang===c?"selected":""}>${n}</option>`).join("");
@@ -366,11 +404,11 @@ V.home = () => `
 <!--SCENE--></section>
 <header class="sec-head"><h2>${esc(t("story_title"))}</h2><p class="muted">${esc(t("story_body"))}</p></header>
 <div class="card story"><p class="eyebrow">${esc(t("tiles_title"))}</p><div class="illus tiles many">${TILES().map(([img,cap,i,href])=>`<a class="tile" href="#${href}"><img src="${img}" alt="" width="240" height="200"><span class="cap">${ic(i)} ${esc(t(cap))} ${ic("arrow")}</span></a>`).join("")}</div></div>
-<div class="grid"><div class="card"><p class="eyebrow">How it works</p><ol class="steps"><li>${esc(t("step1"))}</li><li>${esc(t("step2"))}</li><li>${esc(t("step3"))}</li><li>${esc(t("step4"))}</li></ol></div>
-<div class="card sand"><p class="eyebrow">Test bench</p><h3>Walk Marcia's path, then change the rules</h3><p class="muted">Marcia, a baker in Santa Cruz, St. Elizabeth, lost her roof and her biggest oven to Hurricane Melissa. Her answers are pre-filled. Open <a href="#tweaks">⚙ Tweaks</a> to change approval rules, scoring and ranking weights, colours, language and currency, and watch the journey change.</p>
-<button class="btn ghost" data-act="reset">Start the demo over</button></div></div>
-<div class="grid"><div class="card"><p class="eyebrow">${ic("headset")} ${esc(t("help_title"))}</p><ul class="small"><li>${esc(t("help_1"))}</li><li>${esc(t("help_2"))}</li><li>${esc(t("help_3"))}</li></ul></div>
-<div class="card"><p class="eyebrow">${ic("shield")} ${esc(t("scam_title"))}</p><ul class="small"><li>${esc(t("scam_1"))}</li><li>${esc(t("scam_2"))}</li><li>${esc(t("scam_3"))}</li></ul></div></div>`;
+<section class="card howto"><h2>${esc(t("how_title"))}</h2><ol class="flow">${[["fit","store"],["matches","star"],["ask","chat"],["wallet","wallet"]].map(([k,i],n)=>`<li class="j-${k}"><span class="bub">${ic(i)}<span class="num">${n+1}</span></span><div><b>${esc(t("step"+(n+1)))}</b><span class="sub">${esc(t("step"+(n+1)+"_sub"))}</span></div></li>`).join("")}</ol></section>
+<section class="helpbtns"><h2>${ic("headset")} ${esc(t("help_title"))}</h2><div class="hbrow">
+<a class="hb" href="#${S.account?"business":"account"}">${ic("id")}<span><b>${esc(t("hb_nids"))}</b><small>${esc(t("hb_nids_sub"))}</small></span>${ic("arrow")}</a>
+<a class="hb" href="#ask">${ic("chat")}<span><b>${esc(t("hb_talk"))}</b><small>${esc(t("hb_talk_sub"))}</small></span>${ic("arrow")}</a>
+<a class="hb" href="https://www.google.com/maps/search/?api=1&query=JBDC+or+credit+union+near+me" target="_blank" rel="noopener">${ic("pin")}<span><b>${esc(t("hb_office"))}</b><small>${esc(t("hb_office_sub"))}</small></span>${ic("arrow")}</a></div></section>`;
 
 V.account = () => `${track("account")}<div class="card" style="max-width:520px;margin:0 auto"><p class="eyebrow">Step 1 of 4</p><h1>${esc(t("nav_register"))}</h1><p class="muted">Your account keeps your business profile, applications and wallet in one place.</p>
 <form id="acctform"><div id="acerr"></div>${fld("full_name",esc(t("full_name")),`<input type="text" id="full_name" name="full_name" value="Marcia Thompson" autocomplete="off">`)}

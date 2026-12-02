@@ -269,3 +269,42 @@ html[data-theme=dark] .hero .btn.ghost{background:transparent;color:#fff;border:
 @media (max-width:480px){.sendway{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 .gsearch{margin:0 0 8px}.gsearch input,.gsearch gmp-place-autocomplete{width:100%}
+
+/* How it works: a wide, four-step infographic */
+.howto{padding:22px 18px}
+.howto h2{text-align:center;margin:0 0 18px}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative}
+.flow::before{content:"";position:absolute;top:38px;left:12.5%;right:12.5%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--j-fit),var(--j-matches),var(--j-ask),var(--j-wallet));opacity:.55}
+.flow li{position:relative;text-align:center;padding:0 4px}
+.flow .bub{position:relative;z-index:1;width:78px;height:78px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--j);color:#fff;box-shadow:0 0 0 6px var(--card),0 8px 18px -8px #0007}
+.flow .bub svg{width:34px;height:34px}
+.flow .num{position:absolute;top:-4px;right:-4px;width:26px;height:26px;border-radius:50%;background:var(--card);color:var(--j);font:800 .85rem/1 var(--sans);display:grid;place-items:center;box-shadow:0 0 0 2px var(--j)}
+.flow b{display:block;font-size:1.02rem;line-height:1.25;margin-bottom:4px}
+.flow span.sub{display:block;font-size:.86rem;color:var(--muted);line-height:1.35}
+@media (max-width:700px){
+  .flow{grid-template-columns:1fr;gap:16px}
+  .flow::before{top:10px;bottom:10px;left:38px;right:auto;width:4px;height:auto;background:linear-gradient(180deg,var(--j-fit),var(--j-matches),var(--j-ask),var(--j-wallet))}
+  .flow li{display:grid;grid-template-columns:78px 1fr;gap:14px;align-items:center;text-align:left}
+  .flow .bub{margin:0}
+}
+
+/* Help as buttons */
+.helpbtns{margin:6px 0 16px}.helpbtns h2{display:flex;align-items:center;gap:8px;margin:0 0 10px}.helpbtns h2 svg{width:24px;height:24px}
+.hbrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hb{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);text-decoration:none;color:var(--ink);box-shadow:0 2px 0 #0001,0 8px 18px -12px #0005;transition:transform .12s,border-color .15s}
+.hb:hover,.hb:focus-visible{transform:translateY(-2px);border-color:var(--navy)}
+.hb>svg{width:26px;height:26px;flex:none;color:var(--navy)}.hb>svg:last-child{width:18px;height:18px;margin-left:auto;color:var(--gold)}
+.hb span{display:flex;flex-direction:column;gap:3px}.hb b{font-size:1rem}.hb small{color:var(--muted);font-size:.82rem;line-height:1.35}
+@media (max-width:760px){.hbrow{grid-template-columns:1fr}}
+/* Footer: security tips and partner links on the blue band */
+.foot .ft{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:800;color:#fff;font-size:.95rem;letter-spacing:.02em}
+.foot .ft svg{width:20px;height:20px;color:var(--gold-light)}
+.foot .safe{padding:4px 0 14px;border-bottom:1px solid #ffffff22}
+.foot .safe ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.foot .safe li{background:#ffffff12;border-radius:10px;padding:10px 12px;color:#e6e9f8;font-size:.85rem;line-height:1.4}
+.foot .partners{padding:14px 0;border-bottom:1px solid #ffffff22}
+.foot .partners nav{display:flex;flex-wrap:wrap;gap:8px}
+.foot .partners a{display:inline-block;padding:6px 12px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff33;color:#cfe0ff;text-decoration:none;font-weight:600;font-size:.82rem}
+.foot .partners a:hover{background:#ffffff26;color:#fff}
+.foot .fine{padding-top:12px}
+@media (max-width:760px){.foot .safe ul{grid-template-columns:1fr}}

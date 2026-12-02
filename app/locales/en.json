@@ -178,5 +178,18 @@
   "jamdex_phone": "Mobile number linked to the wallet",
   "jamdex_provider": "Wallet",
   "jamdex_note": "JAM-DEX is Jamaica's digital dollar from the Bank of Jamaica. It arrives straight away and there's no fee to send it.",
-  "loc_search": "Search for your address or business name"
+  "loc_search": "Search for your address or business name",
+  "step1_sub": "3 minutes on your phone. Rough figures are fine.",
+  "step2_sub": "Grants and loans, best fit first, with the true cost.",
+  "step3_sub": "Get answers any time, or chat with a real officer.",
+  "step4_sub": "Smaller loans decided the same day, paid into your wallet.",
+  "how_title": "How it works",
+  "hb_nids": "Use my National ID",
+  "hb_nids_sub": "Add your NIDS number or card photo. No other documents needed.",
+  "hb_talk": "Talk to an officer",
+  "hb_talk_sub": "Ask in the chat and an officer calls you back the same day.",
+  "hb_office": "Find a partner office",
+  "hb_office_sub": "No data or phone? Staff at JBDC or a credit union can help you fill it in.",
+  "partners": "Partner sites",
+  "stay_safe": "Stay safe"
 }

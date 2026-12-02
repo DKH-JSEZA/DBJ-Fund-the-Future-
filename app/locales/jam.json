@@ -178,5 +178,18 @@
   "jamdex_phone": "Phone number fi di wallet",
   "jamdex_provider": "Wallet",
   "jamdex_note": "JAM-DEX a Jamaica digital dollar from Bank of Jamaica. It reach one time an it free fi sen.",
-  "loc_search": "Search fi yuh address or business name"
+  "loc_search": "Search fi yuh address or business name",
+  "step1_sub": "3 minute pon yuh phone. Rough figure good enough.",
+  "step2_sub": "Grant an loan, di bes one first, wid di real cost.",
+  "step3_sub": "Get ansa anytime, or chat wid a real officer.",
+  "step4_sub": "Small loan decide di same day, money reach yuh wallet.",
+  "how_title": "How it work",
+  "hb_nids": "Use mi National ID",
+  "hb_nids_sub": "Put in yuh NIDS number or card picture. Yuh nuh need no odda paper.",
+  "hb_talk": "Talk to a officer",
+  "hb_talk_sub": "Ask inna di chat an a officer call yuh back di same day.",
+  "hb_office": "Find a partner office",
+  "hb_office_sub": "No data or phone? Staff a JBDC or a credit union can help yuh fill it out.",
+  "partners": "Partner site dem",
+  "stay_safe": "Stay safe"
 }

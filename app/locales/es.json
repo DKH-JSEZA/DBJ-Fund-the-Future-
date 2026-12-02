@@ -177,5 +177,18 @@
   "jamdex_phone": "Número móvil de la billetera",
   "jamdex_provider": "Billetera",
   "jamdex_note": "JAM-DEX es el dólar digital de Jamaica del Banco de Jamaica. Llega al instante y enviarlo no cuesta nada.",
-  "loc_search": "Busque su dirección o el nombre del negocio"
+  "loc_search": "Busque su dirección o el nombre del negocio",
+  "step1_sub": "3 minutos en su teléfono. Las cifras aproximadas sirven.",
+  "step2_sub": "Subvenciones y préstamos, lo mejor primero, con el costo real.",
+  "step3_sub": "Respuestas en cualquier momento, o hable con un oficial.",
+  "step4_sub": "Préstamos pequeños decididos el mismo día, pagados en su billetera.",
+  "how_title": "Cómo funciona",
+  "hb_nids": "Usar mi cédula nacional",
+  "hb_nids_sub": "Agregue su número NIDS o foto de la tarjeta. No necesita otros documentos.",
+  "hb_talk": "Hablar con un oficial",
+  "hb_talk_sub": "Pregunte en el chat y un oficial le llama el mismo día.",
+  "hb_office": "Buscar una oficina asociada",
+  "hb_office_sub": "¿Sin datos o teléfono? El personal de JBDC o de una cooperativa le ayuda.",
+  "partners": "Sitios de socios",
+  "stay_safe": "Manténgase seguro"
 }

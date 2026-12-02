@@ -43,13 +43,13 @@
 {% endif %}{% endfor %}
 </div>
 </div>
-<div class="grid g2">
-  <div class="card">
-    <p class="eyebrow">How it works</p>
-    <ol class="steps">
-      <li>{{ t('step1') }}</li><li>{{ t('step2') }}</li><li>{{ t('step3') }}</li><li>{{ t('step4') }}</li>
-    </ol>
-  </div>
+<section class="card howto"><h2>{{ t('how_title') }}</h2>
+<ol class="flow">
+{% for key, ic, n in [('fit','store',1),('matches','star',2),('ask','chat',3),('wallet','wallet',4)] %}
+  <li class="j-{{ key }}"><span class="bub">{{ icon(ic) }}<span class="num">{{ n }}</span></span><div><b>{{ t('step' ~ n) }}</b><span class="sub">{{ t('step' ~ n ~ '_sub') }}</span></div></li>
+{% endfor %}
+</ol></section>
+<div class="grid">
   <div class="card sand">
     <p class="eyebrow">One door, many programmes</p>
     <h3>DBJ, MIIC, EXIM Bank, TAJ, JSEZA, JAMPRO and JBDC in one place</h3>
@@ -57,14 +57,10 @@
     <p class="small muted">Takes about 3 minutes. Light pages that work on any phone and a weak signal.</p>
   </div>
 </div>
-<div class="grid g2">
-  <div class="card">
-    <p class="eyebrow">{{ t('help_title') }}</p>
-    <ul class="small"><li>{{ t('help_1') }}</li><li>{{ t('help_2') }}</li><li>{{ t('help_3') }}</li></ul>
-  </div>
-  <div class="card">
-    <p class="eyebrow">{{ t('scam_title') }}</p>
-    <ul class="small"><li>{{ t('scam_1') }}</li><li>{{ t('scam_2') }}</li><li>{{ t('scam_3') }}</li></ul>
-  </div>
-</div>
+<section class="helpbtns"><h2>{{ icon('headset') }} {{ t('help_title') }}</h2>
+<div class="hbrow">
+  <a class="hb" href="{{ '/business' if user else '/register' }}">{{ icon('id') }}<span><b>{{ t('hb_nids') }}</b><small>{{ t('hb_nids_sub') }}</small></span>{{ icon('arrow') }}</a>
+  <a class="hb" href="{{ '/assistant' if user else '/login?next=/assistant' }}">{{ icon('chat') }}<span><b>{{ t('hb_talk') }}</b><small>{{ t('hb_talk_sub') }}</small></span>{{ icon('arrow') }}</a>
+  <a class="hb" href="https://www.google.com/maps/search/?api=1&query=JBDC+or+credit+union+near+me" target="_blank" rel="noopener">{{ icon('pin') }}<span><b>{{ t('hb_office') }}</b><small>{{ t('hb_office_sub') }}</small></span>{{ icon('arrow') }}</a>
+</div></section>
 {% endblock %}
