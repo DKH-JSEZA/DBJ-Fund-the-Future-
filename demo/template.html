@@ -144,6 +144,10 @@ body{background:var(--bg)}
 .jmap{width:100%;height:auto;display:block;cursor:crosshair;border-radius:12px}
 .askhead{display:flex;gap:12px;align-items:stretch}.askhead .jhead{flex:1}.askart{width:120px;height:auto;border-radius:14px}
 @media (max-width:520px){.askart{display:none}}
+.chipset{border:0;padding:0;margin:10px 0}.chipset legend{font-weight:600;margin-bottom:8px}
+.chip{display:inline-flex;margin:0 6px 8px 0;cursor:pointer}.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;background:var(--card);min-height:44px}
+.chip input:checked+span{background:var(--j,var(--pri));border-color:var(--j,var(--pri));color:#fff}.chip input:focus-visible+span{outline:3px solid #F2B544;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -186,11 +190,11 @@ const DEFAULT_CFG = () => ({
   rank: {purpose:30, amount:20, cost:15, speed:15, priority:10, certainty:10},
   theme: {pri:"#14505C", acc:"#C26A2B", rad:12, fs:16}, lang: "en", cur: D.fx.default || "USD"
 });
-const MARCIA = {name:"Sweet Bread Corner Bakery",sector:"agro_processing",parish:"St. Elizabeth",registration_type:"sole_trader",business_model:"b2c",years_operating:6,employees:4,annual_revenue:9600000,monthly_inflow:850000,monthly_outflow:560000,existing_debt_monthly:0,collateral_value:300000,credit_history:"limited",tax_compliant:true,jamaican_owned_pct:100,women_owned:true,youth_owned:false,exporter:false,digital_payments:true,hurricane_affected:true,damage_estimate:3200000,funding_need:2500000,funding_purpose:"rebuild",nids_status:"none",nids_method:"",nin_last:""};
+const MARCIA = {name:"Sweet Bread Corner Bakery",sector:"agro_processing",parish:"St. Elizabeth",registration_type:"sole_trader",business_model:"b2c",years_operating:6,employees:4,annual_revenue:9600000,monthly_inflow:850000,monthly_outflow:560000,existing_debt_monthly:0,collateral_value:300000,credit_history:"limited",tax_compliant:true,jamaican_owned_pct:100,women_owned:true,youth_owned:false,exporter:false,digital_payments:true,hurricane_affected:true,damage_estimate:3200000,funding_need:2500000,funding_purpose:"rebuild",funding_purposes:["rebuild","equipment"],nids_status:"none",nids_method:"",nin_last:""};
 const fresh = (cfg) => ({fitStep:0,role:"client",account:null,biz:{...MARCIA},saved:false,apps:[],ledger:[],chat:[],esc:null,cfg:cfg||DEFAULT_CFG()});
 let S;
-try { S = JSON.parse(localStorage.getItem("dbj-demo-v4")) || fresh(); S.cfg = {...DEFAULT_CFG(), ...S.cfg}; } catch { S = fresh(); }
-const save = () => { try { localStorage.setItem("dbj-demo-v4", JSON.stringify(S)); } catch {} };
+try { S = JSON.parse(localStorage.getItem("dbj-demo-v5")) || fresh(); S.cfg = {...DEFAULT_CFG(), ...S.cfg}; } catch { S = fresh(); }
+const save = () => { try { localStorage.setItem("dbj-demo-v5", JSON.stringify(S)); } catch {} };
 const t = k => (D.locales[S.cfg.lang] || {})[k] || D.locales.en[k] || k;
 
 /* ---------------- Fit (mirrors app/services/fit.py) ---------------- */
@@ -199,7 +203,7 @@ function sizeClass(emp, rev) { const o = SC.size_classes.map(c => c.name);
   return o.indexOf(a) > o.indexOf(b) ? a : b; }
 function profile(b) { return {...b, size_class:sizeClass(b.employees,b.annual_revenue), registered:b.registration_type!=="unregistered",
   exporter:b.exporter||b.business_model==="export", export_interest:b.exporter||["export","b2b","mixed"].includes(b.business_model),
-  has_existing_debt:b.existing_debt_monthly>0, has_collateral_gap:b.collateral_value<b.funding_need}; }
+  has_existing_debt:b.existing_debt_monthly>0, funding_purposes:b.funding_purposes||[b.funding_purpose], has_collateral_gap:b.collateral_value<b.funding_need}; }
 const pmt = (p, rate, n) => { const r = rate/1200; return n <= 0 ? p : r ? p*r/(1-(1+r)**-n) : p/n; };
 function dscr(p, amt, rate, n) { const free = p.monthly_inflow - p.monthly_outflow - p.existing_debt_monthly; const pay = amt > 0 ? pmt(amt, rate, n) : 0;
   return pay <= 0 ? [free > 0 ? 99 : 0, 0] : [free/pay, pay]; }
@@ -227,7 +231,7 @@ function assess(p) {
 }
 
 /* ---------------- Matching (mirrors app/rules/engine.py + matching.py) ---------------- */
-const OPS = {eq:(a,b)=>a===b,ne:(a,b)=>a!==b,in:(a,b)=>b.includes(a),not_in:(a,b)=>!b.includes(a),lt:(a,b)=>a<b,lte:(a,b)=>a<=b,gt:(a,b)=>a>b,gte:(a,b)=>a>=b,is_true:a=>!!a,is_false:a=>!a};
+const OPS = {any_in:(a,b)=>[].concat(a||[]).some(x=>b.includes(x)),eq:(a,b)=>a===b,ne:(a,b)=>a!==b,in:(a,b)=>b.includes(a),not_in:(a,b)=>!b.includes(a),lt:(a,b)=>a<b,lte:(a,b)=>a<=b,gt:(a,b)=>a>b,gte:(a,b)=>a>=b,is_true:a=>!!a,is_false:a=>!a};
 function match(p) {
   const R = S.cfg.rank;
   const out = D.programmes.map(g => {
@@ -236,7 +240,7 @@ function match(p) {
     const status = unmet.length ? "no" : soft.length ? "likely" : "eligible";
     let score = 0, parts = {};
     if (status !== "no") {
-      const pu = (g.purposes||[]).includes(p.funding_purpose) ? 1 : (g.purposes||[]).includes("any") ? .6 : .2;
+      const pu = (g.purposes||[]).some(x => p.funding_purposes.includes(x)) ? 1 : (g.purposes||[]).includes("any") ? .6 : .2;
       const am = !g.amount_max || p.funding_need <= 0 ? .6 : p.funding_need < (g.amount_min||0) ? .3 : Math.min(1, g.amount_max/p.funding_need);
       const cost = g.kind !== "loan" ? 1 : g.rate_pct == null ? .5 : Math.max(0, 1 - (g.rate_pct - 5)/20);
       parts = {purpose:R.purpose*pu, amount:R.amount*am, cost:R.cost*cost, speed:R.speed*(g.same_day_capable ? 1 : .3), "priority sector":R.priority*((g.priority_sectors||[]).includes(p.sector) ? 1 : .5), certainty:R.certainty*((status==="eligible" ? 1 : .6) - (g.indicative ? .1 : 0))};
@@ -359,6 +363,9 @@ function checklist(p) { const free = p.monthly_inflow - p.monthly_outflow - p.ex
   [p.tax_compliant,"Taxes up to date","A Tax Compliance Letter from TAJ speeds up approval."],
   [free > 0,"More money coming in than going out","Lenders check you can afford the repayment from what is left each month."],
   [p.digital_payments,"Sales paid by card, bank or mobile money","Digital payments build a record lenders can see, even if you mostly use cash today."]]; }
+const PICONS = {rebuild:"hammer",equipment:"calc",training:"help",receivables:"doc",working_capital:"coins",restock:"store",expansion:"arrow",refinance:"back",premises:"store",digitisation:"phone",energy:"sun",payroll:"wallet",other:"star"};
+const purposeChips = () => { const picked = S.biz.funding_purposes || [S.biz.funding_purpose];
+  return `<fieldset class="chipset"><legend>${esc(t("q_for"))} <span class="hint">${esc(t("pick_all"))}</span></legend>${Object.entries(ref.purposes).map(([k,v]) => `<label class="chip"><input type="checkbox" name="funding_purposes" value="${k}" ${picked.includes(k)?"checked":""}><span>${ic(PICONS[k]||"star")} ${esc(v)}</span></label>`).join("")}</fieldset>`; };
 const JOURNEY = {business:["fit","store",1], matches:["matches","star",2], ask:["ask","chat",3], apps:["apply","doc",4], wallet:["wallet","wallet",5]};
 const jhead = (view, title, sub="") => { const [k, i, n] = JOURNEY[view]; return `<div class="jhead j-${k}"><span class="jicon">${ic(i)}</span><div><p class="jstep">${esc(t("step_of").replace("{n}", n).replace("{total}", 5))}</p><h1>${esc(title)}</h1>${sub?`<p class="muted jsub">${esc(sub)}</p>`:""}</div></div>`; };
 const greeting = () => { const h = new Date().getHours(); return t(h < 12 ? "greet_morning" : h < 17 ? "greet_afternoon" : "greet_evening"); };
@@ -404,8 +411,8 @@ ${why(t("why_money"))}
 ${choices("credit_history",ref.credit_history,b.credit_history,esc(t("q_borrowed")))}
 ${chk("tax_compliant",esc(t("q_tax")))}${chk("digital_payments",esc(t("q_digital")))}
 <div class="stepnav"><button class="btn ghost" type="button" data-act="fback">${ic("back")} ${esc(t("back"))}</button><button class="btn" type="button" data-act="fnext">${esc(t("next_need"))} ${ic("arrow")}</button></div></section>
-<section class="card j-fit" ${on(2)}><h2>${ic("hammer")} 3. ${esc(t("fit_s3"))}</h2><div class="grid">${num("funding_need",esc(t("q_need")))}${fld("funding_purpose",esc(t("q_for")),sel("funding_purpose",ref.purposes,b.funding_purpose))}</div>
-${chk("hurricane_affected",esc(t("q_hurricane")))}${b.hurricane_affected?num("damage_estimate",esc(t("q_damage"))):""}
+<section class="card j-fit" ${on(2)}><h2>${ic("hammer")} 3. ${esc(t("fit_s3"))}</h2><div class="grid">${num("funding_need",esc(t("q_need")))}</div>
+${purposeChips()}${chk("hurricane_affected",esc(t("q_hurricane")))}${b.hurricane_affected?num("damage_estimate",esc(t("q_damage"))):""}
 <p class="small">${esc(t("tick_any"))}</p>
 ${chk("women_owned",esc(t("q_women")))}${chk("youth_owned",esc(t("q_youth")))}${chk("exporter",esc(t("q_export")))}
 <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">${esc(t("more_detail"))}</summary>
@@ -579,8 +586,9 @@ function escalate() { S.esc = "open"; S.chat.push({role:"system", text:"A DBJ fa
 const numOf = v => Math.max(0, +String(v).replace(/[,$J\s]/g,"") || 0);
 const TEXT_FIELDS = ["name","sector","parish","registration_type","business_model","credit_history","funding_purpose","location_note"];
 function readFit(f) { const fd = new FormData(f), b = S.biz;
-  for (const [k, v] of fd) { if (k === "nin" || k === "card") continue; b[k] = TEXT_FIELDS.includes(k) ? v : MONEY.includes(k) ? (numOf(v) === Math.round(fromJMD(b[k])) ? b[k] : Math.round(toJMD(numOf(v)))) : k === "location_lat" || k === "location_lng" ? (v === "" ? null : +v) : numOf(v); }
+  for (const [k, v] of fd) { if (k === "nin" || k === "card" || k === "funding_purposes") continue; b[k] = TEXT_FIELDS.includes(k) ? v : MONEY.includes(k) ? (numOf(v) === Math.round(fromJMD(b[k])) ? b[k] : Math.round(toJMD(numOf(v)))) : k === "location_lat" || k === "location_lng" ? (v === "" ? null : +v) : numOf(v); }
   for (const k of ["tax_compliant","digital_payments","women_owned","youth_owned","exporter","hurricane_affected"]) if (f.querySelector(`[name=${k}]`)) b[k] = fd.get(k) === "on";
+  if (f.querySelector("[name=funding_purposes]")) { const fp = fd.getAll("funding_purposes"); if (!fp.length) { $("#ferr").innerHTML = `<div class="errs">Choose at least one thing the money is for.</div>`; return false; } b.funding_purposes = fp; b.funding_purpose = fp[0]; }
   if (!b.annual_revenue && b.monthly_inflow) b.annual_revenue = b.monthly_inflow * 12;
   const nin = String(fd.get("nin") || "").replace(/[\s-]/g, ""), card = fd.get("card");
   if (nin) { if (!/^[0-9]{9,12}$/.test(nin)) { $("#ferr").innerHTML = `<div class="errs">Your National ID number should be digits only, as printed on your NIDS card.</div>`; return false; }

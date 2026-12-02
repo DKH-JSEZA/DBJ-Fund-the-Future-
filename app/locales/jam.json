@@ -88,7 +88,7 @@
   "q_tax": "Mi tax dem up to date (or mi have Tax Compliance Letter)",
   "q_digital": "Customer can pay mi wid card, bank transfer or mobile money",
   "q_need": "How much yuh need?",
-  "q_for": "Wah it fah?",
+  "q_for": "Wah di money fah?",
   "q_hurricane": "Hurricane Melissa mash up or disrupt mi business",
   "q_damage": "Roughly how much di damage cost",
   "tick_any": "Tick any weh fit yuh. Some programme set aside fi dese owner.",
@@ -137,5 +137,6 @@
   "loc_outside": "Dat deh spot nuh inna Jamaica. Touch di island.",
   "illus_owner": "Owner like Marcia",
   "illus_rebuild": "A build back afta Melissa",
-  "illus_support": "Real people fi help yuh"
+  "illus_support": "Real people fi help yuh",
+  "pick_all": "tick all weh fit"
 }

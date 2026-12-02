@@ -88,7 +88,7 @@
   "q_tax": "My taxes are up to date (or I have a Tax Compliance Letter)",
   "q_digital": "Customers can pay me by card, bank transfer or mobile money",
   "q_need": "How much do you need?",
-  "q_for": "What is it for?",
+  "q_for": "What is the money for?",
   "q_hurricane": "Hurricane Melissa damaged or disrupted my business",
   "q_damage": "Rough cost of the damage",
   "tick_any": "Tick any that apply. Some programmes are set aside for these owners.",
@@ -137,5 +137,6 @@
   "loc_outside": "That spot is outside Jamaica. Tap the island.",
   "illus_owner": "Owners like Marcia",
   "illus_rebuild": "Rebuilding after Melissa",
-  "illus_support": "Real people to help you"
+  "illus_support": "Real people to help you",
+  "pick_all": "tick all that apply"
 }

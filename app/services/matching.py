@@ -13,7 +13,8 @@ SUPPORT_KINDS = ("grant", "guarantee", "incentive", "support")
 
 def _rank(p: dict, prog: dict, status: str) -> tuple[float, dict]:
     purposes = prog.get("purposes", [])
-    purpose = 1.0 if p["funding_purpose"] in purposes else 0.6 if "any" in purposes else 0.2
+    wanted = set(p.get("funding_purposes") or [p["funding_purpose"]])
+    purpose = 1.0 if wanted & set(purposes) else 0.6 if "any" in purposes else 0.2
     amax, amin, need = prog.get("amount_max"), prog.get("amount_min", 0), p["funding_need"]
     if not amax or need <= 0:
         amount = 0.6

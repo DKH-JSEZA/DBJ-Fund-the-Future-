@@ -62,9 +62,15 @@ async def business_save(request: Request, db: Session = Depends(get_db), user: U
     biz.name = (form.get("name") or "").strip()[:200]
     if not biz.name:
         errors.append("Enter your business name.")
+    chosen = [v for v in form.getlist("funding_purposes") if v in ref["purposes"]]
+    if not chosen and form.get("funding_purpose") in ref["purposes"]:
+        chosen = [form.get("funding_purpose")]  # older clients and the API send a single purpose
+    if not chosen:
+        errors.append("Choose at least one thing the money is for.")
+    else:
+        biz.funding_purposes, biz.funding_purpose = chosen, chosen[0]
     for key, allowed in (("sector", ref["sectors"]), ("registration_type", ref["registration_types"]),
-                         ("business_model", ref["business_models"]), ("funding_purpose", ref["purposes"]),
-                         ("credit_history", ref["credit_history"])):
+                         ("business_model", ref["business_models"]), ("credit_history", ref["credit_history"])):
         v = form.get(key)
         if v not in allowed:
             errors.append(f"Choose a valid option for {key.replace('_', ' ')}.")

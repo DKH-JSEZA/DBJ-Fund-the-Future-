@@ -76,7 +76,7 @@ def _profile_note(profile: dict | None, locale: str) -> str:
             "Non-identifying context about this client: "
             f"sector={profile['sector']}, size={profile['size_class']}, parish={profile['parish']}, "
             f"years_operating={profile['years_operating']:g}, hurricane_affected={profile['hurricane_affected']}, "
-            f"funding_purpose={profile['funding_purpose']}, funding_need_jmd={profile['funding_need']:,.0f}.")
+            f"funding_purposes={','.join(profile.get('funding_purposes') or [profile['funding_purpose']])}, funding_need_jmd={profile['funding_need']:,.0f}.")
     return " ".join(parts)
 
 

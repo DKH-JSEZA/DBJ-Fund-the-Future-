@@ -54,7 +54,7 @@ BAKER = {
     "monthly_inflow": "850000", "monthly_outflow": "560000", "existing_debt_monthly": "0",
     "credit_history": "limited", "collateral_value": "300000", "tax_compliant": "on",
     "jamaican_owned_pct": "100", "women_owned": "on", "hurricane_affected": "on",
-    "damage_estimate": "3200000", "funding_need": "2500000", "funding_purpose": "rebuild",
+    "damage_estimate": "3200000", "funding_need": "2500000", "funding_purposes": ["rebuild", "equipment"],
 }
 
 

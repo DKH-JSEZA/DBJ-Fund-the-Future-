@@ -36,6 +36,7 @@ def build_profile(b: Business, rules: RulePack) -> dict:
         "damage_estimate": from_cents(b.damage_estimate_cents),
         "funding_need": need,
         "funding_purpose": b.funding_purpose,
+        "funding_purposes": list(b.funding_purposes or [b.funding_purpose]),
         "has_existing_debt": b.existing_debt_monthly_cents > 0,
         "has_collateral_gap": collateral < need,
         "monthly_inflow": from_cents(b.monthly_inflow_cents),

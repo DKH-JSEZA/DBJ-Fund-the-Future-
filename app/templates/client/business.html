@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_ui.html" import icon, journey with context %}
+{% set purpose_icons = {'rebuild':'hammer','equipment':'calc','training':'help','receivables':'doc','working_capital':'coins','restock':'store','expansion':'arrow','refinance':'back','premises':'store','digitisation':'phone','energy':'sun','payroll':'wallet','other':'star'} %}
 {% macro why(text) %}<p class="why">{{ t('why_we_ask') }}: {{ text }}</p>{% endmacro %}
 {% macro sel(name, options, current, label, hint='') %}
 <div class="field"><label for="{{ name }}">{{ label }}{% if hint %} <span class="hint">{{ hint }}</span>{% endif %}</label>
@@ -86,10 +87,11 @@
 </section>
 
 <section class="card step" data-step="3"><h2>{{ icon('hammer') }} 3. {{ t('fit_s3') }}</h2>
-  <div class="grid g2">
-    {{ money('funding_need', t('q_need'), currency) }}
-    {{ sel('funding_purpose', ref.purposes, biz.funding_purpose if biz else 'rebuild', t('q_for')) }}
-  </div>
+  {{ money('funding_need', t('q_need'), currency) }}
+  {% set picked = (biz.funding_purposes or [biz.funding_purpose]) if biz else ['rebuild'] %}
+  <fieldset class="chipset"><legend>{{ t('q_for') }} <span class="hint">{{ t('pick_all') }}</span></legend>
+  {% for k, v in ref.purposes.items() %}<label class="chip"><input type="checkbox" name="funding_purposes" value="{{ k }}" {{ 'checked' if k in picked }}><span>{{ icon(purpose_icons.get(k, 'star')) }} {{ v }}</span></label>{% endfor %}
+  </fieldset>
   {{ tick('hurricane_affected', t('q_hurricane')) }}
   <div data-show-if="hurricane_affected">{{ money('damage_estimate', t('q_damage'), '') }}</div>
   <p class="small">{{ t('tick_any') }}</p>

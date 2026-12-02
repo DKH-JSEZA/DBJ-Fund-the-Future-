@@ -9,7 +9,7 @@
 # "indicative, confirm with lender". Verify all terms with DBJ before go-live.
 #
 # Amounts are whole Jamaican dollars (JMD). Condition operators: eq, ne, in, not_in,
-# lt, lte, gt, gte, is_true, is_false. `hard: false` conditions lower the match to
+# lt, lte, gt, gte, is_true, is_false, any_in (list fields such as funding_purposes). `hard: false` conditions lower the match to
 # "likely" instead of excluding it.
 # =====================================================================================
 version: "jm-2026-12-02"
@@ -118,7 +118,7 @@ programmes:
     conditions:
       - {field: sector, op: in, value: [agriculture, agro_processing, manufacturing, health_wellness, creative], reason: "Agriculture and agro-processing, manufacturing, health and wellness, or creative industries"}
       - {field: annual_revenue, op: lt, value: 425000000, reason: "Annual revenue under J$425M"}
-      - {field: funding_purpose, op: in, value: [equipment, expansion, digitisation, energy, rebuild], reason: "At least 60% of the loan must go to equipment or machinery"}
+      - {field: funding_purposes, op: any_in, value: [equipment, expansion, digitisation, energy, rebuild], reason: "At least 60% of the loan must go to equipment or machinery"}
     documents: [Photo ID, TRN, Business registration, Equipment quotation, Tax Compliance Letter]
     sources:
       - https://dbankjm.com/orbit/
@@ -209,7 +209,7 @@ programmes:
       Covers 80% of the cost of business development support (business plans, financial
       statements, websites, digital and marketing plans, mentorship), up to J$800,000.
     amount_max: 800000
-    purposes: [any]
+    purposes: [training, any]
     delivered_by: [JBDC Small Business Development Centres]
     same_day_capable: false
     conditions:
@@ -298,7 +298,7 @@ programmes:
     delivered_by: [EXIM Bank]
     same_day_capable: true
     conditions:
-      - {field: funding_purpose, op: in, value: [digitisation, expansion], reason: "For e-commerce and digital sales infrastructure"}
+      - {field: funding_purposes, op: any_in, value: [digitisation, expansion], reason: "For e-commerce and digital sales infrastructure"}
     documents: [Photo ID, TRN, Business registration, Quotation for the e-commerce work]
     sources:
       - https://jis.gov.jm/smes-affected-by-hurricane-urged-to-take-advantage-of-exim-banks-loan-facilities/
@@ -315,7 +315,7 @@ programmes:
     amount_min: 2000000
     amount_max: 25000000
     tenor_max_months: 3
-    purposes: [working_capital]
+    purposes: [receivables, working_capital]
     delivered_by: [EXIM Bank]
     same_day_capable: true
     conditions:
@@ -339,7 +339,7 @@ programmes:
     delivered_by: [EXIM Bank]
     same_day_capable: true
     conditions:
-      - {field: funding_purpose, op: eq, value: energy, reason: "For solar and energy-efficiency investments"}
+      - {field: funding_purposes, op: any_in, value: [energy], reason: "For solar and energy-efficiency investments"}
     documents: [Photo ID, TRN, Business registration, Solar installer quotation]
     sources:
       - https://jis.gov.jm/smes-affected-by-hurricane-urged-to-take-advantage-of-exim-banks-loan-facilities/
@@ -452,7 +452,7 @@ programmes:
     agency: JBDC
     kind: support
     summary: "Business coaching, product development, digital support and resilience planning for hurricane-affected MSMEs."
-    purposes: [any]
+    purposes: [training, any]
     delivered_by: [JBDC regional offices]
     same_day_capable: false
     conditions:
@@ -460,3 +460,98 @@ programmes:
     sources:
       - https://www.miic.gov.jm/commerce-ministry-ramps-up-msme-recovery-support/
     last_verified: "2026-12-02"
+
+  # ---------------------------------------------------------------- Training, skills and community programmes
+  - id: heart-msme-programme
+    name: "HEART/NSTA Trust MSME Programme"
+    provider: HEART/NSTA Trust
+    agency: HEART/NSTA
+    kind: grant
+    summary: >-
+      Business development workshops (entrepreneurship, tax, financial management, marketing),
+      plus grant support for equipment and digital tools. One 2024 participant received J$1M,
+      equipment and a booking website. Intake is by cohort.
+    amount_max: 1000000
+    indicative: [amount_max, intake_dates]
+    purposes: [training, equipment, digitisation]
+    delivered_by: [HEART/NSTA Trust]
+    same_day_capable: false
+    conditions:
+      - {field: size_class, op: in, value: [micro, small, medium], reason: "For micro, small and medium enterprises"}
+      - {field: funding_purposes, op: any_in, value: [training, equipment, digitisation, expansion], reason: "For training, equipment or growth", hard: false}
+    documents: [Photo ID, TRN, Business registration]
+    sources:
+      - https://jis.gov.jm/features/entrepreneur-builds-thriving-beauty-business-with-heart-nsta-trust-msme-support/
+      - https://www.miic.gov.jm/heartnsta-trust-providing-millions-grant-assistance-msmes/
+    last_verified: "2026-12-02"
+
+  - id: heart-trainee-business-grant
+    name: "HEART/NSTA trainee business and tool grants"
+    provider: HEART/NSTA Trust
+    agency: HEART/NSTA
+    kind: grant
+    summary: >-
+      For HEART/NSTA-certified graduates: up to J$100,000 for a registered trade or business
+      running more than a year, and J$50,000 (J$75,000 for PATH beneficiaries) for level 4 trade
+      graduates to buy tools. Needs a HEART/NSTA certificate.
+    amount_max: 100000
+    indicative: [amount_max]
+    purposes: [training, equipment]
+    delivered_by: [HEART/NSTA Trust]
+    same_day_capable: false
+    conditions:
+      - {field: years_operating, op: gte, value: 1, reason: "Business running for more than a year (business grant)", hard: false}
+      - {field: registered, op: is_true, reason: "Registered trade or business (business grant)", hard: false}
+      - {field: size_class, op: eq, value: micro, reason: "For trainee start-ups and micro businesses"}
+    documents: [HEART/NSTA certificate, Photo ID, TRN]
+    sources:
+      - https://www.pressreader.com/jamaica/jamaica-gleaner/20240326/281685439845752
+      - https://www.miic.gov.jm/trainee-start-ups-receive-67-million-heartnsta-trust/
+    last_verified: "2026-12-02"
+
+  - id: pioj-reap
+    name: "REAP Entrepreneurship Programme (PIOJ Community Renewal)"
+    provider: Planning Institute of Jamaica
+    agency: PIOJ
+    kind: support
+    summary: >-
+      14 months of training in business management, marketing and accounting, with coaching and
+      mentorship, J$100,000 to build out the business, and equipment grants for those ready to grow.
+      For people in vulnerable communities. Intake is by cohort.
+    amount_max: 100000
+    indicative: [intake_dates]
+    purposes: [training, equipment]
+    delivered_by: [PIOJ Community Renewal Programme, YWOP/YMOP]
+    same_day_capable: false
+    conditions:
+      - {field: size_class, op: eq, value: micro, reason: "For micro and start-up entrepreneurs"}
+      - {field: funding_purposes, op: any_in, value: [training], reason: "For people who want training and mentoring", hard: false}
+    documents: [Photo ID, TRN]
+    sources:
+      - https://jis.gov.jm/50-entrepreneurs-to-receive-business-support-under-reap/
+    last_verified: "2026-12-02"
+
+  - id: jsif-community-enterprise-grants
+    name: "JSIF community enterprise grants"
+    provider: Jamaica Social Investment Fund
+    agency: JSIF
+    kind: grant
+    summary: >-
+      JSIF funds micro-enterprise grants of up to J$100,000 in targeted communities through its
+      community development projects, alongside training. Its J$27B National Recovery and
+      Resilience Project (2026) focuses on schools, resilience hubs and farm roads; ask JSIF or your
+      SDC parish office about current calls for businesses.
+    amount_max: 100000
+    indicative: [amount_max, open_calls]
+    purposes: [rebuild, equipment, training]
+    delivered_by: [JSIF, Social Development Commission parish offices]
+    same_day_capable: false
+    conditions:
+      - {field: size_class, op: eq, value: micro, reason: "For micro enterprises"}
+      - {field: annual_revenue, op: lte, value: 15000000, reason: "Micro enterprises in targeted communities", hard: false}
+    documents: [Photo ID, TRN]
+    sources:
+      - https://www.jsif.org/jsif-providing-j100000-grants-micro-enterprises
+      - https://jamaicanow.substack.com/p/jsif-unveils-j27-billion-recovery
+    last_verified: "2026-12-02"
+

@@ -61,3 +61,22 @@ def test_bad_upload_type_rejected(client):
     r = client.post("/business", data={**BAKER, "csrf_token": csrf(r.text)},
                     files={"nids_card": ("x.exe", b"MZ" * 2000, "application/octet-stream")})
     assert r.status_code == 400 and "Upload the National ID card as a photo" in r.text
+
+
+def test_several_purposes_and_training_programmes(client):
+    r = _start(client, "train@test.jm")
+    data = {**BAKER, "funding_purposes": ["training", "receivables", "rebuild"], "csrf_token": csrf(r.text)}
+    r = client.post("/business", data=data)
+    assert "/matches" in str(r.url), r.text[:800]
+    assert "HEART/NSTA Trust MSME Programme" in r.text
+    assert "JSIF community enterprise grants" in r.text
+    page = client.get("/business")
+    for k in ("training", "receivables", "rebuild"):
+        assert f'value="{k}" checked' in page.text
+
+
+def test_purpose_required(client):
+    r = _start(client, "nopurpose@test.jm")
+    data = {k: v for k, v in BAKER.items() if k != "funding_purposes"}
+    r = client.post("/business", data={**data, "csrf_token": csrf(r.text)})
+    assert r.status_code == 400 and "at least one thing the money is for" in r.text

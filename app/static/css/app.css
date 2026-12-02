@@ -196,3 +196,11 @@ footer.foot{background:var(--navy);color:#c9cfea;border-top:4px solid var(--gold
 .askhead{display:flex;gap:12px;align-items:stretch}.askhead .jhead{flex:1}.askart{width:120px;height:auto;border-radius:14px;object-fit:cover}
 @media (max-width:520px){.askart{display:none}}
 .hero .btn.ghost{background:transparent} .hero .btn.ghost:hover{background:rgba(255,255,255,.12)}
+
+/* Multi-select chips ("tick all that apply") */
+.chipset{border:0;padding:0;margin:10px 0}.chipset legend{font-weight:600;margin-bottom:8px}
+.chip{display:inline-flex;margin:0 6px 8px 0;cursor:pointer}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.9rem;background:#fff;min-height:44px}
+.chip input:checked+span{background:var(--j,var(--navy));border-color:var(--j,var(--navy));color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--sun,#F2B544);outline-offset:2px}

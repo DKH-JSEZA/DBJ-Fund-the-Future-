@@ -26,16 +26,19 @@ business_models:
   export: I sell mostly overseas
   social_enterprise: Social enterprise
 purposes:
+  rebuild: Rebuilding or recovery
+  equipment: Equipment or tools
+  training: Training and skills
+  receivables: Receivables or invoice financing
   working_capital: Working capital (day-to-day costs)
-  restock: Restock inventory
-  payroll: Pay staff
-  equipment: Buy or replace equipment
-  rebuild: Repair or rebuild after damage
-  premises: Buy, build or fit out premises
-  expansion: Expand or enter new markets
-  digitisation: Go digital or sell online
+  restock: Inventory or stock
+  expansion: Expansion or new markets
+  refinance: Refinancing existing loans
+  premises: Premises (buy, build or fit out)
+  digitisation: Going digital or selling online
   energy: Solar or energy efficiency
-  refinance: Refinance existing loans
+  payroll: Paying staff
+  other: Something else
 credit_history:
   good: I have repaid loans or credit on time
   limited: I have little borrowing history

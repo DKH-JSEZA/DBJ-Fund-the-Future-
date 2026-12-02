@@ -23,6 +23,8 @@ OPS = {
     "gte": lambda a, b: a is not None and a >= b,
     "is_true": lambda a, _b: bool(a) is True,
     "is_false": lambda a, _b: bool(a) is False,
+    # true when a list field (e.g. funding_purposes) shares at least one value with the list given
+    "any_in": lambda a, b: bool(set(a if isinstance(a, (list, tuple, set)) else [a]) & set(b)),
 }
 
 

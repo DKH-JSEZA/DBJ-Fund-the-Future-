@@ -87,7 +87,7 @@
   "q_tax": "Estoy al día con mis impuestos (o tengo Carta de Cumplimiento Tributario)",
   "q_digital": "Mis clientes pueden pagar con tarjeta, transferencia o dinero móvil",
   "q_need": "¿Cuánto necesita?",
-  "q_for": "¿Para qué es?",
+  "q_for": "¿Para qué es el dinero?",
   "q_hurricane": "El huracán Melissa dañó o afectó mi negocio",
   "q_damage": "Costo aproximado de los daños",
   "tick_any": "Marque lo que corresponda. Algunos programas están reservados para estos dueños.",
@@ -136,5 +136,6 @@
   "loc_outside": "Ese punto está fuera de Jamaica. Toque la isla.",
   "illus_owner": "Dueñas como Marcia",
   "illus_rebuild": "Reconstruir tras Melissa",
-  "illus_support": "Personas reales para ayudarle"
+  "illus_support": "Personas reales para ayudarle",
+  "pick_all": "marque todas las que correspondan"
 }

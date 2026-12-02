@@ -46,6 +46,7 @@ class QuickCheck(BaseModel):
     hurricane_affected: bool = True
     funding_need_jmd: float = 2_500_000
     funding_purpose: str = "rebuild"
+    funding_purposes: list[str] = []  # optional: everything the money is for; the first is the main one
 
 
 @router.post("/fit/check", summary="Anonymous fit check and ranked matches (nothing is stored)")
@@ -67,7 +68,8 @@ def quick_check(body: QuickCheck):
         tax_compliant=body.tax_compliant, jamaican_owned_pct=body.jamaican_owned_pct, exporter=body.exporter,
         women_owned=False, youth_owned=False, digital_payments=False,
         hurricane_affected=body.hurricane_affected, damage_estimate_cents=0,
-        funding_need_cents=int(body.funding_need_jmd * 100), funding_purpose=body.funding_purpose)
+        funding_need_cents=int(body.funding_need_jmd * 100), funding_purpose=body.funding_purpose,
+        funding_purposes=[x for x in body.funding_purposes if x in ref["purposes"]] or [body.funding_purpose])
     profile = fitsvc.build_profile(b, rules)
     return {"fit": fitsvc.assess(profile, rules), "matches": matching.split(matching.match(profile, rules)),
             "rules_version": rules.version}

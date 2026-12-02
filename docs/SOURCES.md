@@ -25,6 +25,10 @@ Rule pack `jm-2026-12-02|jm-scoring-2026-12-02`. Every programme was checked aga
 | Special Economic Zone status | JSEZA | incentive | — | [taxsummaries.pwc.com](https://taxsummaries.pwc.com/Jamaica/Corporate/Tax-credits-and-incentives) |
 | JAMPRO export and incentive facilitation | JAMPRO | support | — | [dobusinessjamaica.com](https://dobusinessjamaica.com/?p=12272) |
 | JBDC Build Back Stronger | JBDC | support | — | [www.miic.gov.jm](https://www.miic.gov.jm/commerce-ministry-ramps-up-msme-recovery-support/) |
+| HEART/NSTA Trust MSME Programme | HEART/NSTA | grant + training | ~J$1M (indicative) | [jis.gov.jm](https://jis.gov.jm/features/entrepreneur-builds-thriving-beauty-business-with-heart-nsta-trust-msme-support/), [miic.gov.jm](https://www.miic.gov.jm/heartnsta-trust-providing-millions-grant-assistance-msmes/) |
+| HEART/NSTA trainee business and tool grants | HEART/NSTA | grant | J$50K–J$100K | [Gleaner via PressReader](https://www.pressreader.com/jamaica/jamaica-gleaner/20240326/281685439845752), [miic.gov.jm](https://www.miic.gov.jm/trainee-start-ups-receive-67-million-heartnsta-trust/) |
+| REAP Entrepreneurship Programme | PIOJ (Community Renewal) | training + grant | J$100K | [jis.gov.jm](https://jis.gov.jm/50-entrepreneurs-to-receive-business-support-under-reap/) |
+| JSIF community enterprise grants | JSIF | grant | J$100K (indicative) | [jsif.org](https://www.jsif.org/jsif-providing-j100000-grants-micro-enterprises), [JSIF recovery project](https://jamaicanow.substack.com/p/jsif-unveils-j27-billion-recovery) |
 
 FAQ knowledge base: `config/countries/jm/faqs.yaml` (each entry cites its source).
 

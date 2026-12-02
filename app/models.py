@@ -104,7 +104,8 @@ class Business(Base):
     hurricane_affected: Mapped[bool] = mapped_column(Boolean, default=False)
     damage_estimate_cents: Mapped[int] = mapped_column(BigInteger, default=0)
     funding_need_cents: Mapped[int] = mapped_column(BigInteger, default=0)
-    funding_purpose: Mapped[str] = mapped_column(String(32), default="working_capital")
+    funding_purpose: Mapped[str] = mapped_column(String(32), default="working_capital")  # the first one chosen
+    funding_purposes: Mapped[list | None] = mapped_column(JSON)  # everything the money is for (multi-select)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
     owner: Mapped[User] = relationship(back_populates="business")

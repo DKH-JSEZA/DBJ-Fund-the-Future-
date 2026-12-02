@@ -87,7 +87,7 @@
   "q_tax": "Mes impôts sont à jour (ou j'ai une attestation de conformité fiscale)",
   "q_digital": "Mes clients peuvent payer par carte, virement ou paiement mobile",
   "q_need": "De combien avez-vous besoin ?",
-  "q_for": "Pour quoi faire ?",
+  "q_for": "À quoi servira l'argent ?",
   "q_hurricane": "L'ouragan Melissa a endommagé ou perturbé mon entreprise",
   "q_damage": "Coût approximatif des dégâts",
   "tick_any": "Cochez ce qui s'applique. Certains programmes sont réservés à ces propriétaires.",
@@ -136,5 +136,6 @@
   "loc_outside": "Ce point est hors de la Jamaïque. Touchez l'île.",
   "illus_owner": "Des entrepreneuses comme Marcia",
   "illus_rebuild": "Reconstruire après Melissa",
-  "illus_support": "De vraies personnes pour vous aider"
+  "illus_support": "De vraies personnes pour vous aider",
+  "pick_all": "cochez tout ce qui s'applique"
 }

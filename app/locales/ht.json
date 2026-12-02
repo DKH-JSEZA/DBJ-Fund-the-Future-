@@ -87,7 +87,7 @@
   "q_tax": "Taks mwen ajou (oswa mwen gen Lèt Konfòmite Taks)",
   "q_digital": "Kliyan ka peye m ak kat, transfè labank oswa lajan mobil",
   "q_need": "Konbyen ou bezwen?",
-  "q_for": "Pou kisa?",
+  "q_for": "Pou kisa lajan an ye?",
   "q_hurricane": "Siklòn Melissa te domaje oswa deranje biznis mwen",
   "q_damage": "Konbyen domaj la koute apeprè",
   "tick_any": "Make sa ki koresponn. Gen pwogram ki rezève pou pwopriyetè sa yo.",
@@ -136,5 +136,6 @@
   "loc_outside": "Plas sa a pa nan Jamayik. Touche zile a.",
   "illus_owner": "Pwopriyetè tankou Marcia",
   "illus_rebuild": "Rebati apre Melissa",
-  "illus_support": "Vrè moun pou ede w"
+  "illus_support": "Vrè moun pou ede w",
+  "pick_all": "make tout sa ki koresponn"
 }
